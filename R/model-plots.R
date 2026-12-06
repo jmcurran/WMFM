@@ -469,6 +469,22 @@ buildModelPlotDownloadFilename = function(plotType = c("observedFitted", "residu
   "wmfm-model-plot.png"
 }
 
+#' Decide whether a smoother can be drawn through fitted values
+#'
+#' A loess smoother needs fitted values spread along the x axis. A model with
+#' only factor predictors has one fitted value per cell, so the smoother would
+#' just warn (for example "pseudoinverse used") and draw nothing useful.
+#'
+#' @param fitted Numeric vector of fitted values.
+#' @param minDistinct Minimum number of distinct fitted values.
+#'
+#' @return Logical scalar.
+#' @keywords internal
+hasEnoughFittedValuesForSmoother = function(fitted, minDistinct = 10L) {
+  fitted = fitted[is.finite(fitted)]
+  length(unique(signif(fitted, 8))) >= minDistinct
+}
+
 #' Draw a student-facing model plot
 #'
 #' @param model A fitted model object or \code{wmfmModel} object.
@@ -536,8 +552,11 @@ plotModelPlot = function(
       return(plot)
     }
 
-    if (isTRUE(showSmoothTrend) && identical(plotData$plotFamily, "lm")) {
+    if (isTRUE(showSmoothTrend) && identical(plotData$plotFamily, "lm") &&
+        hasEnoughFittedValuesForSmoother(data$fitted)) {
       plot = plot + geom_smooth(
+        method = "loess",
+        formula = y ~ x,
         se = FALSE,
         color = "blue"
       )
@@ -559,8 +578,11 @@ plotModelPlot = function(
       labs(title = labels$title, x = labels$x, y = labels$y) +
       theme_minimal()
 
-    if (isTRUE(showSmoothTrend) && identical(plotData$plotFamily, "lm")) {
+    if (isTRUE(showSmoothTrend) && identical(plotData$plotFamily, "lm") &&
+        hasEnoughFittedValuesForSmoother(data$fitted)) {
       plot = plot + geom_smooth(
+        method = "loess",
+        formula = y ~ x,
         se = FALSE,
         color = "blue"
       )

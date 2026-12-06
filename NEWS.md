@@ -1,3 +1,8 @@
+# WMFM 1.1.6.51
+
+* The model plots draw the blue trend line only when there are at least 10 distinct fitted values. A model with only factor predictors has one fitted value per group, so the loess smoother produced console warnings (such as "pseudoinverse used") and no useful line. The downloaded analysis script follows the same rule.
+* The trend line now names its method (`loess`), as the downloaded script already did, so ggplot2 no longer prints "`geom_smooth()` using method = 'loess'" each time a plot is drawn.
+
 # WMFM 1.1.6.50
 
 * The model formula on the model page now shows variable names and factor levels as text (`\text{}`). Before, a column name with an underscore, such as `exam_mark`, made MathJax fail with a double-subscript error.

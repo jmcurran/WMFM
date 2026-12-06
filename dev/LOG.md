@@ -2,6 +2,13 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (thirteenth session): L7, version 1.1.6.51
+
+- Pushed 1.1.6.50.
+- **L7:** `plotModelPlot()` adds the blue smoother only when `hasEnoughFittedValuesForSmoother()` finds at least 10 distinct fitted values (rounded to 8 significant figures), and names `method = "loess", formula = y ~ x` as the script already did. That also removes the "`geom_smooth()` using method = 'loess'" message that every plot printed (it filled the test logs). The script's smoother code moved to `renderAnalysisRecipeSmootherLines()`, which emits the same rule as an `if` in the script; the observed-versus-fitted chain now adds the smoother after the chain instead of inside it. New `test-model-plot-smoother.R` (it runs the generated script lines and compares them with the app's decision).
+- Full suite passes (4,843 expectations, 3 skipped on Windows); the test log no longer contains any loess messages. R CMD check gives 0/0/0.
+- That completes the 2026-12-07 review. Open decisions for James are in STATUS (recipe predictions/contrasts; CI derivation panel).
+
 ## 2026-12-07 (twelfth session): L5 and L6, version 1.1.6.50
 
 - Pushed 1.1.6.48 and 1.1.6.49.

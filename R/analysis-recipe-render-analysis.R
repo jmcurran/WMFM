@@ -373,6 +373,28 @@ renderAnalysisRecipeDiagnosticChunk = function(recipe) {
   renderAnalysisRecipeCodeChunk("diagnostic-plots", codeLines)
 }
 
+#' Render script lines that add the trend smoother to the model plot
+#'
+#' Matches the app: the smoother is drawn only when there are at least 10
+#' distinct fitted values (see \code{hasEnoughFittedValuesForSmoother()}).
+#'
+#' @return Character vector of R code lines.
+#' @keywords internal
+renderAnalysisRecipeSmootherLines = function() {
+  c(
+    "# A trend line needs fitted values spread along the x axis; a model with",
+    "# only factor predictors has too few distinct fitted values.",
+    "if (length(unique(signif(modelPlotData$fitted, 8))) >= 10) {",
+    "  modelPlot = modelPlot + geom_smooth(",
+    "    method = \"loess\",",
+    "    formula = y ~ x,",
+    "    se = FALSE,",
+    "    colour = \"blue\"",
+    "  )",
+    "}"
+  )
+}
+
 #' Render standalone ggplot2 code for the substantive model plot
 #'
 #' @inheritParams renderAnalysisRecipeAnalysisQuarto
@@ -409,16 +431,7 @@ renderAnalysisRecipeModelPlotChunk = function(recipe) {
       "  theme_minimal()"
     )
     if (showSmoothTrend && identical(modelType, "lm")) {
-      codeLines = c(
-        codeLines,
-        "",
-        "modelPlot = modelPlot + geom_smooth(",
-        "  method = \"loess\",",
-        "  formula = y ~ x,",
-        "  se = FALSE,",
-        "  colour = \"blue\"",
-        ")"
-      )
+      codeLines = c(codeLines, "", renderAnalysisRecipeSmootherLines())
     }
   } else {
     codeLines = c(
@@ -456,17 +469,6 @@ renderAnalysisRecipeModelPlotChunk = function(recipe) {
         ") +",
         "  geom_point(alpha = 0.6) +"
       )
-      if (showSmoothTrend && identical(modelType, "lm")) {
-        codeLines = c(
-          codeLines,
-          "  geom_smooth(",
-          "    method = \"loess\",",
-          "    formula = y ~ x,",
-          "    se = FALSE,",
-          "    colour = \"blue\"",
-          "  ) +"
-        )
-      }
       codeLines = c(
         codeLines,
         "  geom_abline(",
@@ -487,6 +489,10 @@ renderAnalysisRecipeModelPlotChunk = function(recipe) {
       "  ) +",
       "  theme_minimal()"
     )
+
+    if (showSmoothTrend && identical(modelType, "lm")) {
+      codeLines = c(codeLines, "", renderAnalysisRecipeSmootherLines())
+    }
   }
 
   renderAnalysisRecipeCodeChunk(

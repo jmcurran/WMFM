@@ -1,11 +1,11 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.50 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.51 on `master`.
 
 ## Where things stand
 
 - Stage 49 (question-aware explanations and question routing) is complete and merged.
-- The full test suite passes (4,855 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean. The count fell from 4,914 because source-text assertions were replaced by fewer, behavioural ones.
+- The full test suite passes (4,843 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean.
 - A complete code review was done on 2026-12-07: see [code-review-2026-12-07.md](code-review-2026-12-07.md).
 
 ## Done from the review
@@ -22,11 +22,12 @@ Last updated: 2026-12-07. Version 1.1.6.50 on `master`.
 - 1.1.6.47: L2 (13 unused functions removed).
 - 1.1.6.48: L3 (test-only code wired in or removed; alignment check shown in developer diagnostics).
 - 1.1.6.49: L4 (unused values removed; two "This stage" messages reworded).
-- 1.1.6.50: L5 (model formula escaped; underscores in names no longer break MathJax).
+- 1.1.6.50: L5 (model formula escaped; underscores in names no longer break MathJax). L6 (`.git` cleaned; no code change).
+- 1.1.6.51: L7 (no trend smoother with fewer than 10 distinct fitted values).
 
 ## Next work, in priority order (from the review)
 
-1. L7 (residual-plot smoother warnings) in the review. L6 is done (no code change; `.git` cleaned from 188 MB to 7.4 MB).
+1. Every item in the 2026-12-07 review is now done.
 2. Decide whether the downloaded analysis script should include the student's predictions and contrasts (L3: `addAnalysisRecipePrediction()`/`addAnalysisRecipeContrast()` exist but nothing calls them), and whether to restore the CI derivation panel (L2).
 
 ## Notes for working on this project
