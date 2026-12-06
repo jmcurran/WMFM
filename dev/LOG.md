@@ -2,6 +2,12 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (tenth session): L1 and L2, versions 1.1.6.46 and 1.1.6.47
+
+- Pushed 1.1.6.45.
+- **L1 (1.1.6.46):** confirmed the two scoring prompt builders in `scoring-llm.R` and `prompt-score.R` were identical (deparsed bodies compared), and removed the `scoring-llm.R` copies so prompt building stays in the `prompt-*` layer. New `test-no-duplicate-definitions.R` parses every `R/` file and fails on any top-level name defined twice; there were no others.
+- L2_PLACEHOLDER
+
 ## 2026-12-07 (ninth session): M7, version 1.1.6.45
 
 - Pushed 1.1.6.44 (M5 and M6 shared one build; James asked that each repair get its own build number from now on).

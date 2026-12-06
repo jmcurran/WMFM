@@ -1,3 +1,7 @@
+# WMFM 1.1.6.46
+
+* Internal: `buildWmfmLlmScoringSystemPrompt()` and `buildWmfmLlmScoringUserPrompt()` were defined twice, identically, in `prompt-score.R` and `scoring-llm.R`; the `scoring-llm.R` copies, which silently took precedence, are removed. A test now fails if any function is defined in more than one file.
+
 # WMFM 1.1.6.45
 
 * Deployed-app detection is more precise. CI runners (`CI=true`) and any non-empty `RSTUDIO_PRODUCT` no longer count as deployed; Posit Connect is recognised by `RSTUDIO_PRODUCT` or `POSIT_PRODUCT` being `CONNECT`, and shinyapps.io and Connect also by `R_CONFIG_ACTIVE`. Shiny Server is still recognised by `SHINY_PORT` and `SHINY_SERVER_VERSION`.

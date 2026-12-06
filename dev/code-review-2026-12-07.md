@@ -120,7 +120,7 @@ The response and bucket observers in [app-server-model-setup.R](../R/app-server-
 
 ### Low
 
-**L1. Duplicate definitions.** `buildWmfmLlmScoringSystemPrompt()` and `buildWmfmLlmScoringUserPrompt()` are defined identically in both `prompt-score.R` and `scoring-llm.R`. Files are loaded alphabetically, so the `scoring-llm.R` copy silently wins and editing the `prompt-score.R` copy does nothing. Delete one.
+**L1. Duplicate definitions.** **Fixed in 1.1.6.46.** The `scoring-llm.R` copies are removed; `test-no-duplicate-definitions.R` guards against new duplicates. `buildWmfmLlmScoringSystemPrompt()` and `buildWmfmLlmScoringUserPrompt()` are defined identically in both `prompt-score.R` and `scoring-llm.R`. Files are loaded alphabetically, so the `scoring-llm.R` copy silently wins and editing the `prompt-score.R` copy does nothing. Delete one.
 
 **L2. Dead code.** These internal functions are never called anywhere: `renderModelExplanationAuditUi`, `formatBinomialOddsLabel`, `insertCiSectionBreakRows`, `renderModelConfidenceIntervalDetailsUi`, `formatExplanationAnchorInfo`, `formulaExpressionsMatch`, `formatObservationResidualRows`, `validResponseVars`, `buildAdjustmentScoringRubricGuidance`, `orderWmfmAgreementMetrics`, `classifyWmfmScoreDisagreement`, `copyTestOutput`, `storeDeveloperModePasswordHash`. (`removeWmfmConfigCredential` is now exported; see M3.)
 
