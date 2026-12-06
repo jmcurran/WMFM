@@ -5,7 +5,6 @@ buildAppEquations = function(
 ) {
 
   equationMethod = match.arg(equationMethod)
-  equationFallbackUsed = FALSE
 
   if (identical(equationMethod, "deterministic")) {
     return(list(

@@ -702,7 +702,6 @@ extractNaturalTransformedPredictionValue = function(predictor, text) {
 #' @noRd
 matchSemanticNamedFactorLevel = function(predictor, modelLevels, text) {
   textNorm = normalizePredictionText(text)
-  predictorNorm = normalizePredictionText(predictor)
   levelNorms = vapply(modelLevels, normalizePredictionText, character(1))
 
   if (!nzchar(textNorm) || !length(modelLevels)) {

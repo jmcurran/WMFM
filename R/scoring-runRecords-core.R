@@ -269,7 +269,6 @@ scoreWmfmRunRecordsCore = function(
   interactionMention = getLogicalColumn(runsDf, "interactionMention", fallbackNames = c("mentionsInteraction"))
   uncertaintyMention = getLogicalColumn(runsDf, "uncertaintyMention", fallbackNames = c("uncertaintyMentioned"))
   usesInferentialLanguage = getLogicalColumn(runsDf, "usesInferentialLanguage")
-  usesDescriptiveOnlyLanguage = getLogicalColumn(runsDf, "usesDescriptiveOnlyLanguage")
   overclaimDetected = getLogicalColumn(runsDf, "overclaimDetected")
   underclaimDetected = getLogicalColumn(runsDf, "underclaimDetected")
   conditionalLanguageMention = getLogicalColumn(runsDf, "conditionalLanguageMention")
@@ -351,7 +350,6 @@ scoreWmfmRunRecordsCore = function(
 
   interactionSubstantiveClaim = getCharacterColumn(runsDf, "interactionSubstantiveClaim", fallbackNames = c("interactionClaim"))
   inferentialRegister = getCharacterColumn(runsDf, "inferentialRegister", fallbackNames = c("inferentialStyle"))
-  uncertaintyTypeClaim = getCharacterColumn(runsDf, "uncertaintyTypeClaim")
   interactionEvidenceAppropriate = getCharacterColumn(runsDf, "interactionEvidenceAppropriate", fallbackNames = c("interactionInference"))
 
   expectedEffectDirection = getCharacterColumn(runsDf, "expectedEffectDirection")

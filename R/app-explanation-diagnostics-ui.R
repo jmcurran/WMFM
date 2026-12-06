@@ -14,7 +14,6 @@ buildExplanationPromptDiagnosticsUi = function(diagnostics = NULL) {
   }
 
   objective = diagnostics$researchQuestionObjective %||% list()
-  generation = diagnostics$explanationGenerationDiagnostics %||% list()
   payload = diagnostics$followupPayload %||% list()
   prediction = payload$predictionResult %||% list()
   unitChange = payload$unitChangeResult %||% list()

@@ -152,10 +152,8 @@ classifyMetricDisagreement = function(summaryDf) {
   detConstant = isTRUE(summaryDf$detConstant[[1L]])
   llmConstant = isTRUE(summaryDf$llmConstant[[1L]])
 
-  detMin = summaryDf$detMin[[1L]]
   detMax = summaryDf$detMax[[1L]]
   llmMin = summaryDf$llmMin[[1L]]
-  llmMax = summaryDf$llmMax[[1L]]
   meanLlmMinusDet = summaryDf$meanLlmMinusDet[[1L]]
 
   if (disagreementRate == 0) {

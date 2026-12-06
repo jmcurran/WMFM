@@ -1,6 +1,6 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.48 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.49 on `master`.
 
 ## Where things stand
 
@@ -21,10 +21,11 @@ Last updated: 2026-12-07. Version 1.1.6.48 on `master`.
 - 1.1.6.46: L1 (duplicate scoring prompt builders removed).
 - 1.1.6.47: L2 (13 unused functions removed).
 - 1.1.6.48: L3 (test-only code wired in or removed; alignment check shown in developer diagnostics).
+- 1.1.6.49: L4 (unused values removed; two "This stage" messages reworded).
 
 ## Next work, in priority order (from the review)
 
-1. Low items L4–L7 in the review.
+1. Low items L5–L7 in the review.
 2. Decide whether the downloaded analysis script should include the student's predictions and contrasts (L3: `addAnalysisRecipePrediction()`/`addAnalysisRecipeContrast()` exist but nothing calls them), and whether to restore the CI derivation panel (L2).
 
 ## Notes for working on this project

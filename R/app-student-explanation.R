@@ -633,7 +633,7 @@ buildStudentExplanationPredictionDialog = function(model, confidenceLevel) {
       controls,
       list(
         shiny::helpText(
-          "This stage inserts a predicted count but does not yet calculate a predictive interval for a future Poisson count."
+          "WMFM inserts a predicted count but does not yet calculate a predictive interval for a future Poisson count."
         )
       )
     )

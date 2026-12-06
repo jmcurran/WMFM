@@ -1,3 +1,8 @@
+# WMFM 1.1.6.49
+
+* Two student-visible messages no longer say "This stage …": the GLM prediction limit ("Deterministic GLM mean predictions are available only for binomial logistic and Poisson models.") and the Poisson predicted-count note.
+* Internal: removed values that were computed and never used (in `buildAppEquations()`, `appServer()`, the developer diagnostics panel, GLM and linear-model prediction, scoring comparison and run-record scoring). No behaviour changes.
+
 # WMFM 1.1.6.48
 
 * Developer mode: the explanation diagnostics now include a question-answer alignment check (score, the individual checks, contradictions found, word count) once an explanation has been generated. It is also in the diagnostics JSON. The check (`diagnoseQuestionAnswerAlignment()`) was added in Stage 49 but never shown.

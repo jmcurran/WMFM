@@ -7,7 +7,8 @@ Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage
 - Pushed 1.1.6.46 and 1.1.6.47.
 - **L3 (1.1.6.48):** went through the 17 test-only functions one by one (details in the review). Wired in two, deleted the superseded ones with their tests, kept the two analysis-recipe functions for a decision. A scratch script that lists top-level functions nothing in `R/` refers to found two more unused objects (`removeExpressionWhitespace`, left over from L2, and `typeLmEquations`); now the only entries are the two recipe functions, S3 methods and `%||%`.
 - Full suite passes (4,816 expectations; fewer because the deleted code's tests went with it). R CMD check is run once for 1.1.6.48 and 1.1.6.49 together.
-- L4_PLACEHOLDER
+- **L4 (1.1.6.49):** removed the unused assignments. The three the review singled out were not lost features (details in the review). The review's `lmToPrompt()` entries were false positives. `codetools::checkUsage()` reports dozens of unused locals in the prompt builders, because it can't see `glue()` references; a scratch scan that drops variables named inside `{...}` in a string literal (using `getParseText()`, since `getParseData()` abbreviates long strings) now reports none. Also reworded two remaining "This stage …" messages that students could see (M6 missed them because they say "This stage" without a number).
+- Full suite passes (4,816 expectations, 3 skipped on Windows). R CMD check gives 0/0/0 (covering 1.1.6.48 too).
 
 ## 2026-12-07 (tenth session): L1 and L2, versions 1.1.6.46 and 1.1.6.47
 

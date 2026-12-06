@@ -70,16 +70,13 @@ appServer = function(input, output, session) {
 
   contrastPairs = reactiveState$contrastPairs
 
-  modelExplanationObservers = registerModelExplanationObservers(
+  registerModelExplanationObservers(
     input = input,
     output = output,
     rv = rv,
     modelFit = modelFit,
     developerModeUnlocked = developerModeUnlocked
   )
-
-  modelExplanationTeachingSummary = modelExplanationObservers$modelExplanationTeachingSummary
-  modelExplanationClaimEvidenceMap = modelExplanationObservers$modelExplanationClaimEvidenceMap
 
   contrastResultText = reactiveState$contrastResultText
 

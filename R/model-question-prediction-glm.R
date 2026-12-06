@@ -29,13 +29,12 @@ computeGlmModelQuestionPrediction = function(model, followupQuestion, allowMissi
       glmLink = linkName,
       predictionType = "mean_response_prediction",
       responseScale = "response",
-      warnings = "This stage supports deterministic GLM mean predictions only for binomial logistic and Poisson models."
+      warnings = "Deterministic GLM mean predictions are available only for binomial logistic and Poisson models."
     ))
   }
 
   lowerText = tolower(as.character(followupQuestion %||% ""))
   requestsPredictionInterval = grepl("\\bprediction intervals?\\b", lowerText, perl = TRUE)
-  requestsConfidenceInterval = grepl("\\bconfidence intervals?\\b", lowerText, perl = TRUE)
   requestsOddsScale = identical(familyName, "binomial") &&
     identical(linkName, "logit") &&
     grepl("\\bodds\\b", lowerText, perl = TRUE)
