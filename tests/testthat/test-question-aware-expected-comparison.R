@@ -1,4 +1,4 @@
-testthat::test_that("Stage 49.4 keeps expected responses separate from individual predictions", {
+testthat::test_that("keeps expected responses separate from individual predictions", {
   data = data.frame(Y = c(2, 4, 5, 8, 10, 11), X = 1:6)
   model = stats::lm(Y ~ X, data = data)
   question = "What is the expected response for X = 4 with a confidence interval?"
@@ -15,7 +15,7 @@ testthat::test_that("Stage 49.4 keeps expected responses separate from individua
   testthat::expect_false(grepl("For an individual", answer, fixed = TRUE))
 })
 
-testthat::test_that("Stage 49.4 compares two complete predictor profiles", {
+testthat::test_that("compares two complete predictor profiles", {
   data = data.frame(Y = c(2, 4, 5, 8, 10, 11), X = 1:6)
   model = stats::lm(Y ~ X, data = data)
   question = "Compare the expected response for X = 2 versus X = 5."
@@ -31,7 +31,7 @@ testthat::test_that("Stage 49.4 compares two complete predictor profiles", {
   testthat::expect_match(answer, "not an individual prediction interval", fixed = TRUE)
 })
 
-testthat::test_that("Stage 49.4 requires two complete profiles for comparisons", {
+testthat::test_that("requires two complete profiles for comparisons", {
   data = data.frame(
     Y = c(2, 4, 5, 8, 10, 11),
     X = 1:6,

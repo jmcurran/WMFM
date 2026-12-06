@@ -35,7 +35,7 @@ buildGlmPredictionIntervalPolicy = function(familyName, linkName, requestedPredi
       ),
       developerExplanation = paste(
         "Poisson GLM future-observation intervals are implemented as discrete, non-negative count intervals.",
-        "Stage 27.5 uses stats::qpois() with the fitted mean as the Poisson rate parameter.",
+        "The interval uses stats::qpois() with the fitted mean as the Poisson rate parameter.",
         "The method metadata explicitly states that fitted-mean parameter uncertainty is not included."
       )
     ))
@@ -56,7 +56,7 @@ buildGlmPredictionIntervalPolicy = function(familyName, linkName, requestedPredi
         "This is not a conventional continuous prediction interval: an individual future response is one of the outcome levels, with probabilities determined by the fitted probability."
       ),
       developerExplanation = paste(
-        "Stage 27.6 represents logistic future-observation uncertainty as Bernoulli outcome probabilities rather than a continuous prediction interval.",
+        "Logistic future-observation uncertainty is represented as Bernoulli outcome probabilities rather than a continuous prediction interval.",
         "The fitted probability is treated as fixed, so fitted-mean parameter uncertainty is not included in the future-outcome framing."
       )
     ))

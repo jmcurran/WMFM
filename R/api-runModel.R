@@ -292,7 +292,9 @@ runModel = function(
   }
 
   if (!is.null(ollamaBaseUrl)) {
-    options(wmfm.ollama_base_url = ollamaBaseUrl)
+    # Only for this call: restore the caller's option on exit.
+    oldOptions = options(wmfm.ollama_base_url = ollamaBaseUrl)
+    on.exit(options(oldOptions), add = TRUE)
   }
 
   interactionInfo = extractInteractionInfo(model)

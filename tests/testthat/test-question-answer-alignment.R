@@ -1,4 +1,4 @@
-test_that("Stage 49.6 diagnoses aligned prediction-first answers", {
+test_that("diagnoses aligned prediction-first answers", {
   model = lm(mpg ~ wt, data = mtcars)
   objective = buildResearchQuestionObjective(model, "What mpg will I get if wt = 3?")
   prediction = objective$predictionPayload$predictionResult
@@ -16,7 +16,7 @@ test_that("Stage 49.6 diagnoses aligned prediction-first answers", {
   expect_true(diagnostic$checks[["noContradictions"]])
 })
 
-test_that("Stage 49.6 detects displacement and interval contradictions", {
+test_that("detects displacement and interval contradictions", {
   data = data.frame(y = c(0, 1, 0, 1, 0, 1, 1, 0), x = c(-2, -1, -0.5, 0, 0.5, 1, 1.5, 2))
   model = glm(y ~ x, family = binomial(), data = data)
   objective = buildResearchQuestionObjective(model, "What is my chance that y = 1 if x = 0.5?")
@@ -32,7 +32,7 @@ test_that("Stage 49.6 detects displacement and interval contradictions", {
   expect_true("continuous_interval_for_binary_outcome" %in% diagnostic$contradictions)
 })
 
-test_that("Stage 49.6 applies mode-specific length diagnostics", {
+test_that("applies mode-specific length diagnostics", {
   model = lm(mpg ~ wt, data = mtcars)
   objective = buildResearchQuestionObjective(model, "What mpg will I get if wt = 3?")
   longAnswer = paste(rep("prediction uncertainty interval", 80), collapse = " ")
@@ -45,7 +45,7 @@ test_that("Stage 49.6 applies mode-specific length diagnostics", {
 })
 
 
-test_that("Stage 49.6.1 recognises a probability-first deterministic paragraph without cached response text", {
+test_that("recognises a probability-first deterministic paragraph without cached response text", {
   data = data.frame(y = c(0, 1, 0, 1, 0, 1, 1, 0), x = c(-2, -1, -0.5, 0, 0.5, 1, 1.5, 2))
   model = glm(y ~ x, family = binomial(), data = data)
   objective = buildResearchQuestionObjective(model, "What is my chance that y = 1 if x = 0.5?")

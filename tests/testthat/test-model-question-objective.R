@@ -1,4 +1,4 @@
-testthat::test_that("Stage 49.2 builds an inspectable individual-prediction objective", {
+testthat::test_that("builds an inspectable individual-prediction objective", {
   data = data.frame(
     Exam = c(42, 58, 81, 86, 35, 72, 68, 77),
     Test = c(9, 13, 15, 19, 8, 13, 14, 16),
@@ -22,7 +22,7 @@ testthat::test_that("Stage 49.2 builds an inspectable individual-prediction obje
   testthat::expect_true("prediction interval" %in% objective$essentialConcepts)
 })
 
-testthat::test_that("Stage 49.2 records missing profile values instead of completing them silently", {
+testthat::test_that("records missing profile values instead of completing them silently", {
   data = data.frame(
     Exam = c(42, 58, 81, 86, 35, 72),
     Test = c(9, 13, 15, 19, 8, 13),
@@ -40,7 +40,7 @@ testthat::test_that("Stage 49.2 records missing profile values instead of comple
   testthat::expect_true("Attend" %in% objective$unsupportedOrMissing)
 })
 
-testthat::test_that("Stage 49.2 distinguishes expected response from individual prediction", {
+testthat::test_that("distinguishes expected response from individual prediction", {
   data = data.frame(Y = c(2, 3, 5, 6, 8, 9), X = 1:6)
   model = stats::lm(Y ~ X, data = data)
 
@@ -53,7 +53,7 @@ testthat::test_that("Stage 49.2 distinguishes expected response from individual 
   testthat::expect_true("expected response" %in% objective$essentialConcepts)
 })
 
-testthat::test_that("Stage 49.2 characterises effect, comparison, uncertainty, and capability questions", {
+testthat::test_that("characterises effect, comparison, uncertainty, and capability questions", {
   data = data.frame(Y = c(2, 3, 5, 6, 8, 9), X = 1:6)
   model = stats::lm(Y ~ X, data = data)
 
@@ -70,7 +70,7 @@ testthat::test_that("Stage 49.2 characterises effect, comparison, uncertainty, a
   }
 })
 
-testthat::test_that("Stage 49.2 adds model-family concepts for logistic and Poisson questions", {
+testthat::test_that("adds model-family concepts for logistic and Poisson questions", {
   logisticData = data.frame(
     Y = c(0, 1, 0, 1, 0, 1, 0, 1),
     X = c(1, 1, 2, 2, 3, 3, 4, 4)
@@ -93,7 +93,7 @@ testthat::test_that("Stage 49.2 adds model-family concepts for logistic and Pois
   testthat::expect_false("prediction interval" %in% poissonObjective$essentialConcepts)
 })
 
-testthat::test_that("Stage 49.2 objective validation rejects incomplete contracts", {
+testthat::test_that("objective validation rejects incomplete contracts", {
   objective = structure(list(archetype = "individual_prediction"), class = c("wmfmQuestionObjective", "list"))
   testthat::expect_error(
     validateWmfmQuestionObjective(objective),

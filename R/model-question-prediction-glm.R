@@ -68,7 +68,7 @@ computeGlmModelQuestionPrediction = function(model, followupQuestion, allowMissi
         predictionIntervalPolicy = predictionIntervalPolicy,
         predictionIntervalUnsupportedReason = predictionIntervalPolicy$studentExplanation,
         warnings = paste(
-          "Deterministic GLM prediction intervals for this future-observation type are not currently supported in Stage 27.5.",
+          "Deterministic GLM prediction intervals for this future-observation type are not currently supported.",
           "Use the fitted mean-response prediction and its confidence interval instead."
         )
       )

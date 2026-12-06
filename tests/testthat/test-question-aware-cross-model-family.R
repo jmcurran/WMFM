@@ -1,4 +1,4 @@
-testthat::test_that("Stage 49.5 gives logistic individual questions probability-first limits", {
+testthat::test_that("gives logistic individual questions probability-first limits", {
   data = data.frame(
     Y = c(0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0),
     X = c(-2.0, -1.5, -1.0, -0.5, -0.2, 0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8)
@@ -20,7 +20,7 @@ testthat::test_that("Stage 49.5 gives logistic individual questions probability-
   testthat::expect_match(answer, "predicts a probability", fixed = TRUE)
 })
 
-testthat::test_that("Stage 49.5 gives Poisson questions expected-count limits", {
+testthat::test_that("gives Poisson questions expected-count limits", {
   data = data.frame(
     Y = c(1, 2, 1, 3, 2, 4, 3, 5, 4, 6),
     X = 0:9
@@ -39,7 +39,7 @@ testthat::test_that("Stage 49.5 gives Poisson questions expected-count limits", 
   testthat::expect_match(answer, "predicts an expected count", fixed = TRUE)
 })
 
-testthat::test_that("Stage 49.5 compares logistic probabilities on the response scale", {
+testthat::test_that("compares logistic probabilities on the response scale", {
   data = data.frame(
     Y = c(0, 0, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0),
     X = c(-2.0, -1.5, -1.0, -0.5, -0.2, 0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8)
@@ -61,7 +61,7 @@ testthat::test_that("Stage 49.5 compares logistic probabilities on the response 
   testthat::expect_match(answer, "not guaranteed binary outcomes", fixed = TRUE)
 })
 
-testthat::test_that("Stage 49.5 compares Poisson expected counts on the response scale", {
+testthat::test_that("compares Poisson expected counts on the response scale", {
   data = data.frame(
     Y = c(1, 2, 1, 3, 2, 4, 3, 5, 4, 6),
     X = 0:9

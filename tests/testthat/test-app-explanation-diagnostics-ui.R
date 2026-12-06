@@ -281,7 +281,7 @@ testthat::test_that("diagnostics JSON exposes GLM extrapolation debug fields", {
   testthat::expect_identical(parsed$extrapolationDiagnostics$classifications$X, "extrapolation_warning")
 })
 
-testthat::test_that("Stage 49.2 diagnostics expose the research-question objective", {
+testthat::test_that("diagnostics expose the research-question objective", {
   objective = structure(
     list(
       originalText = "What is the expected response for X = 4?",

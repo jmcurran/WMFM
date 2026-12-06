@@ -12,12 +12,31 @@
 #'
 #' @export
 runWMFMApp = function(ollamaBaseUrl = NULL) {
-  if (!is.null(ollamaBaseUrl)) {
-    options(wmfm.ollama_base_url = ollamaBaseUrl)
+  shiny::shinyApp(
+    ui      = appUI(),
+    server  = appServer,
+    onStart = makeAppOllamaOptionOnStart(ollamaBaseUrl)
+  )
+}
+
+#' Build the app's onStart hook for a temporary Ollama URL
+#'
+#' The app runs after \code{runWMFMApp()} returns, so the option is set when
+#' the app starts and restored when it stops, leaving the caller's session
+#' unchanged.
+#'
+#' @param ollamaBaseUrl Character string or \code{NULL}.
+#'
+#' @return A function with no arguments, or \code{NULL} when
+#'   \code{ollamaBaseUrl} is \code{NULL}.
+#' @keywords internal
+makeAppOllamaOptionOnStart = function(ollamaBaseUrl) {
+  if (is.null(ollamaBaseUrl)) {
+    return(NULL)
   }
 
-  shiny::shinyApp(
-    ui     = appUI(),
-    server = appServer
-  )
+  function() {
+    oldOptions = options(wmfm.ollama_base_url = ollamaBaseUrl)
+    shiny::onStop(function() options(oldOptions))
+  }
 }

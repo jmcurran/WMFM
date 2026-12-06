@@ -229,7 +229,7 @@ testthat::test_that("developer feedback report writes JSON to file", {
   testthat::expect_equal(parsed$metadata$modelType, "glm-binomial")
 })
 
-testthat::test_that("developer feedback report includes Stage 9 control metadata", {
+testthat::test_that("developer feedback report includes control metadata", {
   set.seed(1)
   d = data.frame(
     Exam = 50 + 1:12 + stats::rnorm(12),

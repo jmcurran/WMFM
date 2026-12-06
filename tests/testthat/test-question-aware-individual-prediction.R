@@ -1,4 +1,4 @@
-testthat::test_that("Stage 49.3 gives individual-prediction research questions a prediction-first contract", {
+testthat::test_that("gives individual-prediction research questions a prediction-first contract", {
   data = data.frame(
     Exam = c(42, 58, 81, 86, 35, 72, 68, 77),
     Test = c(9, 13, 15, 19, 8, 13, 14, 16),
@@ -16,7 +16,7 @@ testthat::test_that("Stage 49.3 gives individual-prediction research questions a
   testthat::expect_match(block, "individual prediction interval", fixed = TRUE)
 })
 
-testthat::test_that("Stage 49.3 prepends the deterministic prediction before general interpretation", {
+testthat::test_that("prepends the deterministic prediction before general interpretation", {
   data = data.frame(
     Exam = c(42, 58, 81, 86, 35, 72, 68, 77),
     Test = c(9, 13, 15, 19, 8, 13, 14, 16),
@@ -40,7 +40,7 @@ testthat::test_that("Stage 49.3 prepends the deterministic prediction before gen
   ))
 })
 
-testthat::test_that("Stage 49.3 does not turn incomplete profiles into average students", {
+testthat::test_that("does not turn incomplete profiles into average students", {
   data = data.frame(
     Exam = c(42, 58, 81, 86, 35, 72),
     Test = c(9, 13, 15, 19, 8, 13),
@@ -58,7 +58,7 @@ testthat::test_that("Stage 49.3 does not turn incomplete profiles into average s
   testthat::expect_false(grepl("General explanation", out, fixed = TRUE))
 })
 
-testthat::test_that("Stage 49.3 developer Course example is hidden and prediction-first", {
+testthat::test_that("developer Course example is hidden and prediction-first", {
   visibleExamples = listWMFMExamples(includeTestExamples = FALSE)
   developerExamples = listWMFMExamples(includeTestExamples = TRUE)
 

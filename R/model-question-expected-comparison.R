@@ -31,7 +31,7 @@ computeResearchQuestionProfileComparison = function(model, researchQuestion) {
       category = "research_profile_comparison",
       status = "unsupported",
       reason = "supported_regression_model_required",
-      warnings = "Stage 49.5 profile comparisons support ordinary linear, logistic, and Poisson regression models."
+      warnings = "Profile comparisons are available for ordinary linear, logistic, and Poisson regression models only."
     ))
   }
 
@@ -170,7 +170,7 @@ computeGlmResearchQuestionProfileComparison = function(model, left, right) {
       status = "unsupported",
       reason = "unsupported_glm_family",
       modelFamily = familyName,
-      warnings = "Stage 49.5 GLM profile comparisons support binomial logistic and Poisson models."
+      warnings = "Profile comparisons for generalised linear models are available for binomial logistic and Poisson models only."
     ))
   }
 

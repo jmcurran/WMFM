@@ -2,6 +2,13 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (eighth session): M5 and M6, version 1.1.6.44
+
+- Pushed 1.1.6.43.
+- **M5:** `runModel()` now saves and restores `wmfm.ollama_base_url` with `on.exit()`. The option is read by `getChatProvider()` inside the call, so scoping it is enough. `runWMFMApp()` can't use `on.exit()`, because the app runs after it returns (when the app object is printed), so `makeAppOllamaOptionOnStart()` builds an `onStart` hook that sets the option and registers `shiny::onStop()` to restore it. New `test-ollama-option-scope.R`.
+- **M6:** reworded the six messages that named stages (expected comparisons, GLM prediction, prediction-interval policy, question route) and renamed the `reasonDetail` code `stage23.7_supports_only_ordinary_lm_prediction_intervals`. Renamed `test-stage36-*`, `test-stage37-*` (two) and `test-stage48.9-*` after their behaviour and removed "Stage N" from about 50 test descriptions. Left the developer-scoring fixture folder names alone.
+- R CMD check (which runs the full suite) gives 0/0/0.
+
 ## 2026-12-07 (seventh session): M3 and M4, version 1.1.6.43
 
 - Pushed 1.1.6.42.

@@ -88,7 +88,7 @@ computeLmModelQuestionPrediction = function(model, followupQuestion, allowMissin
     return(list(
       status = "unsupported",
       reason = "unsupported_model_type",
-      reasonDetail = "stage23.7_supports_only_ordinary_lm_prediction_intervals",
+      reasonDetail = "supports_only_ordinary_lm_prediction_intervals",
       modelType = class(model)[[1]],
       predictionType = "mean_response_prediction",
       warnings = "This pathway currently supports ordinary linear-model prediction follow-ups only (mean-response and individual prediction interval)."

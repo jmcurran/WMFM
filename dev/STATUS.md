@@ -1,6 +1,6 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.43 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.44 on `master`.
 
 ## Where things stand
 
@@ -16,10 +16,11 @@ Last updated: 2026-12-07. Version 1.1.6.43 on `master`.
 - 1.1.6.41: M9 (`glue()` NULL safety everywhere), M10 (`.rda` load kept an example's context), most of H5 (end-to-end server tests).
 - 1.1.6.42: H5 finished; H6 (developer mode stayed unlocked for later sessions), M11 (contrast crash) and M12 (formula comparison), all found by the new tests.
 - 1.1.6.43: M3 (credential removal: README fixed, `removeWmfmConfigCredential()` exported), M4 (derived-variable expressions checked by an allowlist; many more functions; script matches the app).
+- 1.1.6.44: M5 (Ollama URL option scoped to the call or the app run), M6 (stage numbers removed from messages and test names).
 
 ## Next work, in priority order (from the review)
 
-1. Medium items in the review: M5 (`runModel()` changes global options), M6 (stage numbers in user text), M7 (deployment detection).
+1. M7 (deployment detection) in the review.
 2. Low items L1–L7.
 
 ## Notes for working on this project

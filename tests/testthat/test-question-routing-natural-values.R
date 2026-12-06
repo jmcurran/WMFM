@@ -7,7 +7,7 @@ makeStage498CourseModel = function() {
   stats::lm(Exam ~ Attend + Test, data = data)
 }
 
-testthat::test_that("Stage 49.8 extracts ordinary course profile wording", {
+testthat::test_that("extracts ordinary course profile wording", {
   model = makeStage498CourseModel()
 
   missingAttendance = buildResearchQuestionObjective(
@@ -27,7 +27,7 @@ testthat::test_that("Stage 49.8 extracts ordinary course profile wording", {
   testthat::expect_false(expectedResponse$requiresFollowup)
 })
 
-testthat::test_that("Stage 49.8 records explicit outcome thresholds", {
+testthat::test_that("records explicit outcome thresholds", {
   model = makeStage498CourseModel()
   objective = buildResearchQuestionObjective(
     model,
@@ -39,7 +39,7 @@ testthat::test_that("Stage 49.8 records explicit outcome thresholds", {
   testthat::expect_equal(objective$profile$Test, 15)
 })
 
-testthat::test_that("Stage 49.8 constructs natural binary comparison profiles", {
+testthat::test_that("constructs natural binary comparison profiles", {
   model = makeStage498CourseModel()
   objective = buildResearchQuestionObjective(
     model,
@@ -54,7 +54,7 @@ testthat::test_that("Stage 49.8 constructs natural binary comparison profiles", 
   testthat::expect_equal(objective$answerPayload$rightProfile$Test, 15)
 })
 
-testthat::test_that("Stage 49.8 recognises adjusted-effect wording", {
+testthat::test_that("recognises adjusted-effect wording", {
   model = makeStage498CourseModel()
   objective = buildResearchQuestionObjective(
     model,

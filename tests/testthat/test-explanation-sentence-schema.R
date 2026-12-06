@@ -1,4 +1,4 @@
-testthat::test_that("sentence role schema maps legacy tags into the Stage 9 ontology", {
+testthat::test_that("sentence role schema maps legacy tags into the sentence-role ontology", {
   roles = mapExplanationClaimTagsToSentenceRoles(
     claimTags = c("typicalCase", "effect", "uncertainty", "scale"),
     matchedEvidence = data.frame(
@@ -62,7 +62,7 @@ testthat::test_that("sentence detectors recognise model constraints and statisti
   testthat::expect_true("modelConstraint" %in% roles)
 })
 
-testthat::test_that("claim evidence map exposes Stage 9 schema fields without dropping legacy fields", {
+testthat::test_that("claim evidence map exposes sentence schema fields without dropping legacy fields", {
   df = getStats20xExamTestData()[, c("Exam", "Test")]
   model = stats::lm(Exam ~ Test, data = df)
   attr(model, "wmfm_research_question") = "Does Test help explain Exam?"

@@ -611,7 +611,7 @@ attachQuestionRouteToModelFollowupPayload = function(
       supported = FALSE,
       requiresDeterministicComputation = FALSE,
       reason = questionRoute$reason,
-      message = "Question handled by the shared Stage 47 route.",
+      message = "Question handled by the shared question route.",
       deterministicResponse = questionRoute$deterministicResponse
     )
   }

@@ -187,7 +187,7 @@ testthat::test_that("developer feedback comment boxes appear conditionally in de
   )
 })
 
-testthat::test_that("developer mode shows Stage 9 sentence diagnostics", {
+testthat::test_that("developer mode shows sentence diagnostics", {
   row = data.frame(
     claimId = "claim_1",
     sentenceIndex = 1L,
@@ -219,7 +219,7 @@ testthat::test_that("developer mode shows Stage 9 sentence diagnostics", {
   testthat::expect_match(html, "effectEvidence:x", fixed = TRUE)
 })
 
-testthat::test_that("student mode hides Stage 9 sentence diagnostics", {
+testthat::test_that("student mode hides sentence diagnostics", {
   row = data.frame(
     claimId = "claim_1",
     sentenceIndex = 1L,

@@ -313,7 +313,7 @@ testthat::test_that("unusual-question corpus records current and proposed routin
   )))
 })
 
-testthat::test_that("Stage 47.3 routes unclear, purpose, and educational questions", {
+testthat::test_that("routes unclear, purpose, and educational questions", {
   cases = data.frame(
     source = c(
       "followup_question",
@@ -373,7 +373,7 @@ testthat::test_that("Stage 47.3 routes unclear, purpose, and educational questio
   }
 })
 
-testthat::test_that("Stage 47.3 follow-up routes retain a compatible payload", {
+testthat::test_that("follow-up routes retain a compatible payload", {
   payload = classifyAndRouteModelFollowupQuestion("What is regression?")
 
   testthat::expect_identical(payload$category, "question_route_response")
@@ -383,7 +383,7 @@ testthat::test_that("Stage 47.3 follow-up routes retain a compatible payload", {
   testthat::expect_match(payload$deterministicResponse, "Linear regression")
 })
 
-testthat::test_that("Stage 47.3 deterministic follow-up response is student visible", {
+testthat::test_that("deterministic follow-up response is student visible", {
   data = data.frame(y = c(1, 2, 3, 4), x = c(1, 2, 3, 4))
   model = stats::lm(y ~ x, data = data)
   payload = classifyAndRouteModelFollowupQuestion("I don't know.")
@@ -394,7 +394,7 @@ testthat::test_that("Stage 47.3 deterministic follow-up response is student visi
   testthat::expect_match(answer, "does not yet give WMFM a research question")
 })
 
-testthat::test_that("Stage 47.3 research routes bypass conventional model explanation", {
+testthat::test_that("research routes bypass conventional model explanation", {
   data = data.frame(y = c(1, 2, 3, 4), x = c(1, 2, 3, 4))
   model = stats::lm(y ~ x, data = data)
   attr(model, "wmfm_research_question") = "What is regression?"
@@ -418,7 +418,7 @@ testthat::test_that("Stage 47.3 research routes bypass conventional model explan
   testthat::expect_false(grepl("This should not be returned", explanation, fixed = TRUE))
 })
 
-testthat::test_that("Stage 47.3 leaves mature statistical follow-ups unchanged", {
+testthat::test_that("leaves mature statistical follow-ups unchanged", {
   payload = classifyAndRouteModelFollowupQuestion(
     "What is the predicted mark for test = 10 and attendance = yes?"
   )
@@ -429,7 +429,7 @@ testthat::test_that("Stage 47.3 leaves mature statistical follow-ups unchanged",
   testthat::expect_identical(payload$questionRoute$route, "model_answer")
 })
 
-testthat::test_that("Stage 47.4 asks for exact missing fitted-model predictors", {
+testthat::test_that("asks for exact missing fitted-model predictors", {
   data = data.frame(
     exam = c(55, 68, 74, 82, 91),
     attend = c(50, 60, 70, 80, 90),
@@ -476,7 +476,7 @@ testthat::test_that("Stage 47.4 asks for exact missing fitted-model predictors",
   )
 })
 
-testthat::test_that("Stage 47.4 requests an undefined outcome threshold", {
+testthat::test_that("requests an undefined outcome threshold", {
   questions = c(
     "Will I pass the course?",
     "What is the chance I will pass?",
@@ -510,7 +510,7 @@ testthat::test_that("Stage 47.4 requests an undefined outcome threshold", {
   }
 })
 
-testthat::test_that("Stage 47.4 does not treat an explicit threshold as missing", {
+testthat::test_that("does not treat an explicit threshold as missing", {
   route = routeModelQuestion(
     question = "What is the chance I will pass if pass means at least 50?",
     source = "followup_question"
@@ -544,7 +544,7 @@ testthat::test_that("deterministic follow-up answer uses the needs-input route",
   testthat::expect_false(grepl("could not compute a deterministic prediction", answer, fixed = TRUE))
 })
 
-testthat::test_that("Stage 47.5 routes threshold probabilities to alternative analysis", {
+testthat::test_that("routes threshold probabilities to alternative analysis", {
   questions = c(
     "What is the chance I will pass if pass means at least 50?",
     "What is the probability that the exam mark is above 50?"
@@ -575,7 +575,7 @@ testthat::test_that("Stage 47.5 routes threshold probabilities to alternative an
   }
 })
 
-testthat::test_that("Stage 47.5 routes causal questions without causal claims", {
+testthat::test_that("routes causal questions without causal claims", {
   sources = c("research_question", "followup_question")
 
   for (source in sources) {
@@ -599,7 +599,7 @@ testthat::test_that("Stage 47.5 routes causal questions without causal claims", 
   }
 })
 
-testthat::test_that("Stage 47.5 routes model-adequacy questions to diagnostics", {
+testthat::test_that("routes model-adequacy questions to diagnostics", {
   route = routeModelQuestion(
     question = "Is this a good model?",
     source = "followup_question"
@@ -615,7 +615,7 @@ testthat::test_that("Stage 47.5 routes model-adequacy questions to diagnostics",
   )
 })
 
-testthat::test_that("Stage 47.5 applies conditional-distribution guidance to research questions", {
+testthat::test_that("applies conditional-distribution guidance to research questions", {
   route = routeModelQuestion(
     question = "What is a good price for a one carat diamond?",
     source = "research_question"
@@ -634,7 +634,7 @@ testthat::test_that("Stage 47.5 applies conditional-distribution guidance to res
   )
 })
 
-testthat::test_that("Stage 47.5 follow-up payloads expose deterministic guidance", {
+testthat::test_that("follow-up payloads expose deterministic guidance", {
   payload = classifyAndRouteModelFollowupQuestion(
     "Does attendance cause better exam results?"
   )
@@ -651,7 +651,7 @@ testthat::test_that("Stage 47.5 follow-up payloads expose deterministic guidance
   )
 })
 
-testthat::test_that("Stage 47.5.1 preserves mature follow-up classifications", {
+testthat::test_that("preserves mature follow-up classifications", {
   comparableRoute = routeModelQuestion(
     question = "What is a good deal for a one carat diamond?",
     source = "followup_question"
@@ -677,7 +677,7 @@ testthat::test_that("Stage 47.5.1 preserves mature follow-up classifications", {
 })
 
 
-testthat::test_that("Stage 47.6 builds model-specific answerable examples", {
+testthat::test_that("builds model-specific answerable examples", {
   courseData = data.frame(
     exam = c(58, 64, 72, 81, 88),
     attend = c(45, 55, 65, 75, 85),
@@ -697,7 +697,7 @@ testthat::test_that("Stage 47.6 builds model-specific answerable examples", {
   testthat::expect_match(predictionExample, "test = 70", fixed = TRUE)
 })
 
-testthat::test_that("Stage 47.6 answers capability requests from the fitted model", {
+testthat::test_that("answers capability requests from the fitted model", {
   courseData = data.frame(
     exam = c(58, 64, 72, 81, 88),
     attend = c(45, 55, 65, 75, 85),
@@ -725,7 +725,7 @@ testthat::test_that("Stage 47.6 answers capability requests from the fitted mode
   testthat::expect_match(route$deterministicResponse, "exam", fixed = TRUE)
 })
 
-testthat::test_that("Stage 47.6 adds guidance to unclear follow-up payloads", {
+testthat::test_that("adds guidance to unclear follow-up payloads", {
   courseData = data.frame(
     exam = c(58, 64, 72, 81, 88),
     attend = c(45, 55, 65, 75, 85),
@@ -749,7 +749,7 @@ testthat::test_that("Stage 47.6 adds guidance to unclear follow-up payloads", {
   testthat::expect_match(answer, "attend", fixed = TRUE)
 })
 
-testthat::test_that("Stage 47.6 guides unsupported fitted-model questions", {
+testthat::test_that("guides unsupported fitted-model questions", {
   courseData = data.frame(
     exam = c(58, 64, 72, 81, 88),
     attend = c(45, 55, 65, 75, 85),

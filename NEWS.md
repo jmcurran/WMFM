@@ -1,3 +1,8 @@
+# WMFM 1.1.6.44
+
+* `runModel(ollamaBaseUrl = )` no longer changes the `wmfm.ollama_base_url` option for the rest of the R session; the URL applies to that call only. `runWMFMApp(ollamaBaseUrl = )` sets it while the app runs and restores it when the app stops.
+* Messages and warnings from question routing and prediction intervals no longer mention internal development stage numbers (such as "Stage 49.5"). They now describe what is supported.
+
 # WMFM 1.1.6.43
 
 * Derived variables can now use brackets, comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`), `&`, `|`, `!`, `%in%`, `%%`, quoted text, and the functions `abs()`, `exp()`, `expm1()`, `log2()`, `round()`, `mean()`, `sd()`, `median()`, `min()`, `max()`, `sum()`, `cumsum()`, `ifelse()`, `is.na()`, `c()`, `as.numeric()`, `length()` and `seq_along()`. For example, `z = (x - mean(x)) / sd(x)` and `passed = ifelse(mark >= 50, "yes", "no")` now work; before, even `(` was refused. `mean()`, `sd()`, `median()`, `min()`, `max()` and `sum()` ignore missing values unless `na.rm = FALSE` is given.

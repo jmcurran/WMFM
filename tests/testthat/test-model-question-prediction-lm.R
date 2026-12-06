@@ -175,7 +175,7 @@ testthat::test_that("unsupported model reason code is normalized", {
   out = computeLmModelQuestionPrediction(model, "Predict Y when X = 3")
 
   testthat::expect_identical(out$reason, "unsupported_model_type")
-  testthat::expect_identical(out$reasonDetail, "stage23.7_supports_only_ordinary_lm_prediction_intervals")
+  testthat::expect_identical(out$reasonDetail, "supports_only_ordinary_lm_prediction_intervals")
   testthat::expect_match(out$warnings, "currently supports ordinary linear-model prediction follow-ups only", fixed = TRUE)
 })
 
