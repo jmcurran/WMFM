@@ -1,6 +1,6 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.49 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.50 on `master`.
 
 ## Where things stand
 
@@ -22,13 +22,16 @@ Last updated: 2026-12-07. Version 1.1.6.49 on `master`.
 - 1.1.6.47: L2 (13 unused functions removed).
 - 1.1.6.48: L3 (test-only code wired in or removed; alignment check shown in developer diagnostics).
 - 1.1.6.49: L4 (unused values removed; two "This stage" messages reworded).
+- 1.1.6.50: L5 (model formula escaped; underscores in names no longer break MathJax).
 
 ## Next work, in priority order (from the review)
 
-1. Low items L5–L7 in the review.
+1. L7 (residual-plot smoother warnings) in the review. L6 is done (no code change; `.git` cleaned from 188 MB to 7.4 MB).
 2. Decide whether the downloaded analysis script should include the student's predictions and contrasts (L3: `addAnalysisRecipePrediction()`/`addAnalysisRecipeContrast()` exist but nothing calls them), and whether to restore the CI derivation panel (L2).
 
 ## Notes for working on this project
+
+- The repository lives in Dropbox, which creates "conflicted copy" files inside `.git` when two computers touch it. They are harmless and can be deleted. Run `git gc` only when the repository is not open elsewhere. Never run `git worktree prune` on Windows: the `wmfm-pr-docs` worktree is on the Mac.
 
 - Bump the build number (fourth version component) for every individual repair, not once per batch of fixes (James, 2026-12-07).
 

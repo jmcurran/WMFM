@@ -2,6 +2,13 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (twelfth session): L5 and L6, version 1.1.6.50
+
+- Pushed 1.1.6.48 and 1.1.6.49.
+- **L5 (1.1.6.50):** moved the formula TeX out of the observer into `buildModelFormulaTex()` (new `app-server-formula-helpers.R`) and dropped `HTML()`. Names and levels go through `formatModelFormulaTexText()`, which wraps them in `\text{}` and removes backslashes, braces and dollar signs. Found while testing: any column name with an underscore broke MathJax (`exam_mark_i` is a double subscript), and a factor with a non-syntactic name was treated as numeric because `term.labels` keeps the backticks. New `test-app-server-formula-helpers.R`.
+- Full suite passes (4,830 expectations, 3 skipped on Windows). R CMD check gives 0/0/0.
+- **L6:** findings (see the review). `.git` is 188 MB on disk although git counts only about 17 MB of objects (about 4,000 loose objects, never packed). There are 341 Dropbox "conflicted copy" files inside `.git` (38 MB): 316 copies of `index` and 25 reflog copies, none of them refs, so git ignores them. `.git/worktrees/wmfm-pr-docs` points at a Mac path, so `git worktree prune` must not be run from Windows. With James's agreement I deleted the 341 conflict copies and the untracked `stage49.8.14.2_completed.zip`, and ran `git gc`: `.git` went from 188 MB to 7.4 MB (11,489 objects in 2 packs, 5.8 MB), and `git fsck` is clean. Run `git gc` only when the repository isn't open on another computer, because Dropbox syncs the rewritten packs. The tracked `dev/` (223 files, 7.6 MB) and `reports/` (35 files, 246 KB) are small, and `dev/Completed` is documented as useful background, so I left them.
+
 ## 2026-12-07 (eleventh session): L3 and L4, versions 1.1.6.48 and 1.1.6.49
 
 - Pushed 1.1.6.46 and 1.1.6.47.

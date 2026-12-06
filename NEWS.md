@@ -1,3 +1,9 @@
+# WMFM 1.1.6.50
+
+* The model formula on the model page now shows variable names and factor levels as text (`\text{}`). Before, a column name with an underscore, such as `exam_mark`, made MathJax fail with a double-subscript error.
+* The model formula is no longer inserted as raw HTML, so a column name in an uploaded file can't add markup to the page.
+* A factor whose name isn't valid R syntax (for example `study group`) is now shown with indicator terms in the model formula, instead of as a numeric predictor.
+
 # WMFM 1.1.6.49
 
 * Two student-visible messages no longer say "This stage …": the GLM prediction limit ("Deterministic GLM mean predictions are available only for binomial logistic and Poisson models.") and the Poisson predicted-count note.
