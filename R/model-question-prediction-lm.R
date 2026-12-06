@@ -763,12 +763,6 @@ matchFactorLevelsInPredictionText = function(levels, text) {
   unique(matchedLevels)
 }
 
-#' @keywords internal
-#' @noRd
-matchFactorLevelInFollowupText = function(levels, followupText) {
-  matchFactorLevelsInPredictionText(levels = levels, text = followupText)
-}
-
 
 #' @keywords internal
 #' @noRd

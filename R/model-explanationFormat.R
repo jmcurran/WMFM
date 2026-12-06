@@ -27,66 +27,6 @@ formatExplanationNumber = function(x, sigDigits = 2) {
   )
 }
 
-#' Format a confidence interval for student-facing explanation text
-#'
-#' Applies the same significant-figures rule to an estimate and its confidence
-#' interval bounds so that all three values are visually consistent.
-#'
-#' @param estimate Numeric scalar estimate.
-#' @param lower Numeric scalar lower interval bound.
-#' @param upper Numeric scalar upper interval bound.
-#' @param confidenceLevel Numeric scalar confidence level. Defaults to 0.95.
-#' @param sigDigits Number of significant figures to keep. Defaults to 2.
-#'
-#' @return A named list with formatted estimate, lower, upper, level, and text.
-#'
-#' @keywords internal
-formatExplanationConfidenceInterval = function(
-    estimate,
-    lower,
-    upper,
-    confidenceLevel = 0.95,
-    sigDigits = 2) {
-
-  validateExplanationNumericScalar(estimate, "estimate")
-  validateExplanationNumericScalar(lower, "lower")
-  validateExplanationNumericScalar(upper, "upper")
-  validateExplanationNumericScalar(confidenceLevel, "confidenceLevel")
-  validateExplanationSigDigits(sigDigits)
-
-  if (confidenceLevel <= 0 || confidenceLevel >= 1) {
-    stop("`confidenceLevel` must be between 0 and 1.", call. = FALSE)
-  }
-
-  levelText = paste0(round(confidenceLevel * 100), "%")
-  formattedInterval = formatExplanationQuantityInterval(
-    estimate = estimate,
-    lower = lower,
-    upper = upper,
-    quantityType = "number",
-    sigDigits = sigDigits
-  )
-  estimateText = formattedInterval$estimate
-  lowerText = formattedInterval$lower
-  upperText = formattedInterval$upper
-
-  list(
-    estimate = estimateText,
-    lower = lowerText,
-    upper = upperText,
-    confidenceLevel = levelText,
-    text = paste0(
-      estimateText,
-      ", with a ",
-      levelText,
-      " confidence interval from ",
-      lowerText,
-      " to ",
-      upperText
-    )
-  )
-}
-
 #' Format a probability for student-facing explanation text
 #'
 #' Formats probabilities as percentages by default, using whole percentages for

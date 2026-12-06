@@ -20,14 +20,4 @@ test_that("developer mode notification helpers centralise user-facing text", {
     buildDeveloperModeIncorrectPasswordMessage(),
     "Incorrect password. Developer mode remains locked."
   )
-
-  expect_equal(
-    buildDeveloperModeUnlockedMessage(),
-    "Developer mode unlocked."
-  )
-
-  expect_equal(
-    buildDeveloperModeLockedMessage(),
-    "Developer mode locked."
-  )
 })

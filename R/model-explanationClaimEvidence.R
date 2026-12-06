@@ -577,47 +577,6 @@ deriveLegacyExplanationClaimType = function(claimTags) {
   "general"
 }
 
-#' Classify a sentence-level explanation claim for legacy compatibility
-#'
-#' This helper now derives the legacy single-label `claimType` value from the
-#' multi-tag detector output used by the claim-mapping pipeline. New code
-#' should prefer `detectExplanationClaimTags()` and treat `claimType` as a
-#' compatibility field only.
-#'
-#' @param claimText Character scalar.
-#' @param audit A `wmfmExplanationAudit` object.
-#' @param teachingSummary Optional teaching summary object.
-#' @param model Optional fitted model object.
-#' @param sentenceIndex Integer-like sentence index.
-#' @param totalClaims Integer-like total number of claims.
-#' @param claimTags Optional character vector of detected claim tags.
-#'
-#' @return A single character string.
-#' @keywords internal
-classifyExplanationClaimType = function(
-    claimText,
-    audit,
-    teachingSummary = NULL,
-    model = NULL,
-    sentenceIndex = NA_integer_,
-    totalClaims = NA_integer_,
-    claimTags = NULL
-) {
-
-  if (is.null(claimTags)) {
-    claimTags = detectExplanationClaimTags(
-      claimText = claimText,
-      audit = audit,
-      teachingSummary = teachingSummary,
-      model = model,
-      sentenceIndex = sentenceIndex,
-      totalClaims = totalClaims
-    )
-  }
-
-  deriveLegacyExplanationClaimType(claimTags = claimTags)
-}
-
 #' Select evidence rows for a sentence-level claim
 #'
 #' @param claimTags Optional character vector of detected tags.

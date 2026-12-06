@@ -1,3 +1,9 @@
+# WMFM 1.1.6.48
+
+* Developer mode: the explanation diagnostics now include a question-answer alignment check (score, the individual checks, contradictions found, word count) once an explanation has been generated. It is also in the diagnostics JSON. The check (`diagnoseQuestionAnswerAlignment()`) was added in Stage 49 but never shown.
+* Internal: the app and `runModel()` now share `classifyAndRouteModelFollowupQuestion()` for the first routing step, instead of repeating it.
+* Internal: removed code that only the tests used and that newer code had replaced: the older explanation-anchor system (`model-explanationAnchor.R`, replaced by the numeric-reference code), `buildAppModelOutputs()`, `buildNumericAnchorUiNote()`, `buildWmfmExplanationAuditSupportNotes()`, `classifyExplanationClaimType()`, `formatExplanationConfidenceInterval()`, `listMetricComparisonMetrics()`, `matchFactorLevelInFollowupText()`, four unused message builders, the unused LLM equation schema `typeLmEquations`, and `removeExpressionWhitespace()`.
+
 # WMFM 1.1.6.47
 
 * Internal: removed 13 functions that nothing called (`renderModelExplanationAuditUi`, `formatBinomialOddsLabel`, `insertCiSectionBreakRows`, `renderModelConfidenceIntervalDetailsUi`, `formatExplanationAnchorInfo`, `formulaExpressionsMatch`, `formatObservationResidualRows`, `validResponseVars`, `buildAdjustmentScoringRubricGuidance`, `orderWmfmAgreementMetrics`, `classifyWmfmScoreDisagreement`, `copyTestOutput`, `storeDeveloperModePasswordHash`). Nothing users see changes.

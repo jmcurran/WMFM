@@ -231,10 +231,8 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
     )
     attr(m, "wmfm_research_question_objective") = researchQuestionObjective
     followupQuestion = trimws(input$modelFollowupQuestion %||% rv$modelFollowupQuestion %||% "")
-    followupClassification = classifyModelFollowupQuestion(followupQuestion = followupQuestion)
-    followupClassification = attachQuestionRouteToModelFollowupPayload(
+    followupClassification = classifyAndRouteModelFollowupQuestion(
       followupQuestion = followupQuestion,
-      followupPayload = followupClassification,
       model = m
     )
     followupClassification = enrichFollowupPayloadWithLmPrediction(

@@ -24,7 +24,12 @@ buildExplanationPromptDiagnosticsUi = function(diagnostics = NULL) {
     prediction
   }
   missingOrAmbiguous = deterministic$warnings %||% ""
+  alignmentText = formatExplanationQuestionAlignment(
+    buildExplanationQuestionAlignment(diagnostics)
+  )
   diagnosticsBundle = paste(
+    "Question-answer alignment:", alignmentText,
+    "",
     "Research-question archetype:", as.character(objective$archetype %||% ""),
     "",
     "Primary objective:", as.character(objective$primaryObjective %||% ""),
@@ -109,6 +114,8 @@ buildExplanationPromptDiagnosticsUi = function(diagnostics = NULL) {
       style = "width: 100%; font-family: monospace; white-space: pre;",
       diagnosticsJson
     ),
+    tags$strong("Question-answer alignment"),
+    tags$pre(id = "diag_question_answer_alignment", alignmentText),
     tags$strong("Research-question objective"),
     tags$pre(
       id = "diag_research_question_objective",
@@ -134,6 +141,67 @@ buildExplanationPromptDiagnosticsUi = function(diagnostics = NULL) {
 }
 
 
+
+#' Check how well the generated explanation answers the research question
+#'
+#' Runs \code{diagnoseQuestionAnswerAlignment()} on the explanation stored in
+#' the diagnostics, for developer mode only.
+#'
+#' @param diagnostics The app's explanation prompt diagnostics list.
+#'
+#' @return A \code{wmfmQuestionAlignment} object, or \code{NULL} when there is
+#'   no explanation or no research-question objective yet, or the check fails.
+#' @keywords internal
+buildExplanationQuestionAlignment = function(diagnostics = NULL) {
+  objective = diagnostics$researchQuestionObjective
+  explanation = coerceExplanationDiagnosticsText(
+    diagnostics$generatedExplanation %||% diagnostics$finalExplanation %||% ""
+  )
+
+  if (!inherits(objective, "wmfmQuestionObjective") || !nzchar(trimws(explanation))) {
+    return(NULL)
+  }
+
+  tryCatch(
+    diagnoseQuestionAnswerAlignment(
+      explanation = explanation,
+      objective = objective,
+      mode = "standard"
+    ),
+    error = function(e) NULL
+  )
+}
+
+#' Format a question-answer alignment check as text
+#'
+#' @param alignment A \code{wmfmQuestionAlignment} object or \code{NULL}.
+#'
+#' @return A character scalar.
+#' @keywords internal
+formatExplanationQuestionAlignment = function(alignment = NULL) {
+  if (is.null(alignment)) {
+    return("Not available until an explanation has been generated.")
+  }
+
+  checks = alignment$checks %||% logical(0)
+  contradictions = alignment$contradictions %||% character(0)
+
+  paste(
+    c(
+      paste0("Score: ", alignment$score, "/100"),
+      paste0(
+        "Checks: ",
+        paste0(names(checks), " = ", ifelse(checks, "yes", "no"), collapse = ", ")
+      ),
+      paste0(
+        "Contradictions: ",
+        if (length(contradictions)) paste(contradictions, collapse = ", ") else "none"
+      ),
+      paste0("Word count: ", alignment$wordCount)
+    ),
+    collapse = "\n"
+  )
+}
 
 #' Sanitise explanation diagnostics values for JSON
 #'
@@ -279,6 +347,7 @@ buildExplanationPromptDiagnosticsJson = function(diagnostics = NULL) {
   }
   out = list(
     researchQuestionObjective = objective,
+    questionAnswerAlignment = buildExplanationQuestionAlignment(diagnostics),
     rawFollowupQuestion = payload$originalText %||% diagnostics$followupText %||% "",
     followupCategory = as.character(payload$category %||% ""),
     deterministicStatus = as.character(deterministic$status %||% "not_applicable"),

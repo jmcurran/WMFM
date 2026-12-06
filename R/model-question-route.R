@@ -534,7 +534,7 @@ classifyStage47QuestionRoute = function(originalText, normalizedText, source) {
 #'   guidance.
 #'
 #' @return Existing follow-up payload with a `questionRoute` field, or a
-#'   deterministic Stage 47 response payload for a newly recognised route.
+#'   deterministic response payload for a newly recognised route.
 #' @keywords internal
 #' @noRd
 classifyAndRouteModelFollowupQuestion = function(followupQuestion = NULL, model = NULL) {
@@ -557,7 +557,7 @@ classifyAndRouteModelFollowupQuestion = function(followupQuestion = NULL, model 
 #'   guidance.
 #'
 #' @return Existing follow-up payload with a `questionRoute` field, or a
-#'   deterministic Stage 47 response payload for a newly recognised route.
+#'   deterministic response payload for a newly recognised route.
 #' @keywords internal
 #' @noRd
 attachQuestionRouteToModelFollowupPayload = function(

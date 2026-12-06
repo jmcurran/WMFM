@@ -33,26 +33,7 @@ test_that("buildAppExplanation returns NULL without chat", {
   expect_null(out)
 })
 
-test_that("buildAppModelOutputs falls back to deterministic equations without chat", {
-
-  df = data.frame(
-    y = c(1, 2, 3, 4, 5),
-    x = c(0, 1, 2, 3, 4)
-  )
-
-  model = lm(y ~ x, data = df)
-
-  out = buildAppModelOutputs(
-    model = model,
-    chatProvider = NULL
-  )
-
-  expect_s3_class(out$equations, "wmfmEquationTable")
-  expect_null(out$explanation)
-  expect_identical(out$equationMethodUsed, "deterministic")
-})
-
-test_that("buildAppModelOutputs uses deterministic equations by default even when chat is available", {
+test_that("buildAppEquations uses deterministic equations by default even when chat is available", {
 
   df = data.frame(
     y = c(1, 2, 3, 4, 5),
@@ -68,26 +49,19 @@ test_that("buildAppModelOutputs uses deterministic equations by default even whe
       expect_identical(method, "deterministic")
       expect_null(chat)
       "deterministic equation text"
-    },
-    lmExplanation = function(model, chat, useCache = TRUE) {
-      expect_identical(chat, "fake-chat")
-      expect_false(useCache)
-      "explanation text"
     }
   )
 
-  out = buildAppModelOutputs(
+  out = buildAppEquations(
     model = model,
-    chatProvider = "fake-chat",
-    useExplanationCache = FALSE
+    chatProvider = "fake-chat"
   )
 
   expect_identical(out$equations, "deterministic equation text")
-  expect_identical(out$explanation, "explanation text")
   expect_identical(out$equationMethodUsed, "deterministic")
 })
 
-test_that("buildAppModelOutputs still supports llm equations when explicitly requested", {
+test_that("buildAppEquations still supports llm equations when explicitly requested", {
 
   df = data.frame(
     y = c(1, 2, 3, 4, 5),
@@ -103,27 +77,20 @@ test_that("buildAppModelOutputs still supports llm equations when explicitly req
       expect_identical(method, "llm")
       expect_identical(chat, "fake-chat")
       "equation text"
-    },
-    lmExplanation = function(model, chat, useCache = TRUE) {
-      expect_identical(chat, "fake-chat")
-      expect_false(useCache)
-      "explanation text"
     }
   )
 
-  out = buildAppModelOutputs(
+  out = buildAppEquations(
     model = model,
     chatProvider = "fake-chat",
-    useExplanationCache = FALSE,
     equationMethod = "llm"
   )
 
   expect_identical(out$equations, "equation text")
-  expect_identical(out$explanation, "explanation text")
   expect_identical(out$equationMethodUsed, "llm")
 })
 
-test_that("buildAppModelOutputs falls back to deterministic equations if llm equations fail", {
+test_that("buildAppEquations falls back to deterministic equations if llm equations fail", {
 
   df = data.frame(
     y = c(1, 2, 3, 4, 5),
@@ -149,23 +116,16 @@ test_that("buildAppModelOutputs falls back to deterministic equations if llm equ
         stringsAsFactors = FALSE
       ) |>
         structure(class = c("wmfmEquationTable", "data.frame"))
-    },
-    lmExplanation = function(model, chat, useCache = TRUE) {
-      expect_identical(chat, "fake-chat")
-      expect_false(useCache)
-      "explanation text"
     }
   )
 
-  out = buildAppModelOutputs(
+  out = buildAppEquations(
     model = model,
     chatProvider = "fake-chat",
-    useExplanationCache = FALSE,
     equationMethod = "llm"
   )
 
   expect_s3_class(out$equations, "wmfmEquationTable")
-  expect_identical(out$explanation, "explanation text")
   expect_identical(out$equationMethodUsed, "deterministic")
 })
 

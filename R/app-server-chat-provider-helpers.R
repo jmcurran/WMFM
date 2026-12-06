@@ -28,27 +28,3 @@ buildChatProviderStatus = function(backend, ollamaModel, ollamaThinkLow) {
 buildUnknownChatProviderMessage = function() {
   "Unknown provider selected."
 }
-
-#' Build the chat provider set confirmation message
-#'
-#' @param backend Requested chat backend.
-#' @param ollamaModel Active Ollama model name.
-#' @param ollamaThinkLow Whether Ollama low-thinking mode is active.
-#'
-#' @return A character string for a notification.
-#' @keywords internal
-buildChatProviderSetMessage = function(backend, ollamaModel, ollamaThinkLow) {
-  backend = tolower(trimws(backend %||% "ollama"))
-
-  if (identical(backend, "claude")) {
-    return("Chat provider set to Claude.")
-  }
-
-  paste0(
-    "Chat provider set to Ollama using model '",
-    ollamaModel %||% "gpt-oss",
-    "' with ",
-    if (isTRUE(ollamaThinkLow)) "low" else "normal",
-    " thinking."
-  )
-}

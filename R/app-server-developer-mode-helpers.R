@@ -21,22 +21,6 @@ buildDeveloperModeIncorrectPasswordMessage = function() {
   "Incorrect password. Developer mode remains locked."
 }
 
-#' Build the developer mode unlocked message
-#'
-#' @return A character string for the notification.
-#' @keywords internal
-buildDeveloperModeUnlockedMessage = function() {
-  "Developer mode unlocked."
-}
-
-#' Build the developer mode locked message
-#'
-#' @return A character string for the notification.
-#' @keywords internal
-buildDeveloperModeLockedMessage = function() {
-  "Developer mode locked."
-}
-
 #' Build the developer mode unlock error status text
 #'
 #' @param message Character scalar giving the underlying unlock error.

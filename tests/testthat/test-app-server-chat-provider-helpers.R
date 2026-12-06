@@ -36,36 +36,6 @@ test_that("chat provider error helpers centralise notification text", {
   )
 })
 
-test_that("chat provider confirmation helper reports selected backend", {
-  expect_equal(
-    buildChatProviderSetMessage(
-      backend = "claude",
-      ollamaModel = "gpt-oss",
-      ollamaThinkLow = FALSE
-    ),
-    "Chat provider set to Claude."
-  )
-
-  expect_equal(
-    buildChatProviderSetMessage(
-      backend = "ollama",
-      ollamaModel = "gpt-oss",
-      ollamaThinkLow = FALSE
-    ),
-    "Chat provider set to Ollama using model 'gpt-oss' with normal thinking."
-  )
-
-  expect_equal(
-    buildChatProviderSetMessage(
-      backend = "ollama",
-      ollamaModel = "llama3.2",
-      ollamaThinkLow = TRUE
-    ),
-    "Chat provider set to Ollama using model 'llama3.2' with low thinking."
-  )
-})
-
-
 test_that("dummy chat provider helpers expose stored messages", {
   provider = structure(
     list(

@@ -38,27 +38,3 @@ testthat::test_that("deriveLegacyExplanationClaimType uses explicit priority for
     "general"
   )
 })
-
-
-testthat::test_that("classifyExplanationClaimType treats claimTags as the compatibility source of truth", {
-  df = getStats20xExamTestData()[, c("Exam", "Test")]
-
-  model = stats::lm(Exam ~ Test, data = df)
-  attr(model, "wmfm_research_question") = "Does Test help explain Exam?"
-  attr(model, "wmfm_response_noun_phrase") = "exam mark"
-
-  audit = buildModelExplanationAudit(model)
-  teachingSummary = buildExplanationTeachingSummary(audit = audit, model = model)
-
-  claimType = classifyExplanationClaimType(
-    claimText = "On average, exam marks tend to increase as Test increases.",
-    audit = audit,
-    teachingSummary = teachingSummary,
-    model = model,
-    sentenceIndex = 2,
-    totalClaims = 2,
-    claimTags = c("effect", "answer")
-  )
-
-  testthat::expect_identical(claimType, "answer")
-})

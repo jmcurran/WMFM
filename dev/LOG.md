@@ -2,6 +2,13 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (eleventh session): L3 and L4, versions 1.1.6.48 and 1.1.6.49
+
+- Pushed 1.1.6.46 and 1.1.6.47.
+- **L3 (1.1.6.48):** went through the 17 test-only functions one by one (details in the review). Wired in two, deleted the superseded ones with their tests, kept the two analysis-recipe functions for a decision. A scratch script that lists top-level functions nothing in `R/` refers to found two more unused objects (`removeExpressionWhitespace`, left over from L2, and `typeLmEquations`); now the only entries are the two recipe functions, S3 methods and `%||%`.
+- Full suite passes (4,816 expectations; fewer because the deleted code's tests went with it). R CMD check is run once for 1.1.6.48 and 1.1.6.49 together.
+- L4_PLACEHOLDER
+
 ## 2026-12-07 (tenth session): L1 and L2, versions 1.1.6.46 and 1.1.6.47
 
 - Pushed 1.1.6.45.

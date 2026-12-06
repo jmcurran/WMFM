@@ -4,9 +4,6 @@ test_that("chat provider fit messages preserve fallback wording", {
   expect_match(msg, "Could not connect to the language model server", fixed = TRUE)
   expect_match(msg, "equations/explanation", fixed = TRUE)
   expect_match(msg, "connection refused", fixed = TRUE)
-
-  expect_match(buildNoLanguageModelAvailableMessage(), "No language model is available", fixed = TRUE)
-  expect_match(buildNoLanguageModelAvailableMessage(), "deterministic equations", fixed = TRUE)
 })
 
 test_that("fit model validation messages preserve formula and response wording", {

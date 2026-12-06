@@ -49,13 +49,3 @@ substituteDerivedResponseInFormula = function(
   rhsText = deparseOneLine(parsedFormula[[3]])
   paste(responseVar, "~", rhsText)
 }
-
-#' Remove whitespace from expression text for conservative comparison
-#'
-#' @param expressionText Character scalar expression text.
-#'
-#' @return Character scalar.
-#' @keywords internal
-removeExpressionWhitespace = function(expressionText) {
-  gsub("[[:space:]]+", "", trimws(as.character(expressionText %||% ""))[1])
-}

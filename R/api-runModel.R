@@ -251,10 +251,8 @@ runModel = function(
     followupQuestion = trimws(followupQuestion)
 
     if (nzchar(followupQuestion)) {
-      followupPayload = classifyModelFollowupQuestion(followupQuestion = followupQuestion)
-      followupPayload = attachQuestionRouteToModelFollowupPayload(
+      followupPayload = classifyAndRouteModelFollowupQuestion(
         followupQuestion = followupQuestion,
-        followupPayload = followupPayload,
         model = model
       )
       followupPayload = enrichFollowupPayloadWithLmPrediction(

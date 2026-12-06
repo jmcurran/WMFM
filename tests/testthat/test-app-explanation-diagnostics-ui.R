@@ -314,3 +314,47 @@ testthat::test_that("diagnostics expose the research-question objective", {
   testthat::expect_match(json, "researchQuestionObjective", fixed = TRUE)
   testthat::expect_match(json, "expected_response", fixed = TRUE)
 })
+
+testthat::test_that("diagnostics check how well the explanation answers the research question", {
+  objective = structure(
+    list(
+      originalText = "What is the expected response for X = 4?",
+      normalizedText = "what is the expected response for x = 4?",
+      archetype = "expected_response",
+      primaryObjective = "Estimate the expected or average response.",
+      profile = list(X = 4),
+      essentialConcepts = c("expected response", "confidence interval"),
+      supportingConcepts = "model fit",
+      unsupportedOrMissing = character(0),
+      status = "answerable",
+      route = "model_answer",
+      reason = "prediction_request",
+      requiresFollowup = FALSE,
+      predictionPayload = NULL
+    ),
+    class = c("wmfmQuestionObjective", "list")
+  )
+  diagnostics = list(
+    researchQuestionObjective = objective,
+    followupPayload = list(category = "no_followup"),
+    assembledPrompt = "Prompt"
+  )
+
+  before = as.character(buildExplanationPromptDiagnosticsUi(diagnostics))
+  testthat::expect_match(before, "Not available until an explanation has been generated", fixed = TRUE)
+  testthat::expect_null(buildExplanationQuestionAlignment(diagnostics))
+
+  diagnostics$generatedExplanation = paste(
+    "When X is 4, the expected response is 10 (95% confidence interval 9 to 11)."
+  )
+
+  alignment = buildExplanationQuestionAlignment(diagnostics)
+  testthat::expect_s3_class(alignment, "wmfmQuestionAlignment")
+
+  html = as.character(buildExplanationPromptDiagnosticsUi(diagnostics))
+  testthat::expect_match(html, 'id="diag_question_answer_alignment"', fixed = TRUE)
+  testthat::expect_match(html, paste0("Score: ", alignment$score, "/100"), fixed = TRUE)
+
+  json = jsonlite::fromJSON(buildExplanationPromptDiagnosticsJson(diagnostics), simplifyVector = FALSE)
+  testthat::expect_equal(json$questionAnswerAlignment$score, alignment$score)
+})

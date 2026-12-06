@@ -14,19 +14,6 @@ buildChatProviderConnectionFailedMessage = function(details) {
   )
 }
 
-#' Build message for missing language model fallback.
-#'
-#' @return A character scalar notification message.
-#'
-#' @keywords internal
-buildNoLanguageModelAvailableMessage = function() {
-  paste(
-    "No language model is available at the moment.",
-    "The model will still be fitted and deterministic equations will be shown,",
-    "but no narrative explanation can be generated."
-  )
-}
-
 #' Build message for too many predictors in the fitted model formula.
 #'
 #' @param predictorNames Character vector of predictor names.

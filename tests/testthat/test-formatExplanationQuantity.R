@@ -10,18 +10,18 @@ test_that("formatExplanationNumber handles integer-like values and missing value
   expect_identical(formatExplanationNumber(NA_real_), NA_character_)
 })
 
-test_that("formatExplanationConfidenceInterval formats estimate and bounds consistently", {
-  out = formatExplanationConfidenceInterval(
+test_that("formatExplanationQuantityInterval formats estimate and bounds consistently", {
+  out = formatExplanationQuantityInterval(
     estimate = 6.783,
     lower = 5.214,
-    upper = 8.392
+    upper = 8.392,
+    quantityType = "number",
+    sigDigits = 2
   )
 
   expect_identical(out$estimate, "6.8")
   expect_identical(out$lower, "5.2")
   expect_identical(out$upper, "8.4")
-  expect_identical(out$confidenceLevel, "95%")
-  expect_true(grepl("confidence interval from 5.2 to 8.4", out$text, fixed = TRUE))
 })
 
 test_that("formatExplanationProbability formats ordinary and boundary probabilities", {
