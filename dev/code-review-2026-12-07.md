@@ -67,7 +67,7 @@ The whole evaluation/scoring framework (`runExample()`, `score()`, `grade()`, `s
 The key also includes a hand-maintained `policyVersion = "stage20.13-v1"`, so whenever the prompt changes someone has to remember to bump it. The cache (`.env_cache`, [utils-llm.R:22](../R/utils-llm.R#L22)) is package-level, shared by every session on a deployed server, and never pruned.
 *Fix:* do what `scoring-llm.R` already does: key on `rlang::hash(prompt)` plus the provider and model ID. Build the prompt first, because it is deterministic and cheap. Put a size limit on the cache.
 
-**H5. The Shiny server has no behavioural tests.**
+**H5. The Shiny server has no behavioural tests.** **Mostly fixed in 1.1.6.41:** `test-app-server-flows.R` drives the real `appServer` (helpers in `helper-app-server.R`), and the fitting, data-loading, explanation and formula source-text tests were removed. Still to do: contrasts, fitted-equation observers, the student-explanation workflow and developer mode, and the 19 remaining source-text test files.
 No test uses `shiny::testServer()` or `shinytest2`. The `test-app-server-*-observers.R` files and 26 test files in all (88 calls) read the R *source text* and check that particular lines exist, for example `expect_match(fitText, "rv$analysisRecipe = buildAnalysisRecipeFromFit")`. These tests:
 - can't detect broken behaviour (C1, H1 and H2 all pass them);
 - fail on harmless refactors;
@@ -103,8 +103,11 @@ Warnings and messages such as "Stage 49.5 profile comparisons support…", "…n
 **M8. Aliased (rank-deficient) models break the explanation audit.** Found while fixing H3, confirmed. **Fixed in 1.1.6.40** for models fitted by the app and `runModel()`: `fitWmfmModel()` rejects them with an explanation. The audit itself still fails if handed an aliased model fitted outside WMFM.
 If two predictors are perfectly aliased, a coefficient is `NA` and `buildModelExplanationAudit()` stops with "`estimate` must be a single non-missing numeric value" (from `validateExplanationNumericScalar()`, reached through `buildFormattedPromptQuantityBlock()`). `runModel()` then fails. The app catches the error in `buildAppExplanationAudit()`, so the session survives, but the audit silently disappears. This is easy to hit in teaching data, for example two factors recorded with the same grouping. *Fix:* skip or flag aliased terms when building quantities, and tell the student which terms were dropped as aliased.
 
-**M9. `glue()` silently empties a prompt when any value is `NULL`.** Found while fixing H4, confirmed.
+**M9. `glue()` silently empties a prompt when any value is `NULL`.** Found while fixing H4, confirmed. **Fixed in 1.1.6.41** (all 47 calls, guarded by `test-glue-null-safety.R`).
 By default `glue()` returns `character(0)` if an interpolated value is `NULL`. In `lmToExplanationPrompt()`, a data context without a dataset name made the dataset block empty, which then emptied the whole model-summary payload: the LLM was asked to explain a model it could not see (prompt 11,951 instead of 24,223 characters). Every current caller sets the name with the context, so students were not affected. The two `glue()` calls in that function now use `.null = ""` (1.1.6.40). The other 46 `glue()` calls in `prompt-core.R`, `prompt-equation.R`, `prompt-explain.R` and `app-server-formula.R` have the same exposure. *Fix:* add `.null = ""` to each, or wrap `glue()` in a package helper that sets it.
+
+**M10. Loading an `.rda` file after an example kept the example's context.** Found by the new server tests, confirmed. **Fixed in 1.1.6.41.**
+The `.rda` branch of the upload observer did not clear `rv$loadedExample`, so the next fit attached the old example's data context, name and example tag to the uploaded data. All load paths now share `useLoadedData()`.
 
 ### Low
 
@@ -117,6 +120,8 @@ By default `glue()` returns `character(0)` if an interpolated value is `NULL`. I
 **L4. Values computed and never used** (from `codetools`; the many false positives from variables used inside `glue()` strings are left out): `equationFallbackUsed` (`app-equation-runtime.R:8`), `modelExplanationTeachingSummary` and `modelExplanationClaimEvidenceMap` (`app-server.R:81-82`), `generation` (`app-explanation-diagnostics-ui.R:17`), `requestsConfidenceInterval` (`model-question-prediction-glm.R:38`; harmless, because the GLM CI is always computed), `predictorNorm` (`model-question-prediction-lm.R:705`), `detMin`/`llmMax` (`scoring-comparison.R:155,158`), `usesDescriptiveOnlyLanguage`/`uncertaintyTypeClaim` (`scoring-runRecords-core.R:272,354`), and `lmToPrompt()`'s `coefText`, `extraRules`, `predInfo` (`prompt-equation.R`). The first three are the ones to check: each could be a feature that was computed but never wired into the output.
 
 **L5. Column names reach raw HTML.** The MathJax formula display ([app-server-formula.R:189](../R/app-server-formula.R#L189)) wraps column names in `HTML()` without escaping. A crafted column name in an uploaded file could inject markup. Usually this is self-XSS (the user's own file), but it is worth escaping.
+
+**L7. The residual plot's loess smoother warns for factor-only models.** A factor-only model has only as many distinct fitted values as cells, so `geom_smooth()` gives `pseudoinverse used` and similar warnings (console only). Consider `method = "lm"` or no smoother when there are fewer than about 10 distinct fitted values.
 
 **L6. Repository hygiene.** 255 tracked files under `reports/` and `dev/` (generated CSVs and context notes); the `.git` folder is 186 MB. A stage zip is in the repository root (ignored, but worth deleting). Consider moving generated reports out of the repository or into a release asset.
 

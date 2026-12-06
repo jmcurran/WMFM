@@ -18,7 +18,7 @@ lmToPrompt = function(model) {
     link = model$family$link
     modelDesc = glue::glue(
       "This is a generalised linear model with {fam} family and {link} link."
-    )
+    , .null = "")
   } else {
     modelDesc = "This is a linear regression model with Gaussian errors and identity link."
   }
@@ -212,5 +212,5 @@ Formatting:
 - The output must consist ONLY of condition-specific equations.
 - Do not mention standard errors, t-values, z-values, or p-values.
 - Return ONLY the equations, with no extra commentary.
-")
+", .null = "")
 }

@@ -42,7 +42,7 @@ registerModelFormulaObservers = function(output, modelFit) {
           for (lvl in lvls[-1]) {
             termsTex = c(
               termsTex,
-              glue("\\beta_{betaIdx} \\times \\mathbf{{1}}\\{{ {v}_i = \\text{{\"{lvl}\"}} \\}}")
+              glue("\\beta_{betaIdx} \\times \\mathbf{{1}}\\{{ {v}_i = \\text{{\"{lvl}\"}} \\}}", .null = "")
             )
             betaIdx = betaIdx + 1L
           }
@@ -51,7 +51,7 @@ registerModelFormulaObservers = function(output, modelFit) {
         # Numeric predictor
         termsTex = c(
           termsTex,
-          glue("\\beta_{betaIdx} \\times {v}_i")
+          glue("\\beta_{betaIdx} \\times {v}_i", .null = "")
         )
         betaIdx = betaIdx + 1L
       }
@@ -75,7 +75,7 @@ registerModelFormulaObservers = function(output, modelFit) {
         if (!isFac1 && !isFac2) {
           termsTex = c(
             termsTex,
-            glue("\\beta_{betaIdx} \\times {v1}_i \\times {v2}_i")
+            glue("\\beta_{betaIdx} \\times {v1}_i \\times {v2}_i", .null = "")
           )
           betaIdx = betaIdx + 1L
 
@@ -85,7 +85,7 @@ registerModelFormulaObservers = function(output, modelFit) {
           for (lvl1 in lvls1[-1]) {
             termsTex = c(
               termsTex,
-              glue("\\beta_{betaIdx} \\times {v2}_i \\times \\mathbf{{1}}\\{{ {v1}_i = \\text{{\"{lvl1}\"}} \\}}")
+              glue("\\beta_{betaIdx} \\times {v2}_i \\times \\mathbf{{1}}\\{{ {v1}_i = \\text{{\"{lvl1}\"}} \\}}", .null = "")
             )
             betaIdx = betaIdx + 1L
           }
@@ -96,7 +96,7 @@ registerModelFormulaObservers = function(output, modelFit) {
           for (lvl2 in lvls2[-1]) {
             termsTex = c(
               termsTex,
-              glue("\\beta_{betaIdx} \\times {v1}_i \\times \\mathbf{{1}}\\{{ {v2}_i = \\text{{\"{lvl2}\"}} \\}}")
+              glue("\\beta_{betaIdx} \\times {v1}_i \\times \\mathbf{{1}}\\{{ {v2}_i = \\text{{\"{lvl2}\"}} \\}}", .null = "")
             )
             betaIdx = betaIdx + 1L
           }
@@ -111,7 +111,7 @@ registerModelFormulaObservers = function(output, modelFit) {
                 termsTex,
                 glue(
                   "\\beta_{betaIdx} \\times \\mathbf{{1}}\\{{ {v1}_i = \\text{{\"{lvl1}\"}}, {v2}_i = \\text{{\"{lvl2}\"}} \\}}"
-                )
+                , .null = "")
               )
               betaIdx = betaIdx + 1L
             }
@@ -128,7 +128,7 @@ registerModelFormulaObservers = function(output, modelFit) {
         # regardless of whether the variables are factors or numeric.
         termsTex = c(
           termsTex,
-          glue("\\beta_{betaIdx} \\times {v1}_i \\times {v2}_i \\times {v3}_i")
+          glue("\\beta_{betaIdx} \\times {v1}_i \\times {v2}_i \\times {v3}_i", .null = "")
         )
         betaIdx = betaIdx + 1L
 
@@ -151,17 +151,17 @@ registerModelFormulaObservers = function(output, modelFit) {
       } else {
         if (length(predictors) > 0) {
           cond = paste0(predictors, "_i", collapse = ", ")
-          lhs = glue("\\mathrm{{E}}[{response}_i \\mid {cond}]")
+          lhs = glue("\\mathrm{{E}}[{response}_i \\mid {cond}]", .null = "")
         } else {
-          lhs = glue("\\mathrm{{E}}[{response}_i]")
+          lhs = glue("\\mathrm{{E}}[{response}_i]", .null = "")
         }
       }
     } else {
       if (length(predictors) > 0) {
         cond = paste0(predictors, "_i", collapse = ", ")
-        lhs = glue("\\mathrm{{E}}[{response}_i \\mid {cond}]")
+        lhs = glue("\\mathrm{{E}}[{response}_i \\mid {cond}]", .null = "")
       } else {
-        lhs = glue("\\mathrm{{E}}[{response}_i]")
+        lhs = glue("\\mathrm{{E}}[{response}_i]", .null = "")
       }
     }
 
@@ -170,9 +170,9 @@ registerModelFormulaObservers = function(output, modelFit) {
       rhsTex = paste(termsTex, collapse = " + ")
       formulaTex = glue("$$
 {lhs} = {rhsTex}
-$$")
+$$", .null = "")
     } else {
-      firstLine = glue("{lhs} &= {termsTex[1]}")
+      firstLine = glue("{lhs} &= {termsTex[1]}", .null = "")
       if (length(termsTex) > 1) {
         otherLines = paste0(" &+ ", termsTex[-1], collapse = " \\\\\n")
         body = paste0(firstLine, " \\\\\n", otherLines)
@@ -183,7 +183,7 @@ $$")
 \\begin{{align*}}
 {body}
 \\end{{align*}}
-$$")
+$$", .null = "")
     }
 
     withMathJax(HTML(formulaTex))

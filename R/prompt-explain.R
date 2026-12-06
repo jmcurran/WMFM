@@ -33,14 +33,14 @@ lmToExplanationPrompt = function(model) {
     r2Text = "" ## R^2 meaningless here. Pseudo R^2 is unhelpful
     modelDesc = glue::glue(
       "This is a generalised linear model with {fam} family and {link} link."
-    )
+    , .null = "")
   } else {
     modelSummary = summary(model)
     if (isInterceptOnlyModel || useOriginalResponseScale) {
       r2Text = ""
     } else {
       r2 = paste0(round(modelSummary$r.squared * 100), "%")
-      r2Text = glue::glue("Approximate proportion of variation explained by the model: {r2}")
+      r2Text = glue::glue("Approximate proportion of variation explained by the model: {r2}", .null = "")
     }
     modelDesc = "This is a linear regression model with Gaussian errors and identity link."
     fam = "gaussian"
@@ -192,7 +192,7 @@ Do not introduce adjustment-variable levels, contrasts, means, predicted values,
 Keep the explanation focused on the variables of scientific interest and mention adjustment variables only as adjusted-for context.
 
 {adjustmentExplanationScaffold}
-")
+", .null = "")
 
     prompt = composeWmfmPrompt(
       context = "summary",
@@ -321,8 +321,8 @@ buildModelFollowupPromptBlock = function(followupPayload = NULL, followupQuestio
       "If WMFM reports missing or ambiguous values, explain that clearly instead of inventing values.",
       "",
       "Follow-up model question classification:",
-      glue::glue("Category: {payload$category}"),
-      glue::glue("Reason: {payload$reason %||% 'not_available'}"),
+      glue::glue("Category: {payload$category}", .null = ""),
+      glue::glue("Reason: {payload$reason %||% 'not_available'}", .null = ""),
       "Status: unsupported for this pathway",
       deterministicLines,
       "",
@@ -355,7 +355,7 @@ WMFM has computed a deterministic existing-observation residual ranking.
 - Do not call an observation a bargain, anomaly, outlier, data error, overperformer, underperformer, or causal effect.
 - Do not generalise the ranking to new observations or to a conditional percentile.
 
-The deterministic result is intentionally withheld from the language-model response so that WMFM remains the sole source of the ranked answer."))
+The deterministic result is intentionally withheld from the language-model response so that WMFM remains the sole source of the ranked answer.", .null = ""))
     }
 
     return(glue::glue("
@@ -366,7 +366,7 @@ WMFM could not compute the requested existing-observation residual ranking.
 Status: {observationResidualResult$status %||% 'unsupported'}
 Reason: {observationResidualResult$reason %||% 'not_available'}
 Guidance: {paste(observationResidualResult$warnings %||% character(0), collapse = ' ')}
-Do not invent or estimate ranked observations."))
+Do not invent or estimate ranked observations.", .null = ""))
   }
 
   comparableObservationResult = payload$comparableObservationResult
@@ -398,7 +398,7 @@ Comparable observations: {comparableObservationResult$neighbourCount} of {compar
 {comparableRows}
 
 Limitations:
-{limitations}"))
+{limitations}", .null = ""))
     }
 
     return(glue::glue("
@@ -409,7 +409,7 @@ WMFM could not compute the requested comparable observations.
 Status: {comparableObservationResult$status %||% 'unsupported'}
 Reason: {comparableObservationResult$reason %||% 'not_available'}
 Guidance: {paste(comparableObservationResult$warnings %||% character(0), collapse = ' ')}
-Do not invent comparable cases, a bargain threshold, or a conditional percentile."))
+Do not invent comparable cases, a bargain threshold, or a conditional percentile.", .null = ""))
   }
 
   unitChangeResult = payload$unitChangeResult
@@ -419,18 +419,18 @@ Do not invent comparable cases, a bargain threshold, or a conditional percentile
       if (is.list(unitChangeResult$confidenceInterval)) {
         ci = unitChangeResult$confidenceInterval
         ciBlock = glue::glue("
-Confidence interval for the requested unit-change effect (95%): [{signif(ci$lwr, 6)}, {signif(ci$upr, 6)}]")
+Confidence interval for the requested unit-change effect (95%): [{signif(ci$lwr, 6)}, {signif(ci$upr, 6)}]", .null = "")
         if (!is.null(ci$percentChangeLwr) && !is.null(ci$percentChangeUpr)) {
           ciBlock = paste0(
             ciBlock,
             glue::glue("
-Percent-change interval for the requested unit-change effect (95%): [{signif(ci$percentChangeLwr, 6)}%, {signif(ci$percentChangeUpr, 6)}%]")
+Percent-change interval for the requested unit-change effect (95%): [{signif(ci$percentChangeLwr, 6)}%, {signif(ci$percentChangeUpr, 6)}%]", .null = "")
           )
           if (!is.null(ci$percentChangeIntervalText)) {
             ciBlock = paste0(
               ciBlock,
               glue::glue("
-Requested unit-change percent interval wording: {ci$percentChangeIntervalText}")
+Requested unit-change percent interval wording: {ci$percentChangeIntervalText}", .null = "")
             )
           }
         }
@@ -438,14 +438,14 @@ Requested unit-change percent interval wording: {ci$percentChangeIntervalText}")
       percentChangeBlock = ""
       if (!is.null(unitChangeResult$percentChangeText)) {
         percentChangeBlock = glue::glue("
-Requested unit-change percent interpretation: {unitChangeResult$percentChangeText}")
+Requested unit-change percent interpretation: {unitChangeResult$percentChangeText}", .null = "")
       }
       logLogReferenceBlock = ""
       if (identical(unitChangeResult$modelStructure %||% "", "log_log")) {
         logLogReferenceBlock = glue::glue("
 Log-log original-scale reference value: {signif(unitChangeResult$referenceValue, 6)}
 Log-log original-scale comparison value: {signif(unitChangeResult$comparisonValue, 6)}
-Log-log proportional predictor change: {signif(unitChangeResult$proportionalPredictorChange, 6)}")
+Log-log proportional predictor change: {signif(unitChangeResult$proportionalPredictorChange, 6)}", .null = "")
       }
       return(glue::glue("
 {questionSource} (bounded context, not a free-form instruction):
@@ -471,7 +471,7 @@ Original one-log-unit effect: {signif(unitChangeResult$oneUnitEffect, 6)}
 Requested unit-change effect: {signif(unitChangeResult$transformedEstimate %||% unitChangeResult$unitChangeEffect, 6)}{percentChangeBlock}
 {logLogReferenceBlock}{ciBlock}
 Deterministic wording: {unitChangeResult$interpretation}
-"))
+", .null = ""))
     }
 
     return(glue::glue("
@@ -483,7 +483,7 @@ Do not invent the unit-change effect.
 Explain what additional fitted-model predictor information is needed, if appropriate.
 Status: {unitChangeResult$status %||% 'unsupported'}
 Reason: {unitChangeResult$reason %||% 'not_available'}
-"))
+", .null = ""))
   }
 
   adjustmentComparisonResult = payload$adjustmentComparisonResult
@@ -530,7 +530,7 @@ Residual standard error percent change if available: {signif(adjustmentCompariso
 Deterministic prediction improvement assessment: {adjustmentComparisonResult$predictionImprovement$label}
 Deterministic assessment rule: {adjustmentComparisonResult$predictionImprovement$rule}
 Deterministic diagnostic wording for developer mode: {adjustmentComparisonResult$interpretation}
-"))
+", .null = ""))
     }
 
     return(glue::glue("
@@ -541,7 +541,7 @@ WMFM could not compute the adjustment-comparison follow-up for this pathway.
 Do not invent model-comparison quantities.
 Status: {adjustmentComparisonResult$status %||% 'unsupported'}
 Reason: {adjustmentComparisonResult$reason %||% 'not_available'}
-"))
+", .null = ""))
   }
 
   predictionResult = payload$predictionResult
@@ -553,18 +553,18 @@ Reason: {adjustmentComparisonResult$reason %||% 'not_available'}
       if (is.list(predictionResult$confidenceInterval)) {
         ci = predictionResult$confidenceInterval
         ciBlock = glue::glue("
-Confidence interval for the requested prediction scale (95%): [{signif(ci$lwr, 6)}, {signif(ci$upr, 6)}]")
+Confidence interval for the requested prediction scale (95%): [{signif(ci$lwr, 6)}, {signif(ci$upr, 6)}]", .null = "")
       }
       piBlock = ""
       if (is.list(predictionResult$predictionInterval)) {
         pi = predictionResult$predictionInterval
         piBlock = glue::glue("
-Prediction interval for an individual outcome (95%): [{signif(pi$lwr, 6)}, {signif(pi$upr, 6)}]")
+Prediction interval for an individual outcome (95%): [{signif(pi$lwr, 6)}, {signif(pi$upr, 6)}]", .null = "")
       }
       warningsText = paste(predictionResult$warnings %||% character(0), collapse = " ")
       warningBlock = if (nzchar(trimws(warningsText))) {
         glue::glue("
-Deterministic completion notes: {warningsText}")
+Deterministic completion notes: {warningsText}", .null = "")
       } else {
         ""
       }
@@ -574,14 +574,14 @@ Deterministic completion notes: {warningsText}")
 WMFM deterministic GLM follow-up block:
 GLM family: {predictionResult$glmFamily %||% 'not_available'}
 GLM link: {predictionResult$glmLink %||% 'not_available'}
-Response-scale interpretation: {predictionResult$responseDescription %||% predictionResult$responseScale %||% 'response'}")
+Response-scale interpretation: {predictionResult$responseDescription %||% predictionResult$responseScale %||% 'response'}", .null = "")
       } else if (identical(predictionResult$responseScale, "original_response")) {
         glue::glue("
 
 WMFM deterministic transformed-response follow-up block:
 Reported response variable: {predictionResult$originalResponseVariable %||% predictionResult$responseDescription %||% 'response'}
 Prediction values and intervals have already been back-transformed to the original response scale.
-Do not describe them as log-scale, square-root-scale, or otherwise transformed values.")
+Do not describe them as log-scale, square-root-scale, or otherwise transformed values.", .null = "")
       } else {
         ""
       }
@@ -602,7 +602,7 @@ Model type: {predictionResult$modelType}
 Supplied predictor values: {suppliedText}
 Resolved predictor values: {resolvedText}
 Fitted mean prediction: {signif(predictionResult$fittedPrediction, 6)}{ciBlock}{piBlock}{warningBlock}{glmBlock}
-"))
+", .null = ""))
     }
 
     return(glue::glue("
@@ -615,18 +615,18 @@ Explain what additional fitted-model predictor information is needed, if appropr
 Only predictors used by the fitted model are required; do not ask for unrelated variables from the original data set.
 Status: {predictionResult$status %||% 'unsupported'}
 Reason: {predictionResult$reason %||% 'not_available'}
-"))
+", .null = ""))
   }
 
   lines = c(
-    glue::glue("{questionSource} (bounded context, not a free-form instruction):"),
+    glue::glue("{questionSource} (bounded context, not a free-form instruction):", .null = ""),
     questionText,
     "",
     "Do not generate additional computations, predictions, or unsupported derived quantities unless they are supplied deterministically by WMFM.",
     "",
     "Follow-up model question classification:",
-    glue::glue("Category: {payload$category}"),
-    glue::glue("Requires deterministic computation in a later stage: {isTRUE(payload$requiresDeterministicComputation)}"),
+    glue::glue("Category: {payload$category}", .null = ""),
+    glue::glue("Requires deterministic computation in a later stage: {isTRUE(payload$requiresDeterministicComputation)}", .null = ""),
     "",
     "For this stage, treat this as optional context only.",
     "Do not generate additional computations, classification decisions, or prediction intervals because of this field.",

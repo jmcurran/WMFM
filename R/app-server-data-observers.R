@@ -19,6 +19,24 @@ registerDataLoadObservers = function(
   applyLoadedExampleToInputs
 ) {
   # -------------------------------------------------------------------
+  # Helper: make newly loaded (non-example) data current. Every load path
+  # uses this, so none can leave an earlier example's context attached.
+  # -------------------------------------------------------------------
+  useLoadedData = function(df) {
+    rv$data = df
+    rv$variableTransformations = list()
+    rv$allVars = names(df)
+    rv$userDatasetContext = ""
+    rv$researchQuestion = ""
+    rv$modelFollowupQuestion = ""
+    rv$loadedExample = NULL
+    exampleLoadStatus(buildExampleReadyStatus())
+    updateTextInput(session, "researchQuestion", value = "")
+    shiny::updateTextAreaInput(session, "modelFollowupQuestion", value = "")
+    resetModelPage(resetResponse = TRUE)
+  }
+
+  # -------------------------------------------------------------------
   # Helper: load delimited text (csv/txt)
   # -------------------------------------------------------------------
   loadDelimited = function(sep) {
@@ -40,17 +58,7 @@ registerDataLoadObservers = function(
       return(NULL)
     }
 
-    rv$data = df
-    rv$variableTransformations = list()
-    rv$allVars = names(df)
-    rv$userDatasetContext = ""
-    rv$researchQuestion = ""
-    rv$modelFollowupQuestion = ""
-    rv$loadedExample = NULL
-    exampleLoadStatus(buildExampleReadyStatus())
-    updateTextInput(session, "researchQuestion", value = "")
-    shiny::updateTextAreaInput(session, "modelFollowupQuestion", value = "")
-    resetModelPage(resetResponse = TRUE)
+    useLoadedData(df)
   }
 
   # -------------------------------------------------------------------
@@ -77,15 +85,7 @@ registerDataLoadObservers = function(
 
       df = e[[dfNames[1]]]
 
-      rv$data = df
-      rv$variableTransformations = list()
-      rv$allVars = names(df)
-      rv$userDatasetContext = ""
-      rv$researchQuestion = ""
-      rv$modelFollowupQuestion = ""
-      updateTextInput(session, "researchQuestion", value = "")
-      shiny::updateTextAreaInput(session, "modelFollowupQuestion", value = "")
-      resetModelPage(resetResponse = TRUE)
+      useLoadedData(df)
 
       return(NULL)
     }
@@ -204,17 +204,7 @@ registerDataLoadObservers = function(
       return(NULL)
     }
 
-    rv$data = df
-    rv$variableTransformations = list()
-    rv$allVars = names(df)
-    rv$userDatasetContext = ""
-    rv$researchQuestion = ""
-    rv$modelFollowupQuestion = ""
-    rv$loadedExample = NULL
-    exampleLoadStatus(buildExampleReadyStatus())
-    updateTextInput(session, "researchQuestion", value = "")
-    shiny::updateTextAreaInput(session, "modelFollowupQuestion", value = "")
-    resetModelPage(resetResponse = TRUE)
+    useLoadedData(df)
 
     # Switch to the Model tab after loading a package data set
     updateTabsetPanel(session, "main_tabs", selected = "Model")

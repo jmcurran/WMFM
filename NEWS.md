@@ -1,3 +1,9 @@
+# WMFM 1.1.6.41
+
+* Loading an `.rda` file after an example no longer leaves the example's data context and name attached to the new data's model. All data-loading paths now share one reset step.
+* Every `glue()` call now turns a `NULL` value into empty text, instead of making the whole result empty. A test guards against new calls without this.
+* New end-to-end tests drive the real app server with `shiny::testServer()`: uploading CSV and `.rda` files, fitting, formula injection, unfittable and aliased models, fit warnings, ordered factors, explanation requests (with a fake language model), editing the data context, loading an example, and the analysis download. Four tests that only checked source text were replaced.
+
 # WMFM 1.1.6.40
 
 * LLM responses (explanations, equations and scores) are now cached under a hash of the exact prompt plus the provider and model. Before this, editing the data context or switching provider (for example from Ollama to Claude) could return the previous explanation, and the cache key depended on a hand-maintained version string. Only the LLM's own text is cached; the deterministic answers are rebuilt on every call. The cache is now limited to 500 entries (`options(wmfm.llm_cache_max_entries = )`), because on a deployed server it is shared by all sessions.

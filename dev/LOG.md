@@ -2,6 +2,15 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (fifth session): M9 and H5, version 1.1.6.41
+
+- Pushed 1.1.6.40.
+- **M9:** added `.null = ""` to all 45 remaining `glue()` calls (inserted using parser positions, then checked that every file still parses). `test-glue-null-safety.R` fails if a new call leaves it out.
+- **H5:** added `helper-app-server.R` and `test-app-server-flows.R`. The helper isolates config and environment variables, records notifications (mocked through `.package = "WMFM"`, which reaches the imported `showNotification`), and replaces `getChatProvider()` with a fake LLM that records prompts. `withAppTestServer()` detaches `shiny` afterwards, because `testServer()` attaches it and that masks `runExample()`. The flows cover CSV and `.rda` upload, fitting, formula injection, unfittable and aliased models, separation warnings, ordered-factor baselines, explanation requests and editing the data context, explanation-before-fit, example loading and the analysis download. Deleted four source-text tests that the flows replace (fit-model, data, explanation and formula observers).
+- **Found by the new tests (M10):** the `.rda` upload branch did not clear `rv$loadedExample`. All three load paths now share `useLoadedData()`.
+- Logged L7: the residual plot's loess smoother warns for factor-only models.
+- Full suite passes, and R CMD check gives 0/0/0.
+
 ## 2026-12-07 (fourth session): H4 and M8, version 1.1.6.40
 
 - Pushed 1.1.6.39.
