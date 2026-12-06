@@ -17,7 +17,9 @@ runModel(
   generateExplanation = TRUE,
   printOutput = TRUE,
   useExplanationCache = TRUE,
-  equationMethod = c("deterministic", "llm")
+  equationMethod = c("deterministic", "llm"),
+  factorVariables = character(0),
+  adjustmentVariables = character(0)
 )
 }
 \arguments{
@@ -62,6 +64,13 @@ when the same fitted model is encountered? Defaults to \code{TRUE}.}
 
 \item{equationMethod}{Character string giving the equation engine. Must be
 one of \code{"deterministic"} or \code{"llm"}. Defaults to \code{"deterministic"}.}
+
+\item{factorVariables}{Character vector of variables to treat as factors,
+as the app's Factors bucket does. Character and ordered-factor predictors
+are always treated as (unordered) factors, keeping their level order.}
+
+\item{adjustmentVariables}{Character vector of predictors to describe as
+adjustment (control) variables, as selected in the app.}
 }
 \value{
 Invisibly returns an object of class \code{wmfmModel}.

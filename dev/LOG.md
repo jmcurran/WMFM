@@ -2,6 +2,17 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (third session): M2 and H3, version 1.1.6.39
+
+- Pushed 1.1.6.38.
+- **M2:** `writeWmfmConfigFile()` writes the config with umask `077`, then sets mode `0600` (directory `0700`). All four writers use it. `editWmfmConfig()` no longer pre-creates the directory with default permissions. The tests skip the mode checks on Windows, so they are only exercised on CI (Ubuntu).
+- **H3:** new `fitWmfmModel()` (`R/model-fit.R`) is the single fitting path for the app observer and `runModel()`. It never signals: it returns `ok`/`error`/`warnings`/`notes`. Rules: bucket factors plus character and ordered predictors go through `coerceWmfmFactor()`; `validateResponseVar()` is applied; lm 2-level factor responses are recoded 0/1 (returned as a note). It fits in an environment that binds the prepared data as `data`, so `model$call` is `lm(formula = y ~ x, data = data)` and `eval(model$call$data, environment(formula(model)))` still works.
+- `runModel()` gains `factorVariables` and `adjustmentVariables`. It stops with the shared error text and re-signals fit warnings. `runExample()` and the evaluation suite now pass the example's `adjustmentVariables`; these were already in the run record and used for scoring, but the explanation was generated without them.
+- Fixed along the way: a logical logistic response was accepted by `validateResponseVar()` and then rejected by the app. Removed five now-unreachable message helpers (`buildLogistic*Message`, `buildPoissonResponseWarningMessage`).
+- Behaviour change: `runModel()` now rejects non-integer or negative Poisson responses, as the app already did. All 33 bundled examples still fit cleanly through `fitWmfmModel()`.
+- Found and logged as M8 in the review: aliased coefficients (`NA`) make `buildModelExplanationAudit()` fail.
+- Rechecked the real observer with `testServer()`. Full suite passes, and R CMD check gives 0/0/0.
+
 ## 2026-12-07 (later): review fixes, version 1.1.6.38
 
 - **C1:** added `parseWmfmFormulaText()` (`R/model-formula-validation.R`). It parses with `str2lang()` and allows only data columns, numeric/logical constants, `~ + - * / : ^ ( %in%` and `I log log10 log2 log1p exp expm1 sqrt abs asin factor poly`. Used by `checkFormula()` and the fit observer, which passes its own environment so `model$call$data` still resolves. Also used for developer scoring. `substituteDerivedResponseInFormula()` now uses `str2lang()` too, because it was a second evaluation path. `runModel()` was left alone, because its callers already run R.

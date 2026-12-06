@@ -46,6 +46,11 @@
 #' @param equationMethod Character string giving the equation engine. Must be
 #'   one of `"deterministic"` or `"llm"`. Defaults to `"deterministic"`.
 #'
+#' @param factorVariables Character vector of variables to treat as factors,
+#'   as the app's Factors bucket does. Character and ordered-factor predictors
+#'   are always treated as (unordered) factors, keeping their level order.
+#' @param adjustmentVariables Character vector of predictors to describe as
+#'   adjustment (control) variables, as selected in the app.
 #' @return Invisibly returns an object of class `wmfmModel`.
 #' @export
 runModel = function(
@@ -61,7 +66,9 @@ runModel = function(
     generateExplanation = TRUE,
     printOutput = TRUE,
     useExplanationCache = TRUE,
-    equationMethod = c("deterministic", "llm")
+    equationMethod = c("deterministic", "llm"),
+    factorVariables = character(0),
+    adjustmentVariables = character(0)
 ) {
 
   extractInteractionInfo = function(model) {
@@ -170,123 +177,30 @@ runModel = function(
     stop("`useExplanationCache` must be TRUE or FALSE.", call. = FALSE)
   }
 
-  allVars = all.vars(formula)
-  missingVars = setdiff(allVars, names(data))
-
-  if (length(missingVars) > 0) {
-    stop(
-      "Unknown variable(s) in formula: ",
-      paste(missingVars, collapse = ", "),
-      call. = FALSE
-    )
-  }
-
-  responseName = allVars[1]
-  predictorNames = unique(setdiff(allVars, responseName))
-
-  if (length(predictorNames) > 4) {
-    stop(
-      "This app only allows models with at most 4 covariates. Your formula uses ",
-      length(predictorNames),
-      ": ",
-      paste(predictorNames, collapse = ", "),
-      call. = FALSE
-    )
-  }
-
-  dataModel = data
-
-  for (varName in predictorNames) {
-    if (is.character(dataModel[[varName]])) {
-      dataModel[[varName]] = factor(dataModel[[varName]])
-    }
-  }
-
-  response = dataModel[[responseName]]
-
-  model = switch(
-    modelType,
-    lm = {
-      if (is.factor(response) && nlevels(response) == 2) {
-        responseLevels = levels(response)
-        dataModel[[responseName]] = as.numeric(response == responseLevels[2])
-      }
-
-      stats::lm(formula, data = dataModel)
-    },
-    logistic = {
-      if (is.character(response)) {
-        distinctValues = unique(stats::na.omit(response))
-
-        if (length(distinctValues) == 2) {
-          dataModel[[responseName]] = factor(response)
-          response = dataModel[[responseName]]
-        } else {
-          stop(
-            "Logistic regression requires a binary response. ",
-            responseName,
-            " has ",
-            length(distinctValues),
-            " distinct character values.",
-            call. = FALSE
-          )
-        }
-      }
-
-      if (is.factor(response)) {
-        if (nlevels(response) != 2) {
-          stop(
-            "Logistic regression requires a 2-level factor response. ",
-            responseName,
-            " has ",
-            nlevels(response),
-            " levels.",
-            call. = FALSE
-          )
-        }
-      } else if (is.numeric(response)) {
-        distinctValues = unique(stats::na.omit(response))
-
-        if (!all(distinctValues %in% c(0, 1))) {
-          stop(
-            "Numeric logistic responses must be coded 0/1. ",
-            responseName,
-            " has values outside {0, 1}.",
-            call. = FALSE
-          )
-        }
-      } else {
-        stop(
-          "Logistic regression requires a binary factor, numeric 0/1, or a 2-level character response.",
-          call. = FALSE
-        )
-      }
-
-      stats::glm(
-        formula,
-        data = dataModel,
-        family = stats::binomial(link = "logit")
-      )
-    },
-    poisson = {
-      nonMissingResponse = stats::na.omit(response)
-
-      if (any(nonMissingResponse < 0) || any(nonMissingResponse %% 1 != 0)) {
-        warning(
-          "Response has negative or non-integer values. Poisson regression expects non-negative counts.",
-          call. = FALSE
-        )
-      }
-
-      stats::glm(
-        formula,
-        data = dataModel,
-        family = stats::poisson(link = "log")
-      )
-    }
+  # The same fitting path as the app, so evaluations fit the model a student
+  # would see.
+  fitResult = fitWmfmModel(
+    data = data,
+    formula = formula,
+    modelType = modelType,
+    factorVariables = factorVariables
   )
 
-  attr(model, "wmfm_adjustment_variables") = character(0)
+  for (fitWarning in fitResult$warnings) {
+    warning(fitWarning, call. = FALSE)
+  }
+
+  if (!isTRUE(fitResult$ok)) {
+    stop(fitResult$error, call. = FALSE)
+  }
+
+  model = fitResult$model
+  responseName = fitResult$responseName
+  dataModel = fitResult$data
+  attr(model, "wmfm_adjustment_variables") = buildAdjustmentMetadata(
+    selectedVariables = adjustmentVariables,
+    formulaPredictors = fitResult$predictorNames
+  )
   model = attachVariableTransformationsToModel(
     model = model,
     formula = formula,

@@ -21,34 +21,7 @@ test_that("fit model validation messages preserve formula and response wording",
   )
 })
 
-test_that("logistic response messages preserve validation wording", {
-  expect_identical(
-    buildLogisticCharacterResponseMessage("result", 3),
-    "Logistic regression requires a binary response. result is a character vector with 3 distinct values."
-  )
-
-  expect_identical(
-    buildLogisticFactorResponseMessage("group", 4),
-    "Logistic regression requires a factor with 2 levels. group has 4 levels."
-  )
-
-  expect_identical(
-    buildLogisticNumericResponseMessage("y", c(0, 1, 2, 5, 8, 13)),
-    "Numeric logistic responses must be 0/1. y has values: 0, 1, 2, 5, 8 ..."
-  )
-
-  expect_identical(
-    buildLogisticUnsupportedResponseMessage(),
-    "Logistic regression requires either a binary factor, numeric 0/1, or a 2-level character vector."
-  )
-})
-
-test_that("poisson and unknown model messages preserve wording", {
-  expect_identical(
-    buildPoissonResponseWarningMessage(),
-    "Warning: response has negative or non-integer values. Poisson regression expects non-negative counts."
-  )
-
+test_that("unknown model message preserves wording", {
   expect_identical(buildUnknownModelTypeMessage(), "Unknown model type.")
 })
 

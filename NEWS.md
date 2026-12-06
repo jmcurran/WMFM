@@ -1,3 +1,12 @@
+# WMFM 1.1.6.39
+
+* The app and `runModel()` now fit models through one shared function, `fitWmfmModel()`, so the evaluation tools (`runExample()`, `score()`, `grade()` and the evaluation suite) fit the same model a student sees. Before this, `runModel()` kept polynomial contrasts for ordered factors, ignored the Factors bucket, and dropped adjustment variables.
+* `runModel()` gains `factorVariables` and `adjustmentVariables` arguments. `runExample()` and the evaluation suite now pass each example's adjustment variables, which were already used for scoring but not for generating the explanation.
+* Logistic regression now accepts a TRUE/FALSE response in the app. It was accepted by the response check and then rejected as unsupported.
+* `runModel()` now applies the app's response checks. For example, Poisson responses must be non-negative whole numbers, where before it warned and fitted anyway.
+* The fitted model's call now reads `lm(formula = y ~ x, data = data)` instead of `lm(formula = f, data = dfMod)`.
+* The saved-credential configuration file is now readable only by its owner (mode `0600`, folder `0700`) on macOS and Linux. Existing files are tightened the next time they are written.
+
 # WMFM 1.1.6.38
 
 * Security: the model formula typed in the app is now parsed without being evaluated and may contain only data columns, numbers, formula operators and a short list of functions (`log()`, `sqrt()`, `I()`, `exp()` and similar). Previously any R code typed in the formula box ran on the server, which mattered for deployed apps.

@@ -50,7 +50,7 @@ Warnings are not shown either. `glm.fit: fitted probabilities numerically 0 or 1
 `coerceWmfmFactor()` ([model-factor-coercion.R:15](../R/model-factor-coercion.R#L15)) converts an ordered factor with `factor(as.character(value))`, which re-sorts the levels alphabetically. For `lo < mid < hi` the baseline becomes `hi` and the coefficients are `glo` and `gmid`. Diamond `cut`/`color`/`clarity` and many teaching datasets are ordered factors.
 *Fix:* `factor(value, levels = levels(value), ordered = FALSE)`. Add a test with a non-alphabetical ordered factor.
 
-**H3. `runModel()` and the app fit models differently, so evaluations do not measure what students see.** Confirmed.
+**H3. `runModel()` and the app fit models differently, so evaluations do not measure what students see.** Confirmed. **Fixed in 1.1.6.39** (`fitWmfmModel()`; `runExample()` and the evaluation suite now also pass adjustment variables).
 The app has its own fitting code ([app-server-fit-model.R](../R/app-server-fit-model.R)) and `runModel()` has another ([api-runModel.R:199](../R/api-runModel.R#L199) onwards). They already differ:
 - For ordered factors, `runModel()` keeps polynomial contrasts (`g.L`, `g.Q`), while the app uses treatment contrasts (with the H2 bug).
 - The app honours the Factors bucket (numeric columns treated as factors). `runModel()` converts only character columns.
@@ -82,7 +82,7 @@ There are also three separate copies of the source-file finder (`helper-package-
 `build*` ([.gitignore:14](../.gitignore#L14)) has no leading slash, so it matches *any* file starting with "build" anywhere in the repository. That includes 177 `man/build*.Rd` files, three of them for exported functions (`buildExplanationClaimEvidenceMap`, `buildExplanationTeachingSummary`, `buildModelPlotData`). `remotes::install_github()` therefore installs without those help pages. CI doesn't notice because `git diff` ignores ignored files. `*.sh` (line 11) means `scripts/runStage.sh`, `cleanBundles.sh` and `cleanCompleted.sh` are not under version control.
 *Fix:* replace `build*` / `build/*` with `/build/`, and `*.sh` with the specific generated scripts. Then commit the man pages and scripts.
 
-**M2. Saved API keys are world-readable on Mac/Linux.**
+**M2. Saved API keys are world-readable on Mac/Linux.** **Fixed in 1.1.6.39** (`writeWmfmConfigFile()`).
 `writeWmfmConfigCredential()` ([utils-provider-config.R:536](../R/utils-provider-config.R#L536)) writes keys to a plain JSON file with default permissions (typically 0644). *Fix:* `Sys.chmod(configPath, "0600")` after each write (lines 234, 423, 536, 560). Consider `keyring` where it is available.
 
 **M3. The README promises credential removal, but the feature doesn't exist.**
@@ -99,6 +99,9 @@ Warnings and messages such as "Stage 49.5 profile comparisons support…", "…n
 
 **M7. Deployment detection needs checking.**
 `isWmfmDeployedApp()` treats `CI=true` as deployed, so on GitHub Actions the code takes the deployed branch while local test runs take the desktop branch. It also treats any non-empty `RSTUDIO_PRODUCT` as deployed. Check that RStudio Desktop never sets it, because if it does, desktop users lose provider setup. Since C1 is only dangerous when this function is wrong, admins should be told to set `WMFM_DEPLOYED_APP=1` explicitly. The README does not mention it.
+
+**M8. Aliased (rank-deficient) models break the explanation audit.** Found while fixing H3, confirmed.
+If two predictors are perfectly aliased, a coefficient is `NA` and `buildModelExplanationAudit()` stops with "`estimate` must be a single non-missing numeric value" (from `validateExplanationNumericScalar()`, reached through `buildFormattedPromptQuantityBlock()`). `runModel()` then fails. The app catches the error in `buildAppExplanationAudit()`, so the session survives, but the audit silently disappears. This is easy to hit in teaching data, for example two factors recorded with the same grouping. *Fix:* skip or flag aliased terms when building quantities, and tell the student which terms were dropped as aliased.
 
 ### Low
 

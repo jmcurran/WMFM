@@ -213,6 +213,32 @@ getWmfmConfigPath = function() {
 #' @export
 readWmfmConfigPath = getWmfmConfigPath
 
+#' Write the WMFM user configuration file privately
+#'
+#' The configuration file can hold API keys, so it is written readable only
+#' by its owner: the umask is restricted while the file is created (so it is
+#' never briefly readable by others) and the mode is then set to `0600`, which
+#' also tightens a file created by an older WMFM version. The directory is
+#' created with mode `0700`. On Windows the file inherits the user-profile
+#' permissions and the mode calls have no effect.
+#'
+#' @param config List to write as JSON.
+#' @param configPath Path of the configuration file.
+#'
+#' @return Invisibly returns `configPath`.
+#'
+#' @keywords internal
+writeWmfmConfigFile = function(config, configPath = wmfmConfigPath()) {
+  oldUmask = Sys.umask("077")
+  on.exit(Sys.umask(oldUmask), add = TRUE)
+
+  dir.create(dirname(configPath), recursive = TRUE, showWarnings = FALSE, mode = "0700")
+  jsonlite::write_json(x = config, path = configPath, auto_unbox = TRUE, pretty = TRUE)
+  Sys.chmod(configPath, mode = "0600", use_umask = FALSE)
+
+  invisible(configPath)
+}
+
 #' Edit the WMFM local configuration file
 #'
 #' Opens the WMFM user configuration file in the default R editor. If the
@@ -227,11 +253,9 @@ readWmfmConfigPath = getWmfmConfigPath
 #' @importFrom utils file.edit
 editWmfmConfig = function(editor = utils::file.edit) {
   configPath = wmfmConfigPath()
-  configDir = dirname(configPath)
-  dir.create(configDir, recursive = TRUE, showWarnings = FALSE)
 
   if (!file.exists(configPath)) {
-    jsonlite::write_json(x = list(), path = configPath, auto_unbox = TRUE, pretty = TRUE)
+    writeWmfmConfigFile(config = list(), configPath = configPath)
   }
 
   configPath = normalizePath(configPath, winslash = "/", mustWork = TRUE)
@@ -419,8 +443,7 @@ writeWmfmConfig = function(config = list()) {
   }
 
   configPath = wmfmConfigPath()
-  dir.create(dirname(configPath), recursive = TRUE, showWarnings = FALSE)
-  jsonlite::write_json(x = kept, path = configPath, auto_unbox = TRUE, pretty = TRUE)
+  writeWmfmConfigFile(config = kept, configPath = configPath)
 
   invisible(configPath)
 }
@@ -532,8 +555,7 @@ writeWmfmConfigCredential = function(provider, credential) {
   rawConfig$credentials = credentials
 
   configPath = wmfmConfigPath()
-  dir.create(dirname(configPath), recursive = TRUE, showWarnings = FALSE)
-  jsonlite::write_json(x = rawConfig, path = configPath, auto_unbox = TRUE, pretty = TRUE)
+  writeWmfmConfigFile(config = rawConfig, configPath = configPath)
 
   invisible(configPath)
 }
@@ -556,8 +578,7 @@ removeWmfmConfigCredential = function(provider) {
   rawConfig$credentials = credentials[keep]
 
   configPath = wmfmConfigPath()
-  dir.create(dirname(configPath), recursive = TRUE, showWarnings = FALSE)
-  jsonlite::write_json(x = rawConfig, path = configPath, auto_unbox = TRUE, pretty = TRUE)
+  writeWmfmConfigFile(config = rawConfig, configPath = configPath)
 
   invisible(configPath)
 }

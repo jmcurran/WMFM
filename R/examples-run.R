@@ -911,16 +911,21 @@ runExample = function(
     iterationStartTime = Sys.time()
 
     result = tryCatch(
-      runModel(
-        data = exampleInfo$data,
-        formula = as.formula(exampleInfo$spec$formula),
-        modelType = exampleInfo$spec$modelType,
-        dataContext = exampleInfo$dataContext,
-        researchQuestion = exampleInfo$researchQuestion,
-        printOutput = printOutput,
-        useExplanationCache = useExplanationCache,
-        ...
-      ),
+      # The example's adjustment variables are scored below, so the
+      # explanation must be generated with them too (unless `...` overrides).
+      do.call(runModel, utils::modifyList(
+        list(
+          data = exampleInfo$data,
+          formula = as.formula(exampleInfo$spec$formula),
+          modelType = exampleInfo$spec$modelType,
+          dataContext = exampleInfo$dataContext,
+          researchQuestion = exampleInfo$researchQuestion,
+          printOutput = printOutput,
+          useExplanationCache = useExplanationCache,
+          adjustmentVariables = adjustmentVariables
+        ),
+        list(...)
+      )),
       error = function(e) {
         list(
           explanation = NULL,

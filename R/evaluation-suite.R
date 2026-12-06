@@ -370,17 +370,20 @@ runWMFMEvaluationSuite = function(
     exampleStart = Sys.time()
     record = tryCatch({
       info = loadExampleSpec(exampleName, package = package)
-      result = runModel(
-        data = info$data,
-        formula = stats::as.formula(info$spec$formula),
-        modelType = info$spec$modelType,
-        dataContext = info$dataContext,
-        researchQuestion = info$researchQuestion,
-        followupQuestion = info$followupQuestion,
-        printOutput = FALSE,
-        useExplanationCache = useExplanationCache,
-        ...
-      )
+      result = do.call(runModel, utils::modifyList(
+        list(
+          data = info$data,
+          formula = stats::as.formula(info$spec$formula),
+          modelType = info$spec$modelType,
+          dataContext = info$dataContext,
+          researchQuestion = info$researchQuestion,
+          followupQuestion = info$followupQuestion,
+          printOutput = FALSE,
+          useExplanationCache = useExplanationCache,
+          adjustmentVariables = info$spec$adjustmentVariables %||% character(0)
+        ),
+        list(...)
+      ))
       diagnostics = result$meta$followupDiagnostics %||% list()
       diagnostics$researchQuestionObjective = result$meta$researchQuestionObjective %||% list()
       diagnostics$researchQuestionRoute = result$meta$researchQuestionRoute %||% list()
