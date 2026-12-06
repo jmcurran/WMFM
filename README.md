@@ -103,7 +103,7 @@ Developer mode has two safeguards:
 First, create a salted hash for the password you want to use:
 
 ```r
-wmfm::makeDeveloperModePasswordHash("choose-a-password")
+WMFM::makeDeveloperModePasswordHash("choose-a-password")
 ```
 
 The function returns a character string containing the password hash. Copy that complete string.
@@ -118,7 +118,7 @@ Add the following two lines, replacing the example hash with the value returned 
 
 ```text
 WMFM_SHOW_DEVELOPER_MODE=1
-WMFM_DEVELOPER_MODE_PASSWORD_HASH="your-complete-password-hash""
+WMFM_DEVELOPER_MODE_PASSWORD_HASH="your-complete-password-hash"
 ```
 
 **Note** the quotes may not be necessary, but are advised.

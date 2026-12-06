@@ -1,0 +1,125 @@
+# WMFM code review — 7 December 2026
+
+Version reviewed: 1.1.6.37 (`master` at `d4f754a`). 214 R files, 61,400 lines, 1,015 top-level functions; 227 test files, 24,300 lines.
+
+## How the review was done
+
+61k lines is too much to read line by line in one pass, so the review combined whole-package tools with close reading of the parts where a bug costs the most:
+
+- Ran the full test suite (4,787 passed, 1 failed; the failure is fixed, see below) and `R CMD check` (clean apart from a NOTE for `CLAUDE.md`, fixed).
+- Parsed every file to find duplicated definitions, dead functions and functions only the tests call.
+- Ran `codetools::checkUsage()` over the namespace for values that are computed and then never used.
+- Walked the syntax tree for Shiny observers created inside other reactive contexts (none found).
+- Searched for common R faults (`1:length()`, `<<-`, `T`/`F`, global `options()`, swallowed errors, `suppressWarnings()` around model fits).
+- Read closely: every place user text is parsed or evaluated, the eval sandbox, developer-mode authentication, credential storage, the explanation cache, the model-fitting paths in the app and in `runModel()`, and how the Shiny server is tested.
+- Checked behaviour by running code where a finding depended on it (each "Confirmed" below was reproduced).
+
+## What is in good shape
+
+- `R CMD check` is clean and the test suite is large and fast (about 50 s).
+- The classic R mistakes are almost absent: no `1:length()` loops, no `<<-`, no `T`/`F`, no `browser()`, no hard-coded machine paths in `R/`.
+- Derived variables are evaluated in a sandbox whose parent is `emptyenv()`, which is the right design.
+- The developer-mode password is stored as a `sodium` (scrypt) hash, never in plain text.
+- LLM contrast text is HTML-escaped before display.
+- No Shiny observer is created inside another observer or render function.
+- Spot check of the statistics: the logistic mean CI from `computeMeanCi()` matches the link-scale Wald interval exactly.
+
+## Fixed in this session
+
+1. **README developer-mode instructions.** `wmfm::makeDeveloperModePasswordHash()` → `WMFM::…` (package names are case-sensitive, so the old line would not run), and removed the stray second closing quote from the `WMFM_DEVELOPER_MODE_PASSWORD_HASH` example.
+2. **Failing test.** `test-readme-provider-setup.R` asserted that the README does *not* mention `WMFM_SHOW_DEVELOPER_MODE`. That became wrong when the developer-mode section was added on purpose. It now checks that the developer-mode instructions use runnable code, which also guards item 1.
+3. **`STATUS.md` and `LOG.md`** added in `dev/`.
+4. **`CLAUDE.md` added to `.Rbuildignore`**, because CI treats any NOTE as a failure.
+
+## Findings, most serious first
+
+### Critical
+
+**C1. Any user of a deployed app can run arbitrary R code on the server.** Confirmed.
+`checkFormula()` in [app-server-fit-model.R:40](../R/app-server-fit-model.R#L40) calls `as.formula(input$formula_text)` on free text. `as.formula()` given a string *evaluates* it, and `output$formula_status` is reactive, so this happens on every keystroke. Typing `{system("…"); y ~ x}` runs `system()`. Separately, the only check is `all.vars()`, which looks at variable names and not function calls. So `y ~ x + I(system("…"))` passes validation and `lm()` evaluates the call (line 168). On a deployed server this exposes `ANTHROPIC_API_KEY` and everything else the R process can reach. Locally it does not matter, because the user can already run R.
+*Fix:* parse with `str2lang()` (which does not evaluate). Walk the expression and allow only symbols that are data columns, numeric constants, `~ + - * / : ^ (` and a short list of functions (`I`, `log`, `log10`, `log1p`, `sqrt`, `exp`, perhaps `poly`). Build the formula from the checked expression with `environment = emptyenv()` plus a safe env for evaluation. Use the same validator in `runModel()`. Add a test with an injection payload.
+
+### High
+
+**H1. A model-fitting error ends the student's session.** Confirmed.
+`lm()`/`glm()` in the fit observer ([app-server-fit-model.R:168](../R/app-server-fit-model.R#L168), 213, 219) have no `tryCatch`. Ordinary data problems raise uncaught errors inside `observeEvent`, which disconnects the Shiny session. An example is a factor with one level ("contrasts can be applied only to factors with 2 or more levels").
+Warnings are not shown either. `glm.fit: fitted probabilities numerically 0 or 1 occurred` (perfect separation) and non-convergence go only to the server console, although they are exactly what a student needs to see.
+*Fix:* wrap the fit in `withCallingHandlers(tryCatch(...))`. Show errors with `showNotification()` and return, and collect warnings and show them next to the model output.
+
+**H2. Ordered factors get the wrong baseline in the app.** Confirmed.
+`coerceWmfmFactor()` ([model-factor-coercion.R:15](../R/model-factor-coercion.R#L15)) converts an ordered factor with `factor(as.character(value))`, which re-sorts the levels alphabetically. For `lo < mid < hi` the baseline becomes `hi` and the coefficients are `glo` and `gmid`. Diamond `cut`/`color`/`clarity` and many teaching datasets are ordered factors.
+*Fix:* `factor(value, levels = levels(value), ordered = FALSE)`. Add a test with a non-alphabetical ordered factor.
+
+**H3. `runModel()` and the app fit models differently, so evaluations do not measure what students see.** Confirmed.
+The app has its own fitting code ([app-server-fit-model.R](../R/app-server-fit-model.R)) and `runModel()` has another ([api-runModel.R:199](../R/api-runModel.R#L199) onwards). They already differ:
+- For ordered factors, `runModel()` keeps polynomial contrasts (`g.L`, `g.Q`), while the app uses treatment contrasts (with the H2 bug).
+- The app honours the Factors bucket (numeric columns treated as factors). `runModel()` converts only character columns.
+- `runModel()` always sets `wmfm_adjustment_variables` to `character(0)` (line 289), so adjustment behaviour cannot be evaluated from the command line.
+
+The whole evaluation/scoring framework (`runExample()`, `score()`, `grade()`, `stability()`) goes through `runModel()`, so its results describe a different code path from the app.
+*Fix:* one `fitWmfmModel(data, formula, modelType, factorVars, adjustmentVariables, ...)` that returns the model plus messages and warnings, called by both. The app then only turns the messages into notifications.
+
+**H4. The explanation cache can return an explanation for a different context.** Confirmed by reading.
+`buildLmExplanationCacheKey()` ([model-lm-explanation.R:149](../R/model-lm-explanation.R#L149)) builds the key by hand from the formula, coefficients, anchors, questions and adjustment variables. The prompt also uses the dataset documentation/data context and dataset name, and the result depends on the provider and model. None of those are in the key, so:
+- editing the data context and regenerating returns the old explanation;
+- switching from Ollama to Claude returns the Ollama text.
+
+The key also includes a hand-maintained `policyVersion = "stage20.13-v1"`, so whenever the prompt changes someone has to remember to bump it. The cache (`.env_cache`, [utils-llm.R:22](../R/utils-llm.R#L22)) is package-level, shared by every session on a deployed server, and never pruned.
+*Fix:* do what `scoring-llm.R` already does: key on `rlang::hash(prompt)` plus the provider and model ID. Build the prompt first, because it is deterministic and cheap. Put a size limit on the cache.
+
+**H5. The Shiny server has no behavioural tests.**
+No test uses `shiny::testServer()` or `shinytest2`. The `test-app-server-*-observers.R` files and 26 test files in all (88 calls) read the R *source text* and check that particular lines exist, for example `expect_match(fitText, "rv$analysisRecipe = buildAnalysisRecipeFromFit")`. These tests:
+- can't detect broken behaviour (C1, H1 and H2 all pass them);
+- fail on harmless refactors;
+- skip silently under `R CMD check`, where there is no source tree.
+
+There are also three separate copies of the source-file finder (`helper-package-source.R`, `helper-project-files.R` and a local one in `test-app-server-fit-model-observers.R`).
+*Fix:* add `testServer(appServer, { session$setInputs(...) })` tests for the main flows: load data → fit → equations → explanation request with a dummy provider → contrast → download. Then remove the source-text assertions they replace.
+
+### Medium
+
+**M1. `.gitignore` hides 177 help pages and the stage scripts.** Confirmed.
+`build*` ([.gitignore:14](../.gitignore#L14)) has no leading slash, so it matches *any* file starting with "build" anywhere in the repository. That includes 177 `man/build*.Rd` files, three of them for exported functions (`buildExplanationClaimEvidenceMap`, `buildExplanationTeachingSummary`, `buildModelPlotData`). `remotes::install_github()` therefore installs without those help pages. CI doesn't notice because `git diff` ignores ignored files. `*.sh` (line 11) means `scripts/runStage.sh`, `cleanBundles.sh` and `cleanCompleted.sh` are not under version control.
+*Fix:* replace `build*` / `build/*` with `/build/`, and `*.sh` with the specific generated scripts. Then commit the man pages and scripts.
+
+**M2. Saved API keys are world-readable on Mac/Linux.**
+`writeWmfmConfigCredential()` ([utils-provider-config.R:536](../R/utils-provider-config.R#L536)) writes keys to a plain JSON file with default permissions (typically 0644). *Fix:* `Sys.chmod(configPath, "0600")` after each write (lines 234, 423, 536, 560). Consider `keyring` where it is available.
+
+**M3. The README promises credential removal, but the feature doesn't exist.**
+The README says the setup dialog can "save or remove a local credential". `removeWmfmConfigCredential()` exists but nothing calls it, and there is no button. Either add the button or change the README.
+
+**M4. The derived-variable sandbox is too restrictive for ordinary use.** Confirmed.
+`makeSafeEvalEnv()` ([utils-safety.R:128](../R/utils-safety.R#L128)) does not provide `(`, so `z = (x - 10) / 2` fails with *could not find function "("*. `exp`, `abs`, `mean`, `sd`, `round` and comparison operators are missing as well. Standardising a variable, the most common derived variable in teaching, is impossible. *Fix:* add `(`, `exp`, `abs`, `mean`, `sd`, `round`, `min`, `max`, `==`, `!=`, `<`, `<=`, `>`, `>=`, `&`, `|`, `!`, `ifelse`. Keep the `emptyenv()` parent. If `mean`/`sd` are added, check that `na.rm` is handled.
+
+**M5. `runModel()` permanently changes global options.**
+`options(wmfm.ollama_base_url = ...)` ([api-runModel.R:381](../R/api-runModel.R#L381), and `app-run.R:16`) is never restored. One call with `ollamaBaseUrl` changes all later calls in the session. CRAN reviewers flag this. *Fix:* pass the URL down explicitly, or use `withr::local_options()`.
+
+**M6. Internal stage numbers appear in user-facing text.**
+Warnings and messages such as "Stage 49.5 profile comparisons support…", "…not currently supported in Stage 27.5." and "Question handled by the shared Stage 47 route." can reach prompts, diagnostics and the UI (`model-question-expected-comparison.R:34,173`, `model-question-prediction-glm.R:71`, `model-question-prediction-interval-policy.R:38,59`, `model-question-route.R:614`, `model-question-prediction-lm.R:91`). Four test files are also named after stages. *Fix:* reword them to describe the capability, and name the tests after the behaviour.
+
+**M7. Deployment detection needs checking.**
+`isWmfmDeployedApp()` treats `CI=true` as deployed, so on GitHub Actions the code takes the deployed branch while local test runs take the desktop branch. It also treats any non-empty `RSTUDIO_PRODUCT` as deployed. Check that RStudio Desktop never sets it, because if it does, desktop users lose provider setup. Since C1 is only dangerous when this function is wrong, admins should be told to set `WMFM_DEPLOYED_APP=1` explicitly. The README does not mention it.
+
+### Low
+
+**L1. Duplicate definitions.** `buildWmfmLlmScoringSystemPrompt()` and `buildWmfmLlmScoringUserPrompt()` are defined identically in both `prompt-score.R` and `scoring-llm.R`. Files are loaded alphabetically, so the `scoring-llm.R` copy silently wins and editing the `prompt-score.R` copy does nothing. Delete one.
+
+**L2. Dead code.** These internal functions are never called anywhere: `renderModelExplanationAuditUi`, `formatBinomialOddsLabel`, `insertCiSectionBreakRows`, `renderModelConfidenceIntervalDetailsUi`, `formatExplanationAnchorInfo`, `formulaExpressionsMatch`, `formatObservationResidualRows`, `validResponseVars`, `buildAdjustmentScoringRubricGuidance`, `orderWmfmAgreementMetrics`, `classifyWmfmScoreDisagreement`, `copyTestOutput`, `storeDeveloperModePasswordHash`, `removeWmfmConfigCredential` (see M3).
+
+**L3. Code only the tests use.** 17 functions are called by tests but not by the package, so the tests check logic the app never runs. Each one is either a missed integration or code that should be deleted with its tests. The ones most likely to be missed integrations are `classifyAndRouteModelFollowupQuestion`, `diagnoseQuestionAnswerAlignment`, `chooseExplanationAnchor`, `buildAnchorAuditEntry`, `matchFactorLevelInFollowupText`, `buildNoLanguageModelAvailableMessage`, and `buildDeveloperModeUnlockedMessage` / `buildDeveloperModeLockedMessage` (the app may be using inline strings instead). The rest: `addAnalysisRecipePrediction`, `addAnalysisRecipeContrast`, `buildAppModelOutputs`, `buildChatProviderSetMessage`, `buildWmfmExplanationAuditSupportNotes`, `classifyExplanationClaimType`, `formatExplanationConfidenceInterval`, `buildNumericAnchorUiNote`, `listMetricComparisonMetrics`.
+
+**L4. Values computed and never used** (from `codetools`; the many false positives from variables used inside `glue()` strings are left out): `equationFallbackUsed` (`app-equation-runtime.R:8`), `modelExplanationTeachingSummary` and `modelExplanationClaimEvidenceMap` (`app-server.R:81-82`), `generation` (`app-explanation-diagnostics-ui.R:17`), `requestsConfidenceInterval` (`model-question-prediction-glm.R:38`; harmless, because the GLM CI is always computed), `predictorNorm` (`model-question-prediction-lm.R:705`), `detMin`/`llmMax` (`scoring-comparison.R:155,158`), `usesDescriptiveOnlyLanguage`/`uncertaintyTypeClaim` (`scoring-runRecords-core.R:272,354`), and `lmToPrompt()`'s `coefText`, `extraRules`, `predInfo` (`prompt-equation.R`). The first three are the ones to check: each could be a feature that was computed but never wired into the output.
+
+**L5. Column names reach raw HTML.** The MathJax formula display ([app-server-formula.R:189](../R/app-server-formula.R#L189)) wraps column names in `HTML()` without escaping. A crafted column name in an uploaded file could inject markup. Usually this is self-XSS (the user's own file), but it is worth escaping.
+
+**L6. Repository hygiene.** 255 tracked files under `reports/` and `dev/` (generated CSVs and context notes); the `.git` folder is 186 MB. A stage zip is in the repository root (ignored, but worth deleting). Consider moving generated reports out of the repository or into a release asset.
+
+## Suggested order of work
+
+1. **C1** (formula validation). It is the only finding that matters for a deployed app, and it is small.
+2. **H2** (a one-line fix with a test), then **H1**.
+3. **M1** (`.gitignore`, then commit the man pages and scripts) and **M2** (`chmod`). Both are quick.
+4. **H3** (one shared fitting function). This also removes the H2 divergence for good.
+5. **H4** (hash the prompt for the cache key).
+6. **H5**: start a `testServer()` suite, using C1/H1/H2 as the first regression tests, and remove source-text tests as each flow gets covered.
+7. The rest (M3–M7, L1–L6) as clean-up stages.

@@ -13,5 +13,13 @@ testthat::test_that("README documents provider setup for new users", {
   testthat::expect_match(readmeText, "Deployed Shiny apps", fixed = TRUE)
   testthat::expect_match(readmeText, "administrator-managed", fixed = TRUE)
   testthat::expect_false(grepl("Stage 20.16", readmeText, fixed = TRUE))
-  testthat::expect_false(grepl("WMFM_SHOW_DEVELOPER_MODE", readmeText, fixed = TRUE))
+})
+
+testthat::test_that("README developer-mode instructions use runnable code", {
+  readmeText = paste(readLines(findWmfmProjectFile("README.md"), warn = FALSE), collapse = "\n")
+
+  testthat::expect_match(readmeText, "WMFM::makeDeveloperModePasswordHash(", fixed = TRUE)
+  testthat::expect_false(grepl("wmfm::", readmeText, fixed = TRUE))
+  testthat::expect_match(readmeText, "WMFM_SHOW_DEVELOPER_MODE=1", fixed = TRUE)
+  testthat::expect_match(readmeText, "WMFM_DEVELOPER_MODE_PASSWORD_HASH=\"[^\"]+\"\n", perl = TRUE)
 })
