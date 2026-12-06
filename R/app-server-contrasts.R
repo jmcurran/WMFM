@@ -710,7 +710,7 @@ registerContrastObservers = function(input, output, session, rv, modelFit, contr
     respExpr = tryCatch(deparse(formula(m)[[2]]), error = function(e) "")
     respExpr = paste(respExpr, collapse = "")
   
-    respTransform = if (isGlm) "none" else detectRespTransform(respExpr)
+    respTransform = if (isGlm) "none" else detectRespTransform(respExpr) %||% "none"
   
     # ---- Step 2: choose the effective interpretation scale ----
     # This tells the app what kind of language to use for contrasts.

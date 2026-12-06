@@ -82,23 +82,68 @@ testthat::test_that("developer repeated scoring tables summarise run marks", {
   testthat::expect_equal(nrow(runTable), 3)
 })
 
-testthat::test_that("UI and server register developer scoring controls", {
-  appUiText = paste(deparse(body(appUI)), collapse = "\n")
-  appServerText = paste(deparse(body(appServer)), collapse = "\n")
-  developerObserverText = paste(
-    deparse(body(registerDeveloperScoringGradingObservers)),
-    collapse = "\n"
+testthat::test_that("the developer scoring tab appears only while developer mode is unlocked", {
+  state = localWmfmAppTestEnv()
+  withr::local_envvar(
+    WMFM_SHOW_DEVELOPER_MODE = "1",
+    WMFM_DEVELOPER_MODE_PASSWORD_HASH = makeDeveloperModePasswordHash("pw")
   )
+  tabEvents = character(0)
+  testthat::local_mocked_bindings(
+    insertTab = function(inputId, tab, target = NULL, ...) {
+      tabEvents <<- c(tabEvents, paste("insert", target, paste(as.character(tab), collapse = " ")))
+    },
+    removeTab = function(inputId, target, ...) {
+      tabEvents <<- c(tabEvents, paste("remove", target))
+    },
+    .package = "shiny"
+  )
+  exampleName = listWMFMExamples()
+  exampleName = if (is.data.frame(exampleName)) exampleName$name[[1]] else exampleName[[1]]
 
-  testthat::expect_false(grepl('tabPanel\\("Scoring & Grading"', appUiText))
-  testthat::expect_match(appServerText, "registerDeveloperScoringGradingObservers", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "insertTab", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "developer_scoring_grading", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "developerScoringRunCount", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "runRepeatedScoringBtn", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "withProgress", fixed = TRUE)
+  withAppTestServer({
+    testthat::expect_false(grepl("Scoring &amp; Grading|Scoring & Grading", renderedAppUi()))
+    testthat::expect_null(output$developerScoringGradingUi)
+    session$setInputs(scoreCurrentExplanationBtn = 1L)
+    testthat::expect_identical(output$developerScoreStatus, "Developer mode is locked.")
+    testthat::expect_length(tabEvents, 0)
+
+    session$setInputs(developerModeToggle = TRUE)
+    session$setInputs(developerModePassword = "pw")
+    session$setInputs(confirmDeveloperModeUnlockBtn = 1L)
+
+    testthat::expect_length(tabEvents, 1)
+    testthat::expect_match(tabEvents[[1]], "^insert Variable Explorer ")
+    testthat::expect_match(tabEvents[[1]], "developer_scoring_grading", fixed = TRUE)
+    panel = paste(unlist(output$developerScoringGradingUi), collapse = " ")
+    for (id in c("scoreCurrentExplanationBtn", "runRepeatedScoringBtn", "developerScoringRunCount", "developerScoringJsonDownload")) {
+      testthat::expect_match(panel, id, fixed = TRUE)
+    }
+
+    session$setInputs(data_source = "upload")
+    session$setInputs(file = appTestUpload(appTestExamData()))
+    appTestFit(session, "Exam ~ Test")
+    session$setInputs(scoreCurrentExplanationBtn = 2L)
+    testthat::expect_identical(output$developerScoreStatus, "Generate a model explanation before scoring it.")
+
+    session$setInputs(generateModelExplanationBtn = 1L)
+    session$setInputs(scoreCurrentExplanationBtn = 3L)
+    testthat::expect_identical(output$developerScoreStatus, "Current explanation scored with the deterministic grading path.")
+
+    jsonPath = output$developerScoringJsonDownload
+    payload = jsonlite::fromJSON(jsonPath, simplifyVector = FALSE)
+    testthat::expect_true(is.list(payload) && length(payload) > 0)
+
+    # Loading a new example clears the previous score.
+    session$setInputs(exampleName = exampleName)
+    session$setInputs(loadExampleBtn = 1L)
+    testthat::expect_match(output$developerScoreStatus, "Score the current explanation", fixed = TRUE)
+
+    session$setInputs(developerModeToggle = FALSE)
+    testthat::expect_identical(tabEvents[[length(tabEvents)]], "remove developer_scoring_grading")
+    testthat::expect_null(output$developerScoringGradingUi)
+  })
 })
-
 testthat::test_that("developer scoring wraps native app model as wmfmModel", {
   data = data.frame(
     Exam = c(60, 65, 70, 75, 80),
@@ -267,17 +312,6 @@ testthat::test_that("developer scoring metric export uses conditional feedback a
 })
 
 
-testthat::test_that("developer scoring UI exposes JSON download control", {
-  developerObserverText = paste(
-    deparse(body(registerDeveloperScoringGradingObservers)),
-    collapse = "\n"
-  )
-
-  testthat::expect_match(developerObserverText, "developerScoringJsonDownload", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "downloadHandler", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "buildDeveloperScoringJsonPayload", fixed = TRUE)
-})
-
 testthat::test_that("developer scoring JSON sanitises provider S3 objects", {
   providerObject = list(content = "hello", meta = list(cost = 1))
   class(providerObject) = c("ellmer_output", "list")
@@ -360,31 +394,6 @@ testthat::test_that("developer scoring JSON sanitises classed atomic provider va
 
   testthat::expect_equal(parsed$schema, "wmfm-developer-scoring-export")
   testthat::expect_equal(parsed$providerObject, "hello")
-})
-
-testthat::test_that("developer scoring tab is not rendered while developer mode is locked", {
-  appUiText = paste(deparse(body(appUI)), collapse = "\n")
-  developerObserverText = paste(
-    deparse(body(registerDeveloperScoringGradingObservers)),
-    collapse = "\n"
-  )
-
-  testthat::expect_false(grepl('tabPanel\\("Scoring & Grading"', appUiText))
-  testthat::expect_match(developerObserverText, "insertTab", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "removeTab", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "developer_scoring_grading", fixed = TRUE)
-})
-
-testthat::test_that("developer scoring resets when a new example loads", {
-  developerObserverText = paste(
-    deparse(body(registerDeveloperScoringGradingObservers)),
-    collapse = "\n"
-  )
-
-  testthat::expect_match(developerObserverText, "resetDeveloperScoringState", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "observeEvent(rv$loadedExample", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "developerGrade(NULL)", fixed = TRUE)
-  testthat::expect_match(developerObserverText, "developerRepeatedResult(NULL)", fixed = TRUE)
 })
 
 testthat::test_that("factor group mean comparisons count as effect-scale interpretation", {

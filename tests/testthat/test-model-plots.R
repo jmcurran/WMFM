@@ -191,20 +191,16 @@ testthat::test_that("plotModelPlot ignores lm smoother option for glm plots", {
 
 
 testthat::test_that("model plots tab follows model explanation and precedes plot tab", {
-  uiText = paste(deparse(body(appUI)), collapse = "\n")
+  uiText = renderedAppUi()
+  tabPosition = function(label) regexpr(paste0("data-value=\"", label, "\""), uiText, fixed = TRUE)[1]
 
-  explanationPosition = regexpr('"Model Explanation"', uiText, fixed = TRUE)[1]
-  modelPlotsPosition = regexpr('"Model plots"', uiText, fixed = TRUE)[1]
-  plotPosition = regexpr('"Plot"', uiText, fixed = TRUE)[1]
-
-  testthat::expect_gt(explanationPosition, 0)
-  testthat::expect_gt(modelPlotsPosition, explanationPosition)
-  testthat::expect_gt(plotPosition, modelPlotsPosition)
+  testthat::expect_gt(tabPosition("Model Explanation"), 0)
+  testthat::expect_gt(tabPosition("Model plots"), tabPosition("Model Explanation"))
+  testthat::expect_gt(tabPosition("Plot"), tabPosition("Model plots"))
 })
 
-
 testthat::test_that("model plots UI has approved label and avoids checking language", {
-  uiText = paste(deparse(body(appUI)), collapse = "\n")
+  uiText = renderedAppUi()
 
   testthat::expect_match(uiText, "Model plots", fixed = TRUE)
   testthat::expect_match(uiText, "wmfm-model-plots-heading", fixed = TRUE)
@@ -219,18 +215,14 @@ testthat::test_that("model plots UI has approved label and avoids checking langu
 })
 
 
-testthat::test_that("developer tabs appear after ordinary student tabs", {
-  uiText = paste(deparse(body(appUI)), collapse = "\n")
-  observerText = paste(deparse(body(registerDeveloperScoringGradingObservers)), collapse = "\n")
+testthat::test_that("ordinary student tabs come before Settings", {
+  uiText = renderedAppUi()
+  tabPosition = function(label) regexpr(paste0("data-value=\"", label, "\""), uiText, fixed = TRUE)[1]
 
-  plotPosition = regexpr('"Plot"', uiText, fixed = TRUE)[1]
-  variableExplorerPosition = regexpr('"Variable Explorer"', uiText, fixed = TRUE)[1]
-  settingsPosition = regexpr('"Settings"', uiText, fixed = TRUE)[1]
-  scoringTargetPosition = regexpr('target = "Variable Explorer"', observerText, fixed = TRUE)[1]
-
-  testthat::expect_gt(variableExplorerPosition, plotPosition)
-  testthat::expect_gt(settingsPosition, variableExplorerPosition)
-  testthat::expect_gt(scoringTargetPosition, 0)
+  testthat::expect_gt(tabPosition("Variable Explorer"), tabPosition("Plot"))
+  testthat::expect_gt(tabPosition("Settings"), tabPosition("Variable Explorer"))
+  # Where the developer tab is inserted is tested in
+  # test-app-developer-scoring-grading.R.
 })
 
 testthat::test_that("model plot point alpha is density aware", {
@@ -294,15 +286,26 @@ testthat::test_that("model plot download filenames are deterministic", {
 })
 
 testthat::test_that("model plots UI includes a download control without diagnostic wording", {
-  uiText = paste(deparse(body(appUI)), collapse = "\n")
-  observerText = paste(deparse(body(registerModelPlotObservers)), collapse = "\n")
+  uiText = renderedAppUi()
 
-  testthat::expect_match(uiText, "modelPlotsDownload", fixed = TRUE)
+  testthat::expect_match(uiText, "id=\"modelPlotsDownload\"", fixed = TRUE)
   testthat::expect_match(uiText, "Download current model plot", fixed = TRUE)
   testthat::expect_match(uiText, "wmfm-model-plot-download", fixed = TRUE)
-  testthat::expect_match(observerText, "downloadHandler", fixed = TRUE)
-  testthat::expect_match(observerText, "buildModelPlotDownloadFilename", fixed = TRUE)
-  testthat::expect_match(observerText, "ggsave", fixed = TRUE)
   testthat::expect_no_match(uiText, "Diagnostic plot", fixed = TRUE)
   testthat::expect_no_match(uiText, "Assumption check", fixed = TRUE)
 })
+
+testthat::test_that("the current model plot can be downloaded", {
+  localWmfmAppTestEnv()
+
+  withAppTestServer({
+    session$setInputs(data_source = "upload")
+    session$setInputs(file = appTestUpload(appTestExamData()))
+    appTestFit(session, "Exam ~ Test")
+
+    downloadPath = suppressMessages(suppressWarnings(output$modelPlotsDownload))
+    testthat::expect_true(file.exists(downloadPath))
+    testthat::expect_gt(file.size(downloadPath), 1000)
+  })
+})
+

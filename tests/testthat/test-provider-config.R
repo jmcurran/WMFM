@@ -352,24 +352,7 @@ test_that("provider profiles round-trip metadata without secret values", {
 })
 
 
-test_that("developer mode is opt-in by environment and persisted when exposed", {
-  withr::local_tempdir() -> tmpDir
-  withr::local_options(list(wmfm.config_dir = tmpDir))
-  withr::local_envvar(list(WMFM_SHOW_DEVELOPER_MODE = ""), .local_envir = parent.frame())
-
-  expect_false(isDeveloperModeUiEnabled())
-  expect_false(resolveDeveloperModePreference())
-
-  saveDeveloperModePreference(TRUE)
-  expect_false(resolveDeveloperModePreference())
-  expect_true(isTRUE(readWmfmConfig()$developerModeEnabled))
-
-  withr::local_envvar(list(WMFM_SHOW_DEVELOPER_MODE = "1"), .local_envir = parent.frame())
-  expect_true(isDeveloperModeUiEnabled())
-  expect_true(resolveDeveloperModePreference())
-})
-
-test_that("writeWmfmConfig preserves provider and developer-mode preferences", {
+test_that("writeWmfmConfig keeps provider preferences and drops developer mode and secrets", {
   withr::local_tempdir() -> tmpDir
   withr::local_options(list(wmfm.config_dir = tmpDir))
 
@@ -387,7 +370,7 @@ test_that("writeWmfmConfig preserves provider and developer-mode preferences", {
   expect_identical(persisted$backend, "ollama")
   expect_identical(persisted$ollamaModel, "manual-model")
   expect_true(persisted$ollamaThinkLow)
-  expect_true(isTRUE(persisted$developerModeEnabled))
+  expect_null(persisted$developerModeEnabled)
   expect_null(persisted$apiKey)
 })
 
@@ -419,23 +402,6 @@ test_that("startup provider readiness requires usable credentials or explicit Ol
   expect_true(isWmfmProviderReadyForStartup())
 })
 
-
-test_that("developer mode preference persists only when developer UI is exposed", {
-  withr::local_tempdir() -> tmpDir
-  withr::local_options(list(wmfm.config_dir = tmpDir))
-
-  withr::local_envvar(WMFM_SHOW_DEVELOPER_MODE = "")
-  saveDeveloperModePreference(TRUE)
-  expect_false(resolveDeveloperModePreference())
-  expect_true(isTRUE(readWmfmConfig()$developerModeEnabled))
-
-  withr::local_envvar(WMFM_SHOW_DEVELOPER_MODE = "1")
-  expect_true(resolveDeveloperModePreference())
-
-  saveDeveloperModePreference(FALSE)
-  expect_false(resolveDeveloperModePreference())
-  expect_false(isTRUE(readWmfmConfig()$developerModeEnabled))
-})
 
 test_that("provider resolver does not infer Claude solely from API-key presence", {
   withr::local_tempdir() -> tmpDir

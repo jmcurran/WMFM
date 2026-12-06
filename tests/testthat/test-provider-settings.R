@@ -82,11 +82,11 @@ test_that("resetNonSecretProviderConfig restores defaults", {
 })
 
 test_that("provider settings expose provider registry controls instead of old inline Ollama controls", {
-  uiText = readPackageText("R", "app-ui.R")
+  uiText = renderedAppUi()
 
-  expect_match(uiText, "tableOutput(\"providerRegistryTable\")", fixed = TRUE)
-  expect_match(uiText, "inputId = \"addProviderProfileBtn\"", fixed = TRUE)
-  expect_match(uiText, "inputId = \"removeProviderProfileBtn\"", fixed = TRUE)
+  expect_match(uiText, "id=\"providerRegistryTable\"", fixed = TRUE)
+  expect_match(uiText, "id=\"addProviderProfileBtn\"", fixed = TRUE)
+  expect_match(uiText, "id=\"removeProviderProfileBtn\"", fixed = TRUE)
   expect_match(uiText, "providerRegistryRowDoubleClick", fixed = TRUE)
   expect_match(uiText, "#providerRegistryTable", fixed = TRUE)
   expect_match(uiText, "width: 100% !important", fixed = TRUE)
@@ -97,7 +97,6 @@ test_that("provider settings expose provider registry controls instead of old in
   expect_false(grepl("editProviderProfileBtn", uiText, fixed = TRUE))
   expect_false(grepl("showProviderSetupBtn", uiText, fixed = TRUE))
 })
-
 
 test_that("Claude credential guidance references ANTHROPIC_API_KEY without revealing values", {
   withr::local_envvar(list(ANTHROPIC_API_KEY = "very-secret-token"), .local_envir = parent.frame())
@@ -128,36 +127,29 @@ test_that("Ollama guidance clearly states no API key is required", {
 })
 
 test_that("provider settings UI no longer includes provider switch password input", {
-  uiText = readPackageText("R", "app-ui.R")
+  uiText = renderedAppUi()
 
   expect_false(grepl("providerSwitchPassword", uiText, fixed = TRUE))
   expect_false(grepl("Password required to switch/save Claude", uiText, fixed = TRUE))
 })
 
-
 test_that("provider settings UI uses compact info help and no apply button", {
-  html = as.character(appUI())
-  uiText = readPackageText("R", "app-ui.R")
+  html = renderedAppUi()
 
   expect_match(html, "Provider settings", fixed = TRUE)
   expect_no_match(html, "Chat provider", fixed = TRUE)
   expect_no_match(html, "Provider config (local, non-secret)", fixed = TRUE)
-  expect_match(uiText, 'class = "wmfm-provider-settings-info"', fixed = TRUE)
-  expect_match(uiText, 'tags$summary(', fixed = TRUE)
-  expect_match(uiText, 'icon("circle-info")', fixed = TRUE)
-  expect_match(uiText, "API keys are not shown here and are never stored", fixed = TRUE)
+  expect_match(html, "class=\"wmfm-provider-settings-info\"", fixed = TRUE)
+  expect_match(html, "<summary", fixed = TRUE)
+  expect_match(html, "fa-circle-info", fixed = TRUE)
+  expect_match(html, "API keys are not shown here and are never stored", fixed = TRUE)
   expect_match(html, "Provider settings information", fixed = TRUE)
   expect_match(html, "Active provider", fixed = TRUE)
-  expect_match(uiText, "providerRegistryTable", fixed = TRUE)
-  expect_match(uiText, "addProviderProfileBtn", fixed = TRUE)
-  expect_match(uiText, "removeProviderProfileBtn", fixed = TRUE)
-  expect_match(uiText, "providerRegistryRowDoubleClick", fixed = TRUE)
   expect_match(html, "ANTHROPIC_API_KEY", fixed = TRUE)
-  expect_false(grepl("Current provider:", uiText, fixed = TRUE))
-  expect_false(grepl("applyChatProviderBtn", uiText, fixed = TRUE))
-  expect_false(grepl("Apply provider", uiText, fixed = TRUE))
+  expect_false(grepl("Current provider:", html, fixed = TRUE))
+  expect_false(grepl("applyChatProviderBtn", html, fixed = TRUE))
+  expect_false(grepl("Apply provider", html, fixed = TRUE))
 })
-
 
 test_that("explanation provenance text includes provider and hh:mm:ss time", {
   txt = buildExplanationProvenanceText(
@@ -170,7 +162,7 @@ test_that("explanation provenance text includes provider and hh:mm:ss time", {
 })
 
 test_that("optional follow-up placeholder is neutral and visually subdued", {
-  uiText = readPackageText("R", "app-ui.R")
+  uiText = renderedAppUi()
 
   expect_match(uiText, "Optional: ask a follow-up question about this fitted model.", fixed = TRUE)
   expect_match(uiText, "#modelFollowupQuestion::placeholder", fixed = TRUE)
@@ -178,82 +170,49 @@ test_that("optional follow-up placeholder is neutral and visually subdued", {
 })
 
 test_that("explanation prompt diagnostics rely on accordion title styling", {
-  helperText = readPackageText("R", "app-explanation-diagnostics-ui.R")
-  observerText = readPackageText("R", "app-server-explanation.R")
+  localWmfmAppTestEnv()
+  withr::local_envvar(
+    WMFM_SHOW_DEVELOPER_MODE = "1",
+    WMFM_DEVELOPER_MODE_PASSWORD_HASH = makeDeveloperModePasswordHash("pw")
+  )
 
-  expect_false(grepl('tags$strong("Explanation prompt diagnostics")', helperText, fixed = TRUE))
-  expect_false(grepl('tags$h4(
-      class = "wmfm-explanation-helper-title"', helperText, fixed = TRUE))
-  expect_match(observerText, "buildModelExplanationSupportAccordion", fixed = TRUE)
-  expect_match(observerText, "value = \"explanation_prompt_diagnostics\"", fixed = TRUE)
-  expect_match(helperText, "wmfm-explanation-helper-box", fixed = TRUE)
+  withAppTestServer({
+    session$setInputs(developerModeToggle = TRUE)
+    session$setInputs(developerModePassword = "pw")
+    session$setInputs(confirmDeveloperModeUnlockBtn = 1L)
+    session$setInputs(data_source = "upload")
+    session$setInputs(file = appTestUpload(appTestExamData()))
+    appTestFit(session, "Exam ~ Test")
+    session$setInputs(generateModelExplanationBtn = 1L)
+
+    html = paste(unlist(output$model_explanation), collapse = " ")
+    expect_match(html, "explanation_prompt_diagnostics", fixed = TRUE)
+    expect_match(html, "Explanation prompt diagnostics", fixed = TRUE)
+    expect_match(html, "wmfm-explanation-helper-box", fixed = TRUE)
+    expect_false(grepl("<strong>Explanation prompt diagnostics</strong>", html, fixed = TRUE))
+  })
 })
 
-test_that("provider observers auto-save provider changes and avoid non-Ollama discovery", {
-  observerText = readPackageText("R", "app-server-chat-provider.R")
+test_that("API keys are entered only in dialogs, never on the settings page", {
+  uiText = renderedAppUi()
 
-  expect_match(observerText, "observeEvent(input$providerConfig_backend", fixed = TRUE)
-  expect_match(observerText, "saveNonSecretProviderConfig(providerConfig)", fixed = TRUE)
-  expect_match(observerText, "showProviderConfigurationMessage(requested, providerConfig)", fixed = TRUE)
-  expect_match(observerText, 'if (!identical(activeProvider, "ollama"))', fixed = TRUE)
-  expect_match(observerText, 'if (identical(requested, "ollama") && isWmfmProviderReadyForStartup(providerConfig))', fixed = TRUE)
-  expect_false(grepl("observeEvent(input$applyChatProviderBtn", observerText, fixed = TRUE))
-})
-
-test_that("provider setup modal supports local desktop credential storage without front-page secret fields", {
-  observerText = readPackageText("R", "app-server-chat-provider.R")
-  uiText = readPackageText("R", "app-ui.R")
-
-  expect_match(observerText, "providerCredentialValue", fixed = TRUE)
-  expect_match(observerText, "providerProfileCredentialValue", fixed = TRUE)
-  expect_match(observerText, "Save local credential", fixed = TRUE)
-  expect_false(grepl("Remove local credential", observerText, fixed = TRUE))
-  expect_match(observerText, "writeWmfmConfigCredential(provider, credential)", fixed = TRUE)
-  expect_match(observerText, "writeWmfmConfigCredential(providerType, profileCredential)", fixed = TRUE)
-  expect_false(grepl("removeProviderCredentialBtn", observerText, fixed = TRUE))
-  expect_false(grepl("removeWmfmConfigCredential(provider)", observerText, fixed = TRUE))
   expect_false(grepl("providerCredentialValue", uiText, fixed = TRUE))
+  expect_false(grepl("providerProfileCredentialValue", uiText, fixed = TRUE))
+  expect_false(grepl("Remove local credential", uiText, fixed = TRUE))
 })
-
 
 test_that("provider settings main UI is provider-object oriented", {
-  html = as.character(appUI())
-  uiText = readPackageText("R", "app-ui.R")
+  html = renderedAppUi()
 
   expect_match(html, "Active provider", fixed = TRUE)
-  expect_match(uiText, "tableOutput(\"providerRegistryTable\")", fixed = TRUE)
-  expect_match(uiText, "inputId = \"addProviderProfileBtn\"", fixed = TRUE)
-  expect_match(uiText, "inputId = \"removeProviderProfileBtn\"", fixed = TRUE)
-  expect_match(uiText, "providerRegistryRowDoubleClick", fixed = TRUE)
+  expect_match(html, "id=\"providerRegistryTable\"", fixed = TRUE)
+  expect_match(html, "id=\"addProviderProfileBtn\"", fixed = TRUE)
+  expect_match(html, "id=\"removeProviderProfileBtn\"", fixed = TRUE)
+  expect_match(html, "providerRegistryRowDoubleClick", fixed = TRUE)
   expect_match(html, "Advanced Ollama configuration", fixed = TRUE)
-  expect_false(grepl("editProviderProfileBtn", uiText, fixed = TRUE))
-  expect_false(grepl("showProviderSetupBtn", uiText, fixed = TRUE))
+  expect_false(grepl("editProviderProfileBtn", html, fixed = TRUE))
+  expect_false(grepl("showProviderSetupBtn", html, fixed = TRUE))
   expect_false(grepl("http://corrin.stat.auckland.ac.nz:11434", html, fixed = TRUE))
-})
-
-test_that("provider observers include add double-click edit and confirmed remove provider registry actions", {
-  observerText = readPackageText("R", "app-server-chat-provider.R")
-
-  expect_match(observerText, "observeEvent(input$addProviderProfileBtn", fixed = TRUE)
-  expect_match(observerText, "observeEvent(input$providerRegistryRowDoubleClick", fixed = TRUE)
-  expect_match(observerText, "observeEvent(input$removeProviderProfileBtn", fixed = TRUE)
-  expect_match(observerText, "observeEvent(input$confirmRemoveProviderProfileBtn", fixed = TRUE)
-  expect_match(observerText, "providerRemoveConfirmationModal", fixed = TRUE)
-  expect_match(observerText, "writeWmfmProviderProfiles", fixed = TRUE)
-  expect_match(observerText, "providerProfileModal", fixed = TRUE)
-})
-
-
-
-test_that("provider profile modal supports editing a double-clicked provider", {
-  observerText = readPackageText("R", "app-server-chat-provider.R")
-  uiText = readPackageText("R", "app-ui.R")
-
-  expect_match(uiText, "providerRegistryRowDoubleClick", fixed = TRUE)
-  expect_match(observerText, "observeEvent(input$providerRegistryRowDoubleClick", fixed = TRUE)
-  expect_match(observerText, "providerProfileModal(resolveProviderProfileByRow(input$providerRegistryRowDoubleClick))", fixed = TRUE)
-  expect_match(observerText, "providerProfileId", fixed = TRUE)
-  expect_match(observerText, "Updated provider", fixed = TRUE)
 })
 
 test_that("active provider selector uses provider profile identifiers", {
@@ -313,18 +272,22 @@ test_that("active Ollama provider profile supplies endpoint and model", {
 })
 
 test_that("provider settings UI active selector is profile based", {
-  uiText = readPackageText("R", "app-ui.R")
-  observerText = readPackageText("R", "app-server-chat-provider.R")
+  tmpDir = tempfile("wmfm-provider-profile-selector-")
+  withr::local_options(list(wmfm.config_dir = tmpDir))
 
-  expect_match(uiText, "choices = buildProviderProfileChoices()", fixed = TRUE)
-  expect_match(uiText, "selected = resolveWmfmActiveProviderProfile()$profileId", fixed = TRUE)
-  expect_match(observerText, "resolveSelectedProviderProfile", fixed = TRUE)
-  expect_match(observerText, "activeProviderProfileId = activeProfile$profileId", fixed = TRUE)
+  html = renderedAppUi()
+  selector = regmatches(html, regexpr("<select id=\"providerConfig_backend\"[\\s\\S]*?</select>", html, perl = TRUE))
+  activeId = resolveWmfmActiveProviderProfile()$profileId
+
+  expect_length(selector, 1)
+  for (profileId in unname(buildProviderProfileChoices())) {
+    expect_match(selector, paste0("value=\"", profileId, "\""), fixed = TRUE)
+  }
+  expect_match(selector, paste0("value=\"", activeId, "\" selected"), fixed = TRUE)
 })
 
-
 test_that("provider registry panel uses a rounded full-width table container", {
-  uiText = readPackageText("R", "app-ui.R")
+  uiText = renderedAppUi()
 
   expect_match(uiText, "border-radius: 18px", fixed = TRUE)
   expect_match(uiText, "width: 100%;", fixed = TRUE)
@@ -336,22 +299,11 @@ test_that("provider registry panel uses a rounded full-width table container", {
 })
 
 test_that("provider registry actions are integrated with consistent button sizing", {
-  uiText = readPackageText("R", "app-ui.R")
+  uiText = renderedAppUi()
 
   expect_match(uiText, "border-top: 1px solid #e1e1e1", fixed = TRUE)
   expect_match(uiText, "font-family: ui-monospace", fixed = TRUE)
   expect_match(uiText, "min-width: 28px", fixed = TRUE)
   expect_match(uiText, "min-height: 28px", fixed = TRUE)
   expect_match(uiText, "min-height: 34px", fixed = TRUE)
-})
-
-test_that("provider edit modal includes API key management for credentialled providers", {
-  observerText = readPackageText("R", "app-server-chat-provider.R")
-
-  expect_match(observerText, "API key, if this provider requires one", fixed = TRUE)
-  expect_match(observerText, "providerProfileCredentialValue", fixed = TRUE)
-  expect_match(observerText, "Add or replace API key", fixed = TRUE)
-  expect_false(grepl("removeProviderProfileCredentialBtn", observerText, fixed = TRUE))
-  expect_false(grepl("Remove API key", observerText, fixed = TRUE))
-  expect_match(observerText, "condition = \"input.providerProfileType != 'ollama'\"", fixed = TRUE)
 })

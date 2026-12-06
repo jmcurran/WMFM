@@ -1,3 +1,10 @@
+# WMFM 1.1.6.42
+
+* Security: developer mode now has to be unlocked with the password in every session. Before this, unlocking it saved `developerModeEnabled: true` to the user config file, and every later session started unlocked, including other students' sessions on a deployed server where the app runs as one user. Any saved `developerModeEnabled` value is now ignored.
+* Computing a contrast for a linear model with an untransformed response no longer ends the session.
+* Choosing a response before anything has been typed in the formula box no longer fails.
+* The end-to-end server tests now also cover the model page (summary, equations, plots, contrasts), choosing a response, derived variables, the data-context dialog, follow-up questions, the student's own explanation, provider settings (adding, editing and removing providers, API keys, and what a deployed app blocks), developer mode and developer scoring. Tests that checked the UI's R source now check the rendered page, and the remaining tests that only checked server source text were removed.
+
 # WMFM 1.1.6.41
 
 * Loading an `.rda` file after an example no longer leaves the example's data context and name attached to the new data's model. All data-loading paths now share one reset step.

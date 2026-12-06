@@ -621,9 +621,9 @@ registerModelSetupObservers = function(input, output, session, rv, setBucketStat
 
       if (length(preds) == 0) {
         newAuto = paste(resp, "~ 1")
-        current = trimws(input$formula_text)
+        current = trimws(input$formula_text %||% "")
 
-        if (current == "" || current == rv$autoFormula) {
+        if (!nzchar(current) || identical(current, rv$autoFormula)) {
           rv$autoFormula = newAuto
           updateTextInput(session, "formula_text", value = newAuto)
         } else {
@@ -690,9 +690,9 @@ registerModelSetupObservers = function(input, output, session, rv, setBucketStat
       }
 
       newAuto = paste(resp, "~", rhs)
-      current = trimws(input$formula_text)
+      current = trimws(input$formula_text %||% "")
 
-      if (current == "" || current == rv$autoFormula) {
+      if (!nzchar(current) || identical(current, rv$autoFormula)) {
         rv$autoFormula = newAuto
         updateTextInput(session, "formula_text", value = newAuto)
       } else {

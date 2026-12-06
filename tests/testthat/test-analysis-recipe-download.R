@@ -59,13 +59,7 @@ test_that("uploaded-data downloads require analysis data", {
   )
 })
 
-test_that("the app exposes the analysis download through recipe state", {
-  uiText = readPackageText("R", "app-ui.R")
-  serverText = readPackageText("R", "app-server.R")
-  downloadText = readPackageText("R", "app-server-analysis-download.R")
-
-  expect_match(uiText, 'outputId = "analysisDownload"', fixed = TRUE)
-  expect_match(serverText, "registerAnalysisDownloadObserver", fixed = TRUE)
-  expect_match(downloadText, "rv$analysisRecipe", fixed = TRUE)
-  expect_match(downloadText, "writeAnalysisRecipeDownload", fixed = TRUE)
+# The download itself is tested end to end in test-app-server-flows.R.
+test_that("the app shows the analysis download link", {
+  expect_match(renderedAppUi(), "id=\"analysisDownload\"", fixed = TRUE)
 })

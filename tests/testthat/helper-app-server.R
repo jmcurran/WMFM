@@ -1,8 +1,9 @@
 # Helpers for driving the real app server with shiny::testServer().
 #
 # localWmfmAppTestEnv() isolates configuration and credentials, records
-# notifications, replaces the chat provider with a fake LLM that records the
-# prompts it receives, and empties the LLM cache. Call it at the top of a
+# notifications and dialogs (state$notifications, state$modals), replaces
+# the chat provider with a fake LLM that records the prompts it receives,
+# and empties the LLM cache. Call it at the top of a
 # test, then use shiny::testServer(appServer, { ... }).
 
 localWmfmAppTestEnv = function(llmReply = "FAKE-LLM-REPLY about exam marks.", env = parent.frame()) {
@@ -24,6 +25,7 @@ localWmfmAppTestEnv = function(llmReply = "FAKE-LLM-REPLY about exam marks.", en
   state = new.env(parent = emptyenv())
   state$notifications = list()
   state$prompts = character(0)
+  state$modals = character(0)
 
   fakeChat = structure(
     list(
@@ -42,6 +44,15 @@ localWmfmAppTestEnv = function(llmReply = "FAKE-LLM-REPLY about exam marks.", en
         text = paste(as.character(ui), collapse = " ")
       )
       invisible("test-notification")
+    },
+    .package = "WMFM",
+    .env = env
+  )
+  testthat::local_mocked_bindings(
+    showModal = function(ui, session = NULL) {
+      state$modals = c(state$modals, paste(as.character(ui), collapse = "
+"))
+      invisible(NULL)
     },
     .package = "WMFM",
     .env = env
@@ -104,9 +115,12 @@ appTestFit = function(session, formula, modelType = "lm", clicks = 1L,
   session$setInputs(fit_btn = clicks)
 }
 
-# Run `expr` against the real app server. shiny::testServer() attaches shiny,
-# which masks WMFM::runExample() for every later test file, so detach it
-# again afterwards if it was not attached before.
+# Run `expr` against the real app server. The server is flushed once first,
+# as a browser does before a user can act; otherwise an observer with
+# `ignoreInit = TRUE` treats the first value a test sets as its initial value
+# and never runs. shiny::testServer() attaches shiny, which masks
+# WMFM::runExample() for every later test file, so detach it again afterwards
+# if it was not attached before.
 withAppTestServer = function(expr) {
   wasAttached = "package:shiny" %in% search()
   if (!wasAttached) {
@@ -117,6 +131,24 @@ withAppTestServer = function(expr) {
     )
   }
 
-  eval(substitute(shiny::testServer(appServer, expr)), parent.frame())
+  eval(substitute(shiny::testServer(appServer, {
+    session$flushReact()
+    expr
+  })), parent.frame())
   invisible(NULL)
+}
+
+# The app's UI rendered to HTML, so tests can check what the browser gets
+# rather than the R source that builds it.
+renderedAppUi = function() {
+  paste(as.character(appUI()), collapse = "\n")
+}
+
+# The most recent dialog whose HTML matches `pattern`.
+appTestModal = function(state, pattern) {
+  matches = Filter(function(html) grepl(pattern, html, fixed = TRUE), state$modals)
+  if (length(matches) == 0) {
+    return("")
+  }
+  matches[[length(matches)]]
 }

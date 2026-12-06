@@ -20,9 +20,10 @@ registerStartupDataChoiceObservers = function(input, output, session) {
   packageScanStatus = reactiveVal(NULL)
   packageDatasetStatus = reactiveVal(buildPackageDatasetChoiceStatus())
   exampleChoices = reactiveVal(buildLoadingExampleChoice())
-  initialDeveloperModeUnlocked = resolveDeveloperModePreference()
-  developerModeUnlocked = reactiveVal(initialDeveloperModeUnlocked)
-  developerModeStatus = reactiveVal(buildDeveloperModeStatus(initialDeveloperModeUnlocked))
+  # Every session starts locked. The unlock is never saved, so another
+  # session (or the same user after a restart) must enter the password again.
+  developerModeUnlocked = reactiveVal(FALSE)
+  developerModeStatus = reactiveVal(buildDeveloperModeStatus(FALSE))
   session$userData$developerModeUnlocked = developerModeUnlocked
   exampleLoadStatus = reactiveVal(buildInitialExampleLoadStatus())
 
@@ -90,7 +91,7 @@ registerStartupDataChoiceObservers = function(input, output, session) {
       updateCheckboxInput(
         session,
         "developerModeToggle",
-        value = isTRUE(initialDeveloperModeUnlocked)
+        value = FALSE
       )
     }, once = TRUE)
 
@@ -103,7 +104,6 @@ registerStartupDataChoiceObservers = function(input, output, session) {
 
       if (!isTRUE(requestedUnlocked)) {
         developerModeUnlocked(FALSE)
-        saveDeveloperModePreference(FALSE)
         developerModeStatus(buildDeveloperModeStatus(FALSE))
         return(NULL)
       }
@@ -151,7 +151,6 @@ registerStartupDataChoiceObservers = function(input, output, session) {
 
       if (isTRUE(passwordOk)) {
         developerModeUnlocked(TRUE)
-        saveDeveloperModePreference(TRUE)
         developerModeStatus(buildDeveloperModeStatus(TRUE))
         updateCheckboxInput(session, "developerModeToggle", value = TRUE)
         removeModal()
@@ -159,7 +158,6 @@ registerStartupDataChoiceObservers = function(input, output, session) {
       }
 
       developerModeUnlocked(FALSE)
-      saveDeveloperModePreference(FALSE)
       updateCheckboxInput(session, "developerModeToggle", value = FALSE)
 
       if (!is.null(unlockError)) {

@@ -406,8 +406,7 @@ readWmfmConfig = function() {
     "ollamaModel",
     "ollamaThinkLow",
     "providerProfiles",
-    "activeProviderProfileId",
-    "developerModeEnabled"
+    "activeProviderProfileId"
   )
 
   parsed[intersect(names(parsed), recognizedFields)]
@@ -433,8 +432,7 @@ writeWmfmConfig = function(config = list()) {
     "ollamaModel",
     "ollamaThinkLow",
     "providerProfiles",
-    "activeProviderProfileId",
-    "developerModeEnabled"
+    "activeProviderProfileId"
   )
 
   kept = config[intersect(names(config), allowedFields)]
@@ -628,36 +626,6 @@ isDeveloperModeUiEnabled = function() {
   flag %in% c("1", "true", "yes", "on")
 }
 
-#' Resolve developer-mode startup state
-#'
-#' Developer mode is visible only when `WMFM_SHOW_DEVELOPER_MODE=1` is set
-#' locally. When the UI is visible, the enabled/disabled state is restored from
-#' the non-secret WMFM config file so development sessions can resume with the
-#' same controls enabled.
-#'
-#' @return Logical scalar.
-#' @keywords internal
-resolveDeveloperModePreference = function() {
-  if (!isDeveloperModeUiEnabled()) {
-    return(FALSE)
-  }
-
-  config = readWmfmConfig()
-  isTRUE(config$developerModeEnabled)
-}
-
-#' Persist developer-mode state locally
-#'
-#' @param enabled Logical scalar.
-#'
-#' @return Invisibly returns the config file path written by `writeWmfmConfig()`.
-#' @keywords internal
-saveDeveloperModePreference = function(enabled) {
-  config = readWmfmConfig()
-  config$developerModeEnabled = isTRUE(enabled)
-  writeWmfmConfig(config)
-}
-
 #' Test whether a local provider setting was explicitly supplied
 #'
 #' @return Logical scalar.
@@ -680,7 +648,6 @@ hasExplicitWmfmProviderConfig = function() {
     nzchar(trimws(as.character(localConfig$backend %||% ""))),
     nzchar(trimws(as.character(localConfig$ollamaBaseUrl %||% ""))),
     nzchar(trimws(as.character(localConfig$ollamaModel %||% ""))),
-    isTRUE(localConfig$developerModeEnabled),
     is.list(localConfig$providerProfiles) && length(localConfig$providerProfiles) > 0
   ))
 

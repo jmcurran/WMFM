@@ -67,7 +67,7 @@ The whole evaluation/scoring framework (`runExample()`, `score()`, `grade()`, `s
 The key also includes a hand-maintained `policyVersion = "stage20.13-v1"`, so whenever the prompt changes someone has to remember to bump it. The cache (`.env_cache`, [utils-llm.R:22](../R/utils-llm.R#L22)) is package-level, shared by every session on a deployed server, and never pruned.
 *Fix:* do what `scoring-llm.R` already does: key on `rlang::hash(prompt)` plus the provider and model ID. Build the prompt first, because it is deterministic and cheap. Put a size limit on the cache.
 
-**H5. The Shiny server has no behavioural tests.** **Mostly fixed in 1.1.6.41:** `test-app-server-flows.R` drives the real `appServer` (helpers in `helper-app-server.R`), and the fitting, data-loading, explanation and formula source-text tests were removed. Still to do: contrasts, fitted-equation observers, the student-explanation workflow and developer mode, and the 19 remaining source-text test files.
+**H5. The Shiny server has no behavioural tests.** **Fixed in 1.1.6.41 and 1.1.6.42.** Five `test-app-server-flows*.R` files drive the real `appServer` (helpers in `helper-app-server.R`). They cover data loading, fitting, the model page, contrasts, the student's own explanation, provider settings, developer mode and developer scoring. Tests of the UI now check the rendered page (`renderedAppUi()`), not `app-ui.R`. The only tests still reading source are deliberate static checks: string escapes, domain-agnostic wording, the README and the `glue()` guard. The new tests found H6, M11 and M12.
 No test uses `shiny::testServer()` or `shinytest2`. The `test-app-server-*-observers.R` files and 26 test files in all (88 calls) read the R *source text* and check that particular lines exist, for example `expect_match(fitText, "rv$analysisRecipe = buildAnalysisRecipeFromFit")`. These tests:
 - can't detect broken behaviour (C1, H1 and H2 all pass them);
 - fail on harmless refactors;
@@ -75,6 +75,9 @@ No test uses `shiny::testServer()` or `shinytest2`. The `test-app-server-*-obser
 
 There are also three separate copies of the source-file finder (`helper-package-source.R`, `helper-project-files.R` and a local one in `test-app-server-fit-model-observers.R`).
 *Fix:* add `testServer(appServer, { session$setInputs(...) })` tests for the main flows: load data → fit → equations → explanation request with a dummy provider → contrast → download. Then remove the source-text assertions they replace.
+
+**H6. Unlocking developer mode once unlocked it for every later session.** Found by the new server tests, confirmed. **Fixed in 1.1.6.42.**
+After a correct password, the app called `saveDeveloperModePreference(TRUE)`, which wrote `developerModeEnabled: true` to the user config file. At startup, `resolveDeveloperModePreference()` read it back, so every later session started unlocked without a password. On a deployed server the app runs as one user, so after a maintainer unlocked it once, every student saw the developer tools (grading, diagnostics, debug reports). This only applied where `WMFM_SHOW_DEVELOPER_MODE` was set, and it contradicted the README, which says the unlock lasts for the current session only. *Fix (done):* every session starts locked and nothing is saved. Both functions were removed, `developerModeEnabled` is no longer a recognised config field (an old saved value is ignored), and a test checks that a second session starts locked.
 
 ### Medium
 
@@ -108,6 +111,12 @@ By default `glue()` returns `character(0)` if an interpolated value is `NULL`. I
 
 **M10. Loading an `.rda` file after an example kept the example's context.** Found by the new server tests, confirmed. **Fixed in 1.1.6.41.**
 The `.rda` branch of the upload observer did not clear `rv$loadedExample`, so the next fit attached the old example's data context, name and example tag to the uploaded data. All load paths now share `useLoadedData()`.
+
+**M11. Computing a contrast for an untransformed `lm` response ended the session.** Found by the new server tests, confirmed. **Fixed in 1.1.6.42.**
+`detectRespTransform()` returns `NULL` when the response is not transformed, and the contrast observer ([app-server-contrasts.R:713](../R/app-server-contrasts.R#L713)) then tested `NULL %in% ...` inside `if()`, which is an error. Any pairwise contrast on a model such as `Exam ~ Attend` disconnected the student. It now falls back to `"none"`.
+
+**M12. Formula auto-building compared against a possibly missing formula box.** Found by the new server tests. **Fixed in 1.1.6.42.**
+The response and bucket observers in [app-server-model-setup.R](../R/app-server-model-setup.R) compared `trimws(input$formula_text)` with `==` inside `if()`, which fails when the input has no value yet. A browser always sends `""`, so students were probably not affected. Both comparisons now use `%||% ""` and `identical()`.
 
 ### Low
 

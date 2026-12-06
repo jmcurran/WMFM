@@ -19,115 +19,20 @@ testthat::test_that("developer mode UI is hidden unless explicitly enabled", {
 })
 
 testthat::test_that("developer mode UI uses an opt-in styled toggle", {
-  withr::local_envvar(list(WMFM_SHOW_DEVELOPER_MODE = "1"), .local_envir = parent.frame())
+  withr::local_envvar(WMFM_SHOW_DEVELOPER_MODE = "")
+  testthat::expect_false(grepl("developerModeToggle", renderedAppUi(), fixed = TRUE))
 
-  uiText = paste(
-    deparse(body(appUI)),
-    collapse = "\n"
-  )
-  html = as.character(appUI())
+  withr::local_envvar(WMFM_SHOW_DEVELOPER_MODE = "1")
+  html = renderedAppUi()
 
-  testthat::expect_match(
-    uiText,
-    "isDeveloperModeUiEnabled()",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    html,
-    "developerModeToggle",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    html,
-    "wmfm-developer-mode-toggle-row",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    html,
-    "wmfm-developer-mode-switch",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    html,
-    "wmfm-developer-mode-slider",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    uiText,
-    "background-color: #d9534f",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    uiText,
-    "background-color: #2e7d32",
-    fixed = TRUE
-  )
-  testthat::expect_false(grepl(
-    "checkboxInput(inputId = \"developerModeToggle\"",
-    uiText,
-    fixed = TRUE
-  ))
-  testthat::expect_false(grepl(
-    "Developer mode exposes diagnostic controls",
-    html,
-    fixed = TRUE
-  ))
+  testthat::expect_match(html, "developerModeToggle", fixed = TRUE)
+  testthat::expect_match(html, "wmfm-developer-mode-toggle-row", fixed = TRUE)
+  testthat::expect_match(html, "wmfm-developer-mode-switch", fixed = TRUE)
+  testthat::expect_match(html, "wmfm-developer-mode-slider", fixed = TRUE)
+  testthat::expect_match(html, "background-color: #d9534f", fixed = TRUE)
+  testthat::expect_match(html, "background-color: #2e7d32", fixed = TRUE)
+  testthat::expect_false(grepl("Developer mode exposes diagnostic controls", html, fixed = TRUE))
 })
 
-testthat::test_that("startup observers wire password-protected developer toggle controls", {
-  startupObserverText = paste(
-    deparse(body(registerStartupDataChoiceObservers)),
-    collapse = "\n"
-  )
-
-  testthat::expect_match(
-    startupObserverText,
-    "isDeveloperModeUiEnabled()",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "session$userData$developerModeUnlocked = developerModeUnlocked",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "input$developerModeToggle",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "showModal(modalDialog",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "verifyDeveloperModePassword(password)",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "developerModeUnlocked(TRUE)",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "saveDeveloperModePreference(TRUE)",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "developerModeUnlocked(FALSE)",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    startupObserverText,
-    "saveDeveloperModePreference(FALSE)",
-    fixed = TRUE
-  )
-  testthat::expect_false(grepl(
-    "buildDeveloperModeUnlockedMessage()",
-    startupObserverText,
-    fixed = TRUE
-  ))
-})
+# Unlocking with the password, and every new session starting locked, are
+# tested in test-app-server-flows-model-page.R.

@@ -110,13 +110,19 @@ test_that("invalid analysis recipes fail with informative errors", {
 })
 
 test_that("successful fits capture and resets clear the analysis recipe", {
-  fitModelText = readPackageText("R", "app-server-fit-model.R")
-  reactiveStateText = readPackageText("R", "app-server-reactive-state.R")
-  stateHelperText = readPackageText("R", "app-server-state-helpers.R")
+  localWmfmAppTestEnv()
 
-  expect_match(fitModelText, "rv$analysisRecipe = buildAnalysisRecipeFromFit", fixed = TRUE)
-  expect_match(reactiveStateText, "analysisRecipe = NULL", fixed = TRUE)
-  expect_match(stateHelperText, "rv$analysisRecipe = NULL", fixed = TRUE)
+  withAppTestServer({
+    expect_null(rv$analysisRecipe)
+
+    session$setInputs(data_source = "upload")
+    session$setInputs(file = appTestUpload(appTestExamData()))
+    appTestFit(session, "Exam ~ Test")
+    expect_false(is.null(rv$analysisRecipe))
+
+    session$setInputs(file = appTestUpload(appTestExamData(), extension = "rda"))
+    expect_null(rv$analysisRecipe)
+  })
 })
 
 test_that("package-backed examples retain package data provenance", {

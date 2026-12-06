@@ -2,6 +2,18 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (sixth session): H5 finished, H6, M11, M12, version 1.1.6.42
+
+- Pushed 1.1.6.41.
+- **H5:** new flow files `test-app-server-flows-model-page.R` (summary, equations, plots, contrasts, response choice, derived variables, data context, follow-up question, startup, developer mode), `-student-explanation.R` (checking and inserting into a student's explanation), `-settings.R` (save checks, deployed-app blocking, Ollama-only discovery, example adjustment variables) and `-providers.R` (add, edit and remove provider profiles; API keys stored but never shown; the last provider can't be removed; deployed apps block all of it). Developer scoring is a flow in `test-app-developer-scoring-grading.R`, with `insertTab`/`removeTab` mocked in the `shiny` namespace.
+- Deleted 11 source-text test files and converted the source-text tests in 9 more. UI tests now check `renderedAppUi()` (HTML), so attributes are written as `id="x"`, not `inputId = "x"`. The remaining source readers are deliberate static checks.
+- `withAppTestServer()` now flushes once before the test body. Without this, `ignoreInit = TRUE` observers treat the first value a test sets as their initial value. That made the first click in several tests do nothing while the test still passed. `localWmfmAppTestEnv()` also records dialogs (`state$modals`; `appTestModal()`).
+- **H6 (found by the tests):** unlocking developer mode saved `developerModeEnabled: true` to the config, so later sessions, including other users on a deployed server, started unlocked. Now every session starts locked. `resolveDeveloperModePreference()` and `saveDeveloperModePreference()` are removed, and the config field is no longer recognised.
+- **M11 (found by the tests):** a contrast on an untransformed `lm` response crashed the session (`NULL %in% ...` inside `if`).
+- **M12:** formula auto-building compared a possibly `NULL` formula box with `==`. Probably not reachable from a browser.
+- Not bugs, but worth knowing: ellmer's `params(think = "low")` stores `think` under `extra_args`. Selecting a provider auto-saves the non-secret config, even when the "Save" button would refuse for missing credentials.
+- Full suite passes (4,767 expectations). R CMD check gives 0/0/0.
+
 ## 2026-12-07 (fifth session): M9 and H5, version 1.1.6.41
 
 - Pushed 1.1.6.40.

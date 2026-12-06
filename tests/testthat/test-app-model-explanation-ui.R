@@ -117,79 +117,67 @@ testthat::test_that("buildAppTeachingTutorExplanation uses a chat provider when 
   testthat::expect_identical(out, "This is a simpler tutor-style explanation.")
 })
 
-getAppServerTextForTest = function() {
-  paste(deparse(body(appServer)), collapse = "\n")
-}
-
-getAppServerDataLoadTextForTest = function() {
-  paste(
-    c(
-      getAppServerTextForTest(),
-      readPackageText("R", "app-server-data-observers.R"),
-      readPackageText("R", "app-server-fit-model.R")
-    ),
-    collapse = "\n"
-  )
-}
-
-getAppServerFitModelTextForTest = function() {
-  paste(
-    c(
-      getAppServerTextForTest(),
-      readPackageText("R", "app-server-fit-model.R")
-    ),
-    collapse = "\n"
-  )
-}
-
-getAppServerExplanationTextForTest = function() {
-  paste(
-    c(
-      getAppServerTextForTest(),
-      readPackageText("R", "app-server-explanation.R")
-    ),
-    collapse = "\n"
-  )
+appTestExplainedSession = function(session) {
+  session$setInputs(data_source = "upload")
+  session$setInputs(file = appTestUpload(appTestExamData()))
+  appTestFit(session, "Exam ~ Test")
+  session$setInputs(generateModelExplanationBtn = 1L)
 }
 
 testthat::test_that("app server keeps fitted model as the post-fit landing tab", {
-  serverText = getAppServerFitModelTextForTest()
-
-  testthat::expect_match(
-    serverText,
-    'updateTabsetPanel\\(session, "main_tabs", selected = "Fitted Model"\\)'
+  localWmfmAppTestEnv()
+  selectedTabs = character(0)
+  testthat::local_mocked_bindings(
+    updateTabsetPanel = function(session, inputId, selected = NULL, ...) {
+      selectedTabs <<- c(selectedTabs, paste0(inputId, "=", selected))
+    },
+    .package = "WMFM"
   )
-  testthat::expect_no_match(serverText, 'selected = "Model Explanation"')
+
+  withAppTestServer({
+    appTestExplainedSession(session)
+  })
+
+  testthat::expect_true("main_tabs=Fitted Model" %in% selectedTabs)
+  testthat::expect_false("main_tabs=Model Explanation" %in% selectedTabs)
 })
 
 testthat::test_that("optional AI tutor sits in the explanation support accordion after the deterministic sections", {
-  serverText = getAppServerExplanationTextForTest()
+  localWmfmAppTestEnv()
 
-  accordionPos = regexpr('model_explanation_support_accordion', serverText, fixed = TRUE)[1]
-  claimHeadingPos = regexpr('How each sentence was supported', serverText, fixed = TRUE)[1]
-  teachingHeadingPos = regexpr('How to read this explanation', serverText, fixed = TRUE)[1]
-  tutorHeadingPos = regexpr('Optional AI tutor', serverText, fixed = TRUE)[1]
+  withAppTestServer({
+    appTestExplainedSession(session)
+    html = paste(unlist(output$model_explanation), collapse = " ")
 
-  testthat::expect_true(accordionPos > 0)
-  testthat::expect_true(claimHeadingPos > 0)
-  testthat::expect_true(teachingHeadingPos > 0)
-  testthat::expect_true(tutorHeadingPos > 0)
-  testthat::expect_lt(claimHeadingPos, teachingHeadingPos)
-  testthat::expect_lt(teachingHeadingPos, tutorHeadingPos)
+    accordionPos = regexpr("model_explanation_support_accordion", html, fixed = TRUE)[1]
+    claimHeadingPos = regexpr("How each sentence was supported", html, fixed = TRUE)[1]
+    teachingHeadingPos = regexpr("How to read this explanation", html, fixed = TRUE)[1]
+    tutorHeadingPos = regexpr("Optional AI tutor", html, fixed = TRUE)[1]
+
+    testthat::expect_true(accordionPos > 0)
+    testthat::expect_true(claimHeadingPos > accordionPos)
+    testthat::expect_lt(claimHeadingPos, teachingHeadingPos)
+    testthat::expect_lt(teachingHeadingPos, tutorHeadingPos)
+  })
 })
 
-testthat::test_that("app server includes load-example support and research-question requirement", {
-  serverText = getAppServerDataLoadTextForTest()
+testthat::test_that("fitting needs a research question", {
+  state = localWmfmAppTestEnv()
 
-  testthat::expect_match(serverText, 'observeEvent(input$loadExampleBtn,', fixed = TRUE)
-  testthat::expect_match(serverText, 'loadExampleSpec(exampleName)', fixed = TRUE)
+  withAppTestServer({
+    session$setInputs(data_source = "upload")
+    session$setInputs(file = appTestUpload(appTestExamData()))
+    appTestFit(session, "Exam ~ Test", researchQuestion = "")
+    testthat::expect_null(modelFit())
+  })
+
   testthat::expect_match(
-    serverText,
-    'Please enter the research question before fitting the model. WMFM uses it to frame the explanation from the start.',
-    fixed = TRUE
+    appTestNotifications(state),
+    "Please enter the research question before fitting the model.",
+    fixed = TRUE,
+    all = FALSE
   )
 })
-
 
 testthat::test_that("renderExplanationTutorUi explains unavailable and available tutor states clearly", {
   unavailableUi = renderExplanationTutorUi(text = NULL, available = FALSE)
@@ -214,41 +202,6 @@ testthat::test_that("renderExplanationTutorUi explains unavailable and available
   testthat::expect_match(availableHtml, "Here is a simpler explanation.", fixed = TRUE)
 })
 
-
-testthat::test_that("app server includes explicit fallback text for missing teaching-guide pieces", {
-  serverText = getAppServerExplanationTextForTest()
-
-  testthat::expect_match(
-    serverText,
-    'A sentence-by-sentence support map is not available for this explanation yet.',
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    serverText,
-    'The app could not build the teaching guide for this model yet, so only the main explanation is shown right now.',
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    serverText,
-    'Turn on a chat provider in Settings if you want the optional AI tutor walkthrough.',
-    fixed = TRUE
-  )
-})
-
-testthat::test_that("app server cleans explanation text again at display time", {
-  serverText = getAppServerExplanationTextForTest()
-
-  testthat::expect_match(
-    serverText,
-    "displayExplanation = if (!is.null(expl))",
-    fixed = TRUE
-  )
-  testthat::expect_match(
-    serverText,
-    "cleanExplanationText(expl)",
-    fixed = TRUE
-  )
-})
 
 testthat::test_that("app UI avoids duplicated explanation and output labels", {
   ui = appUI()
@@ -359,17 +312,5 @@ testthat::test_that("empty model explanation UI offers explicit generation", {
   testthat::expect_match(availableHtml, "Try writing your own explanation first", fixed = TRUE)
 })
 
-testthat::test_that("model explanation is generated only by the explicit button", {
-  fitText = readPackageText("R", "app-server-fit-model.R")
-  explanationText = readPackageText("R", "app-server-explanation.R")
-
-  testthat::expect_no_match(fitText, "getChatProvider(", fixed = TRUE)
-  testthat::expect_no_match(fitText, "buildAppExplanation(", fixed = TRUE)
-  testthat::expect_match(
-    explanationText,
-    "observeEvent(input$generateModelExplanationBtn",
-    fixed = TRUE
-  )
-  testthat::expect_match(explanationText, "getChatProvider(", fixed = TRUE)
-  testthat::expect_match(explanationText, "buildAppExplanation(", fixed = TRUE)
-})
+# That an explanation is requested only by the button is tested in
+# test-app-server-flows.R (no prompt is sent when a model is fitted).
