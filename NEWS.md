@@ -1,3 +1,11 @@
+# WMFM 1.1.6.43
+
+* Derived variables can now use brackets, comparisons (`==`, `!=`, `<`, `<=`, `>`, `>=`), `&`, `|`, `!`, `%in%`, `%%`, quoted text, and the functions `abs()`, `exp()`, `expm1()`, `log2()`, `round()`, `mean()`, `sd()`, `median()`, `min()`, `max()`, `sum()`, `cumsum()`, `ifelse()`, `is.na()`, `c()`, `as.numeric()`, `length()` and `seq_along()`. For example, `z = (x - mean(x)) / sd(x)` and `passed = ifelse(mark >= 50, "yes", "no")` now work; before, even `(` was refused. `mean()`, `sd()`, `median()`, `min()`, `max()` and `sum()` ignore missing values unless `na.rm = FALSE` is given.
+* Derived-variable expressions are now checked function by function before they run, as model formulas are, instead of by a list of allowed characters. A refused expression names what it can't use.
+* A data column named like a function (for example `log`) no longer stops that function being used in a derived variable.
+* The downloaded analysis script now computes derived variables as the app does. Before, `t = 1:nrow(data)` failed in the script, because `data` there meant R's `data()` function.
+* New exported `removeWmfmConfigCredential()` removes a saved API key. The README said the app could remove saved keys, but that button was removed on purpose; the README now explains how to replace or remove a key.
+
 # WMFM 1.1.6.42
 
 * Security: developer mode now has to be unlocked with the password in every session. Before this, unlocking it saved `developerModeEnabled: true` to the user config file, and every later session started unlocked, including other students' sessions on a deployed server where the app runs as one user. Any saved `developerModeEnabled` value is now ignored.

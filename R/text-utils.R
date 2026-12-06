@@ -80,12 +80,8 @@ parseSingleAssignment = function(txt) {
     return(list(ok = FALSE, msg = "Enter a single assignment like: t = 1:nrow(data)"))
   }
 
-  # Allow ":" for sequences; keep a conservative whitelist.
-  # Put "-" at the end of the character class to avoid invalid ranges in TRE.
-  if (!grepl("^[A-Za-z][A-Za-z0-9_]*\\s*=\\s*[0-9A-Za-z_:+*/^()., -]+$", txt)) {
-    return(list(ok = FALSE, msg = "Derived-variable expression contains illegal characters."))
-  }
-
+  # The right-hand side is checked function by function in
+  # checkDerivedVariableExpression(); here only the shape is checked.
   expr = tryCatch(parse(text = txt), error = function(e) NULL)
   if (is.null(expr) || length(expr) != 1) {
     return(list(ok = FALSE, msg = "Derived-variable expression must be a single assignment."))

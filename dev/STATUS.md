@@ -1,11 +1,11 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.42 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.43 on `master`.
 
 ## Where things stand
 
 - Stage 49 (question-aware explanations and question routing) is complete and merged.
-- The full test suite passes (4,767 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean. The count fell from 4,914 because source-text assertions were replaced by fewer, behavioural ones.
+- The full test suite passes (4,855 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean. The count fell from 4,914 because source-text assertions were replaced by fewer, behavioural ones.
 - A complete code review was done on 2026-12-07: see [code-review-2026-12-07.md](code-review-2026-12-07.md).
 
 ## Done from the review
@@ -15,10 +15,11 @@ Last updated: 2026-12-07. Version 1.1.6.42 on `master`.
 - 1.1.6.40: H4 (LLM cache keyed on prompt + provider), M8 (aliased models rejected with an explanation).
 - 1.1.6.41: M9 (`glue()` NULL safety everywhere), M10 (`.rda` load kept an example's context), most of H5 (end-to-end server tests).
 - 1.1.6.42: H5 finished; H6 (developer mode stayed unlocked for later sessions), M11 (contrast crash) and M12 (formula comparison), all found by the new tests.
+- 1.1.6.43: M3 (credential removal: README fixed, `removeWmfmConfigCredential()` exported), M4 (derived-variable expressions checked by an allowlist; many more functions; script matches the app).
 
 ## Next work, in priority order (from the review)
 
-1. Medium items in the review: M3 (credential removal promised in the README), M4 (derived-variable sandbox too strict), M5 (`runModel()` changes global options), M6 (stage numbers in user text), M7 (deployment detection).
+1. Medium items in the review: M5 (`runModel()` changes global options), M6 (stage numbers in user text), M7 (deployment detection).
 2. Low items L1–L7.
 
 ## Notes for working on this project

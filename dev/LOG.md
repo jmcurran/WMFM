@@ -2,6 +2,14 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (seventh session): M3 and M4, version 1.1.6.43
+
+- Pushed 1.1.6.42.
+- **M3:** the remove-key button was taken out deliberately in 1.0.3.030 (commit 4c4bef4, "API-key removal is hidden from the normal user flow"), so I left the UI alone. I fixed the README instead (replace a key by double-clicking the provider; remove it with `WMFM::removeWmfmConfigCredential()`) and exported that function. It was dead code (L2).
+- **M4:** the real blocker was the character whitelist in `parseSingleAssignment()`, as well as the missing functions: it refused `<`, `>`, `!`, `&`, `|`, `==` and quotes. It is replaced by `checkDerivedVariableExpression()`, which walks the parsed expression, as `parseWmfmFormulaText()` does. `wmfmDerivedVariableFunctions()` is the single list used by both the check and `makeSafeEvalEnv()`. `mean`, `sd`, `median`, `min`, `max` and `sum` default to `na.rm = TRUE`.
+- Also found and fixed: a data column named like a function (for example `log`) replaced that function in the evaluation environment. The functions now live in a parent environment. The downloaded analysis script ran derived variables through `with(analysisData, ...)`, where `data` is `utils::data`, so `t = 1:nrow(data)` failed. It also had no `na.rm`. `renderDerivedVariableScriptRhs()` rewrites the expression to match the app, and a test compares script and app values.
+- New `test-derived-variable-safety.R`. Full suite passes (4,855 expectations). R CMD check gives 0/0/0.
+
 ## 2026-12-07 (sixth session): H5 finished, H6, M11, M12, version 1.1.6.42
 
 - Pushed 1.1.6.41.

@@ -85,6 +85,59 @@ analysisRecipeDataObjectName = function(recipe) {
   "analysisData"
 }
 
+#' Write a derived-variable expression for the downloaded script
+#'
+#' The app evaluates derived variables with [makeSafeEvalEnv()], where `data`
+#' is the data frame, `arcsin()` is `asin()`, and `mean()`, `sd()`,
+#' `median()`, `min()`, `max()` and `sum()` ignore missing values. Plain R
+#' differs on all three, so the expression is rewritten to give the same
+#' values in the script.
+#'
+#' @param rhsText Character scalar: the recorded right-hand side.
+#' @param dataObjectName Name of the data frame in the script.
+#'
+#' @return Character scalar R code.
+#'
+#' @keywords internal
+renderDerivedVariableScriptRhs = function(rhsText, dataObjectName) {
+  rhs = tryCatch(str2lang(rhsText), error = function(e) NULL)
+  if (is.null(rhs)) {
+    return(rhsText)
+  }
+
+  naRmFunctions = c("mean", "sd", "median", "min", "max", "sum")
+
+  rewrite = function(part) {
+    if (is.symbol(part)) {
+      if (identical(as.character(part), "data")) {
+        return(as.name(dataObjectName))
+      }
+      return(part)
+    }
+    if (!is.call(part)) {
+      return(part)
+    }
+
+    headName = if (is.symbol(part[[1]])) as.character(part[[1]]) else ""
+    if (length(part) > 1) {
+      for (i in seq.int(2L, length(part))) {
+        if (!identical(part[[i]], quote(expr = ))) {
+          part[[i]] = rewrite(part[[i]])
+        }
+      }
+    }
+    if (identical(headName, "arcsin")) {
+      part[[1]] = as.name("asin")
+    }
+    if (headName %in% naRmFunctions && !"na.rm" %in% names(part)) {
+      part[["na.rm"]] = TRUE
+    }
+    part
+  }
+
+  deparseOneLine(rewrite(rhs))
+}
+
 #' Render the data-loading code chunk
 #'
 #' @param recipe A `wmfmAnalysisRecipe` object.
@@ -226,7 +279,7 @@ renderAnalysisRecipePreparationChunk = function(recipe) {
           " = with(",
           dataObjectName,
           ", ",
-          rhsText,
+          renderDerivedVariableScriptRhs(rhsText, dataObjectName),
           ")"
         )
       )

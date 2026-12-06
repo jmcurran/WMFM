@@ -26,8 +26,11 @@ A list with elements:
 \description{
 Validates and evaluates a single assignment statement such as
 \code{t = 1:nrow(data)} or \code{month = factor(rep(1:12, 12))}.
-The RHS is evaluated in a safe environment created by \code{makeSafeEvalEnv()},
-so only the data columns plus a small allowlist of base functions are available.
+The RHS is checked without being evaluated, then evaluated in a safe
+environment created by \code{makeSafeEvalEnv()}, so only the data columns
+plus an allowlist of arithmetic, comparison and summary functions are
+available (for example \code{z = (x - mean(x)) / sd(x)} or
+\code{passed = ifelse(mark >= 50, "yes", "no")}).
 }
 \details{
 The derived variable is appended to the data frame as a new column.

@@ -499,3 +499,21 @@ test_that("user-facing config path helpers expose and edit the config file", {
   expect_identical(editedPath, getWmfmConfigPath())
   expect_true(file.exists(getWmfmConfigPath()))
 })
+
+test_that("removeWmfmConfigCredential removes only that provider's saved key", {
+  withr::local_options(list(wmfm.config_dir = withr::local_tempdir()))
+  withr::local_envvar(WMFM_DEPLOYED_APP = "0", ANTHROPIC_API_KEY = "", OPENAI_API_KEY = "")
+
+  writeWmfmConfig(list(backend = "claude"))
+  writeWmfmConfigCredential("claude", "sk-test-claude")
+  writeWmfmConfigCredential("openai", "sk-test-openai")
+  expect_true(hasWmfmProviderCredentials("claude"))
+
+  removeWmfmConfigCredential("claude")
+
+  expect_false(hasWmfmProviderCredentials("claude"))
+  expect_true(hasWmfmProviderCredentials("openai"))
+  expect_identical(readWmfmConfig()$backend, "claude")
+  raw = paste(readLines(wmfmConfigPath(), warn = FALSE), collapse = "\n")
+  expect_false(grepl("sk-test-claude", raw, fixed = TRUE))
+})

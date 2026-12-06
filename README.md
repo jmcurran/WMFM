@@ -15,7 +15,7 @@ There are two supported setup styles:
 
 Open **Settings** in WMFM and choose the provider you want to use.
 
-For providers that need an API key, click **Provider setup**. WMFM shows the expected environment variable, such as `ANTHROPIC_API_KEY`, and explains whether a credential is currently available. On a local desktop session, the setup dialog may also allow you to save or remove a local credential in the WMFM user configuration file.
+For providers that need an API key, click **Provider setup**. WMFM shows the expected environment variable, such as `ANTHROPIC_API_KEY`, and explains whether a credential is currently available. On a local desktop session, the setup dialog may also allow you to save a local credential in the WMFM user configuration file. To replace a saved key, double-click the provider in **Settings** and enter the new key. To remove a saved key, run `WMFM::removeWmfmConfigCredential("claude")` (or `"openai"`) in R.
 
 Environment variables still take priority over locally saved credentials. This means an API key set in `~/.Renviron` or the process environment overrides any locally saved WMFM credential.
 

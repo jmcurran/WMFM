@@ -13,23 +13,28 @@ makeSafeEvalEnv(data)
 An environment suitable for \code{eval(rhs, envir = env)}.
 }
 \description{
-Builds an environment that contains the columns of \code{data} and a small
-allowlist of safe base functions. This is intended for evaluating the
-right-hand side (RHS) of user-entered derived-variable assignments in a
-Shiny app without exposing powerful functions like file I/O or system calls.
+Builds an environment that contains the columns of \code{data} and the
+allowlisted functions from \code{\link[=wmfmDerivedVariableFunctions]{wmfmDerivedVariableFunctions()}}. This is
+intended for evaluating the right-hand side (RHS) of user-entered
+derived-variable assignments in a Shiny app without exposing powerful
+functions like file I/O or system calls. Check the expression with
+\code{checkDerivedVariableExpression()} first: the environment alone does
+not stop, for example, \code{x$y} from reaching a function stored in the data.
 }
 \details{
 The returned environment contains:
 \itemize{
 \item All columns of \code{data} as symbols.
 \item A symbol \code{data} bound to the full data frame.
-\item Only the allowlisted functions (from \code{base}) in the parent environment.
 }
+Its parent holds only the allowlisted functions and operators, and that
+environment's parent is the empty environment.
 }
 \examples{
-df = data.frame(x = 1:5)
+df = data.frame(x = c(1, 4, 9, NA, 16))
 env = makeSafeEvalEnv(df)
 eval(parse(text = "log(x)"), envir = env)
-eval(parse(text = "factor(rep(1:2, length.out = nrow(data)))"), envir = env)
+eval(parse(text = "(x - mean(x)) / sd(x)"), envir = env)
+eval(parse(text = "ifelse(x > 5, 'high', 'low')"), envir = env)
 
 }

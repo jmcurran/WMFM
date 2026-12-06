@@ -558,12 +558,27 @@ writeWmfmConfigCredential = function(provider, credential) {
   invisible(configPath)
 }
 
-#' Remove a locally stored WMFM provider credential
+#' Remove a saved API key from the WMFM configuration file
 #'
-#' @param provider Character scalar provider id.
+#' The app can save an API key for a provider in the WMFM user configuration
+#' file (see [editWmfmConfig()]), but deliberately has no button to remove it.
+#' Use this function from the R console instead. To replace a key, enter the
+#' new one in the app: double-click the provider in **Settings**.
 #'
-#' @return Invisibly returns the config file path written.
-#' @keywords internal
+#' Keys set in environment variables such as `ANTHROPIC_API_KEY` are not
+#' affected, and take priority over saved keys.
+#'
+#' @param provider Character scalar provider id, such as `"claude"` or
+#'   `"openai"`.
+#'
+#' @return Invisibly returns the path to the configuration file.
+#'
+#' @examples
+#' \dontrun{
+#' removeWmfmConfigCredential("claude")
+#' }
+#'
+#' @export
 removeWmfmConfigCredential = function(provider) {
   providerId = tolower(trimws(as.character(provider %||% "")))
   rawConfig = readWmfmRawConfig()

@@ -2,8 +2,11 @@
 #'
 #' Validates and evaluates a single assignment statement such as
 #' \code{t = 1:nrow(data)} or \code{month = factor(rep(1:12, 12))}.
-#' The RHS is evaluated in a safe environment created by \code{makeSafeEvalEnv()},
-#' so only the data columns plus a small allowlist of base functions are available.
+#' The RHS is checked without being evaluated, then evaluated in a safe
+#' environment created by \code{makeSafeEvalEnv()}, so only the data columns
+#' plus an allowlist of arithmetic, comparison and summary functions are
+#' available (for example \code{z = (x - mean(x)) / sd(x)} or
+#' \code{passed = ifelse(mark >= 50, "yes", "no")}).
 #'
 #' The derived variable is appended to the data frame as a new column.
 #' Scalars are recycled to the number of rows; otherwise the result must have
@@ -52,6 +55,11 @@ addDerivedVariableToData = function(data, txt, allowOverwrite = FALSE) {
 
   if (!allowOverwrite && newName %in% names(data)) {
     return(list(ok = FALSE, msg = paste0("'", newName, "' already exists in the data."), data = data))
+  }
+
+  checked = checkDerivedVariableExpression(rhs, names(data))
+  if (!isTRUE(checked$ok)) {
+    return(list(ok = FALSE, msg = checked$msg, data = data))
   }
 
   evalEnv = makeSafeEvalEnv(data)

@@ -2,17 +2,30 @@
 % Please edit documentation in R/utils-provider-config.R
 \name{removeWmfmConfigCredential}
 \alias{removeWmfmConfigCredential}
-\title{Remove a locally stored WMFM provider credential}
+\title{Remove a saved API key from the WMFM configuration file}
 \usage{
 removeWmfmConfigCredential(provider)
 }
 \arguments{
-\item{provider}{Character scalar provider id.}
+\item{provider}{Character scalar provider id, such as \code{"claude"} or
+\code{"openai"}.}
 }
 \value{
-Invisibly returns the config file path written.
+Invisibly returns the path to the configuration file.
 }
 \description{
-Remove a locally stored WMFM provider credential
+The app can save an API key for a provider in the WMFM user configuration
+file (see \code{\link[=editWmfmConfig]{editWmfmConfig()}}), but deliberately has no button to remove it.
+Use this function from the R console instead. To replace a key, enter the
+new one in the app: double-click the provider in \strong{Settings}.
 }
-\keyword{internal}
+\details{
+Keys set in environment variables such as \code{ANTHROPIC_API_KEY} are not
+affected, and take priority over saved keys.
+}
+\examples{
+\dontrun{
+removeWmfmConfigCredential("claude")
+}
+
+}

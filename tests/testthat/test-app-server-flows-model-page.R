@@ -107,7 +107,7 @@ test_that("choosing a response builds the formula, and a derived variable can be
     expect_false("bad" %in% names(rv$data))
   })
 
-  expect_match(appTestNotifications(state, "error"), "illegal characters", fixed = TRUE, all = FALSE)
+  expect_match(appTestNotifications(state, "error"), "can't use the function 'system()'", fixed = TRUE, all = FALSE)
 })
 
 test_that("the data-context dialog saves the student's description", {
