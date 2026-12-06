@@ -26,7 +26,7 @@ testthat::test_that("runModel() restores wmfm.ollama_base_url after the call", {
 testthat::test_that("runWMFMApp() leaves options alone until the app starts", {
   withr::local_options(wmfm.ollama_base_url = NULL)
 
-  app = runWMFMApp(ollamaBaseUrl = "http://temporary")
+  app = suppressMessages(runWMFMApp(ollamaBaseUrl = "http://temporary"))
 
   testthat::expect_null(getOption("wmfm.ollama_base_url"))
   testthat::expect_s3_class(app, "shiny.appobj")

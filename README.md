@@ -83,6 +83,8 @@ If WMFM starts without a usable provider, it displays setup guidance. For a loca
 
 In a deployed app, provider setup is administrator-managed. The installer should configure credentials through server-controlled environment variables or deployment secrets, not through browser-entered user credentials.
 
+**Set `WMFM_DEPLOYED_APP=1` in the server's environment** (for example in `.Renviron` or the deployment's environment-variable settings). WMFM also recognises Shiny Server, Posit Connect and shinyapps.io automatically, but the explicit setting is the safe choice: if WMFM thinks it is running on a desktop, browser users can enter API keys and change providers. When the app starts, it writes a line to the server log saying which mode it is in and why; check it after deploying.
+
 A deployed WMFM app should not let ordinary users enter API keys, add providers, or change server credentials. The installer may expose a limited list of approved providers or models, and ordinary users may choose only among those approved options.
 
 Use environment variables such as `ANTHROPIC_API_KEY` for hosted providers. Never commit real API keys to package files, examples, tests, README snippets, deployment manifests, or stage artefacts.

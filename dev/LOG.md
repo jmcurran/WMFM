@@ -2,6 +2,14 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (ninth session): M7, version 1.1.6.45
+
+- Pushed 1.1.6.44 (M5 and M6 shared one build; James asked that each repair get its own build number from now on).
+- **M7:** `isWmfmDeployedApp()` treated `CI=true` as deployed, so GitHub Actions ran the deployed branch while local tests ran the desktop one, and any non-empty `RSTUDIO_PRODUCT` also counted. The logic is now in `wmfmDeploymentSignal()`, which returns the decision and the signal behind it: `WMFM_DEPLOYED_APP`, then the `wmfm.deployed_app` option, then `SHINY_PORT`, `SHINY_SERVER_VERSION`, `RSTUDIO_PRODUCT`/`POSIT_PRODUCT` equal to `CONNECT`, and `R_CONFIG_ACTIVE` of `rsconnect` or `shinyapps`. I did not confirm from Posit's documentation which variables RStudio Desktop and Workbench set; the narrower `CONNECT` check makes that question moot.
+- `runWMFMApp()` writes the decision to the console via `wmfmDeploymentStartupMessage()`. Interactive desktop sessions get nothing; a non-interactive session not detected as deployed is told to set `WMFM_DEPLOYED_APP=1`. README tells administrators to set it explicitly.
+- New `test-deployment-detection.R`.
+- Full suite passes (4,885 expectations, 3 skipped on Windows). R CMD check gives 0/0/0.
+
 ## 2026-12-07 (eighth session): M5 and M6, version 1.1.6.44
 
 - Pushed 1.1.6.43.

@@ -12,10 +12,48 @@
 #'
 #' @export
 runWMFMApp = function(ollamaBaseUrl = NULL) {
+  startupMessage = wmfmDeploymentStartupMessage()
+  if (!is.null(startupMessage)) {
+    message(startupMessage)
+  }
+
   shiny::shinyApp(
     ui      = appUI(),
     server  = appServer,
     onStart = makeAppOllamaOptionOnStart(ollamaBaseUrl)
+  )
+}
+
+#' Describe how WMFM decided whether it is deployed
+#'
+#' Written to the console (the server log, when deployed) as the app starts, so
+#' an administrator can check that a deployed app really is running in
+#' deployed mode. Interactive desktop sessions get no message.
+#'
+#' @param deployment A list from \code{wmfmDeploymentSignal()}.
+#' @param isInteractive Logical scalar; whether R is running interactively.
+#'
+#' @return A character scalar, or \code{NULL} when there is nothing to say.
+#' @keywords internal
+wmfmDeploymentStartupMessage = function(
+    deployment = wmfmDeploymentSignal(),
+    isInteractive = interactive()
+) {
+  if (isTRUE(deployment$deployed)) {
+    return(paste0(
+      "WMFM is running as a deployed app (detected from ", deployment$signal,
+      "). Browser users can't enter API keys or change providers."
+    ))
+  }
+
+  if (isInteractive) {
+    return(NULL)
+  }
+
+  paste0(
+    "WMFM is running as a local desktop app, so browser users can enter API ",
+    "keys and change providers. If this app is served to other people, set ",
+    "the environment variable WMFM_DEPLOYED_APP=1."
   )
 }
 

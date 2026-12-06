@@ -263,32 +263,67 @@ editWmfmConfig = function(editor = utils::file.edit) {
   invisible(configPath)
 }
 
-#' Test whether WMFM is running in a deployed app context
+#' Find the signal that marks WMFM as a deployed app
 #'
-#' Uses conservative environment and option checks to distinguish local desktop
-#' use from administrator-managed Shiny or CI-style deployments.
+#' Checks, in order: the \code{WMFM_DEPLOYED_APP} environment variable, the
+#' \code{wmfm.deployed_app} option, then variables set by Shiny Server, Posit
+#' Connect and shinyapps.io. RStudio Desktop, RStudio Server, Posit Workbench
+#' and CI runners set none of these, so they count as local desktop use.
+#' Administrators should still set \code{WMFM_DEPLOYED_APP=1} explicitly.
 #'
-#' @return Logical scalar.
+#' @return A list with \code{deployed} (logical scalar) and \code{signal}
+#'   (character scalar naming what decided it, or \code{NA} when nothing
+#'   marked the app as deployed).
 #' @keywords internal
-isWmfmDeployedApp = function() {
+wmfmDeploymentSignal = function() {
   explicitFlag = tolower(trimws(Sys.getenv("WMFM_DEPLOYED_APP", unset = "")))
   if (explicitFlag %in% c("1", "true", "yes", "on")) {
-    return(TRUE)
+    return(list(deployed = TRUE, signal = "WMFM_DEPLOYED_APP"))
   }
   if (explicitFlag %in% c("0", "false", "no", "off")) {
-    return(FALSE)
+    return(list(deployed = FALSE, signal = "WMFM_DEPLOYED_APP"))
   }
 
   optionFlag = getOption("wmfm.deployed_app", default = NULL)
   if (!is.null(optionFlag)) {
-    return(isTRUE(optionFlag))
+    return(list(deployed = isTRUE(optionFlag), signal = "wmfm.deployed_app"))
   }
 
-  any(nzchar(c(
-    Sys.getenv("SHINY_PORT", unset = ""),
-    Sys.getenv("SHINY_SERVER_VERSION", unset = ""),
-    Sys.getenv("RSTUDIO_PRODUCT", unset = "")
-  ))) || identical(tolower(trimws(Sys.getenv("CI", unset = ""))), "true")
+  envValue = function(name) {
+    toupper(trimws(Sys.getenv(name, unset = "")))
+  }
+
+  # Shiny Server, Posit Connect and shinyapps.io set SHINY_PORT for the app
+  # process; plain shiny::runApp() does not.
+  if (nzchar(envValue("SHINY_PORT"))) {
+    return(list(deployed = TRUE, signal = "SHINY_PORT"))
+  }
+  if (nzchar(envValue("SHINY_SERVER_VERSION"))) {
+    return(list(deployed = TRUE, signal = "SHINY_SERVER_VERSION"))
+  }
+  # Posit Connect sets RSTUDIO_PRODUCT (older) or POSIT_PRODUCT (newer) to
+  # "CONNECT". Other values are not treated as deployment.
+  if (identical(envValue("RSTUDIO_PRODUCT"), "CONNECT")) {
+    return(list(deployed = TRUE, signal = "RSTUDIO_PRODUCT"))
+  }
+  if (identical(envValue("POSIT_PRODUCT"), "CONNECT")) {
+    return(list(deployed = TRUE, signal = "POSIT_PRODUCT"))
+  }
+  if (tolower(envValue("R_CONFIG_ACTIVE")) %in% c("rsconnect", "shinyapps")) {
+    return(list(deployed = TRUE, signal = "R_CONFIG_ACTIVE"))
+  }
+
+  list(deployed = FALSE, signal = NA_character_)
+}
+
+#' Test whether WMFM is running in a deployed app context
+#'
+#' See \code{wmfmDeploymentSignal()} for the checks used.
+#'
+#' @return Logical scalar.
+#' @keywords internal
+isWmfmDeployedApp = function() {
+  wmfmDeploymentSignal()$deployed
 }
 
 #' Test whether end users may edit provider configuration

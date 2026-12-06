@@ -1,6 +1,6 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.44 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.45 on `master`.
 
 ## Where things stand
 
@@ -17,13 +17,15 @@ Last updated: 2026-12-07. Version 1.1.6.44 on `master`.
 - 1.1.6.42: H5 finished; H6 (developer mode stayed unlocked for later sessions), M11 (contrast crash) and M12 (formula comparison), all found by the new tests.
 - 1.1.6.43: M3 (credential removal: README fixed, `removeWmfmConfigCredential()` exported), M4 (derived-variable expressions checked by an allowlist; many more functions; script matches the app).
 - 1.1.6.44: M5 (Ollama URL option scoped to the call or the app run), M6 (stage numbers removed from messages and test names).
+- 1.1.6.45: M7 (deployment detection tightened, logged at start-up, documented).
 
 ## Next work, in priority order (from the review)
 
-1. M7 (deployment detection) in the review.
-2. Low items L1–L7.
+1. Low items L1–L7 in the review.
 
 ## Notes for working on this project
+
+- Bump the build number (fourth version component) for every individual repair, not once per batch of fixes (James, 2026-12-07).
 
 - The workspace-level and project `CLAUDE.md` files describe the commands and architecture.
 - CI fails on any `R CMD check` NOTE, and on `NAMESPACE`/`man/` being out of date after `devtools::document()`.

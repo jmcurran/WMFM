@@ -1,3 +1,9 @@
+# WMFM 1.1.6.45
+
+* Deployed-app detection is more precise. CI runners (`CI=true`) and any non-empty `RSTUDIO_PRODUCT` no longer count as deployed; Posit Connect is recognised by `RSTUDIO_PRODUCT` or `POSIT_PRODUCT` being `CONNECT`, and shinyapps.io and Connect also by `R_CONFIG_ACTIVE`. Shiny Server is still recognised by `SHINY_PORT` and `SHINY_SERVER_VERSION`.
+* `runWMFMApp()` now writes a line to the console (the server log, when deployed) saying whether WMFM is running as a deployed app and what decided it. A non-interactive session that isn't detected as deployed is told to set `WMFM_DEPLOYED_APP=1` if the app is served to others.
+* The README now tells administrators to set `WMFM_DEPLOYED_APP=1` explicitly.
+
 # WMFM 1.1.6.44
 
 * `runModel(ollamaBaseUrl = )` no longer changes the `wmfm.ollama_base_url` option for the rest of the R session; the URL applies to that call only. `runWMFMApp(ollamaBaseUrl = )` sets it while the app runs and restores it when the app stops.

@@ -10,7 +10,6 @@ isWmfmDeployedApp()
 Logical scalar.
 }
 \description{
-Uses conservative environment and option checks to distinguish local desktop
-use from administrator-managed Shiny or CI-style deployments.
+See \code{wmfmDeploymentSignal()} for the checks used.
 }
 \keyword{internal}
