@@ -32,14 +32,17 @@ substituteDerivedResponseInFormula = function(
     return(formulaText)
   }
 
+  # Parse only: the text is user input and must not be evaluated.
   parsedFormula = tryCatch(
-    as.formula(formulaText),
+    str2lang(formulaText),
     error = function(e) {
       NULL
     }
   )
 
-  if (is.null(parsedFormula) || length(parsedFormula) < 3L) {
+  if (!is.call(parsedFormula) ||
+      !identical(parsedFormula[[1]], as.name("~")) ||
+      length(parsedFormula) < 3L) {
     return(formulaText)
   }
 

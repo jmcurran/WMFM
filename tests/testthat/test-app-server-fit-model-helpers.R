@@ -51,3 +51,39 @@ test_that("poisson and unknown model messages preserve wording", {
 
   expect_identical(buildUnknownModelTypeMessage(), "Unknown model type.")
 })
+
+test_that("a fitting error is caught and explained instead of ending the session", {
+  oneLevel = data.frame(y = c(1, 2, 3), g = factor(c("a", "a", "a")))
+
+  result = runWmfmModelFit(function() lm(y ~ g, data = oneLevel))
+
+  expect_false(result$ok)
+  expect_null(result$model)
+  expect_match(result$error, "contrasts can be applied only", fixed = TRUE)
+  expect_match(buildModelFitErrorMessage(result$error), "only one level", fixed = TRUE)
+  expect_match(buildModelFitErrorMessage("something unexpected"), "Details: something unexpected", fixed = TRUE)
+})
+
+test_that("fit warnings are collected and explained, not lost", {
+  separated = data.frame(y = c(0, 0, 0, 1, 1, 1), x = 1:6)
+
+  result = runWmfmModelFit(function() glm(y ~ x, family = binomial, data = separated))
+
+  expect_true(result$ok)
+  expect_s3_class(result$model, "glm")
+  expect_true(any(grepl("fitted probabilities numerically 0 or 1", result$warnings, fixed = TRUE)))
+
+  message = buildModelFitWarningMessage(result$warnings)
+  expect_match(message, "separates the two outcomes", fixed = TRUE)
+})
+
+test_that("a clean fit has no warnings and repeated Poisson warnings collapse", {
+  result = runWmfmModelFit(function() lm(dist ~ speed, data = cars))
+
+  expect_true(result$ok)
+  expect_length(result$warnings, 0)
+  expect_null(buildModelFitWarningMessage(result$warnings))
+
+  message = buildModelFitWarningMessage(c("non-integer x = 1.5", "non-integer x = 2.5"))
+  expect_identical(lengths(regmatches(message, gregexpr("non-integer", message))), 1L)
+})

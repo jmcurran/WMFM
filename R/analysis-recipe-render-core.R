@@ -257,9 +257,9 @@ renderAnalysisRecipePreparationChunk = function(recipe) {
       paste0(
         "  ",
         dataObjectName,
-        "[[variable]] = factor(as.character(",
+        "[[variable]] = factor(",
         dataObjectName,
-        "[[variable]]))"
+        "[[variable]], ordered = FALSE)"
       ),
       "}"
     )

@@ -35,18 +35,18 @@ Version reviewed: 1.1.6.37 (`master` at `d4f754a`). 214 R files, 61,400 lines, 1
 
 ### Critical
 
-**C1. Any user of a deployed app can run arbitrary R code on the server.** Confirmed.
+**C1. Any user of a deployed app can run arbitrary R code on the server.** Confirmed. **Fixed in 1.1.6.38** (`parseWmfmFormulaText()`; `runModel()` deliberately left alone, since its callers can already run R).
 `checkFormula()` in [app-server-fit-model.R:40](../R/app-server-fit-model.R#L40) calls `as.formula(input$formula_text)` on free text. `as.formula()` given a string *evaluates* it, and `output$formula_status` is reactive, so this happens on every keystroke. Typing `{system("…"); y ~ x}` runs `system()`. Separately, the only check is `all.vars()`, which looks at variable names and not function calls. So `y ~ x + I(system("…"))` passes validation and `lm()` evaluates the call (line 168). On a deployed server this exposes `ANTHROPIC_API_KEY` and everything else the R process can reach. Locally it does not matter, because the user can already run R.
 *Fix:* parse with `str2lang()` (which does not evaluate). Walk the expression and allow only symbols that are data columns, numeric constants, `~ + - * / : ^ (` and a short list of functions (`I`, `log`, `log10`, `log1p`, `sqrt`, `exp`, perhaps `poly`). Build the formula from the checked expression with `environment = emptyenv()` plus a safe env for evaluation. Use the same validator in `runModel()`. Add a test with an injection payload.
 
 ### High
 
-**H1. A model-fitting error ends the student's session.** Confirmed.
+**H1. A model-fitting error ends the student's session.** Confirmed. **Fixed in 1.1.6.38** (`runWmfmModelFit()`).
 `lm()`/`glm()` in the fit observer ([app-server-fit-model.R:168](../R/app-server-fit-model.R#L168), 213, 219) have no `tryCatch`. Ordinary data problems raise uncaught errors inside `observeEvent`, which disconnects the Shiny session. An example is a factor with one level ("contrasts can be applied only to factors with 2 or more levels").
 Warnings are not shown either. `glm.fit: fitted probabilities numerically 0 or 1 occurred` (perfect separation) and non-convergence go only to the server console, although they are exactly what a student needs to see.
 *Fix:* wrap the fit in `withCallingHandlers(tryCatch(...))`. Show errors with `showNotification()` and return, and collect warnings and show them next to the model output.
 
-**H2. Ordered factors get the wrong baseline in the app.** Confirmed.
+**H2. Ordered factors get the wrong baseline in the app.** Confirmed. **Fixed in 1.1.6.38**, in the downloaded analysis script too.
 `coerceWmfmFactor()` ([model-factor-coercion.R:15](../R/model-factor-coercion.R#L15)) converts an ordered factor with `factor(as.character(value))`, which re-sorts the levels alphabetically. For `lo < mid < hi` the baseline becomes `hi` and the coefficients are `glo` and `gmid`. Diamond `cut`/`color`/`clarity` and many teaching datasets are ordered factors.
 *Fix:* `factor(value, levels = levels(value), ordered = FALSE)`. Add a test with a non-alphabetical ordered factor.
 
@@ -78,7 +78,7 @@ There are also three separate copies of the source-file finder (`helper-package-
 
 ### Medium
 
-**M1. `.gitignore` hides 177 help pages and the stage scripts.** Confirmed.
+**M1. `.gitignore` hides 177 help pages and the stage scripts.** Confirmed. **Fixed in 1.1.6.38.**
 `build*` ([.gitignore:14](../.gitignore#L14)) has no leading slash, so it matches *any* file starting with "build" anywhere in the repository. That includes 177 `man/build*.Rd` files, three of them for exported functions (`buildExplanationClaimEvidenceMap`, `buildExplanationTeachingSummary`, `buildModelPlotData`). `remotes::install_github()` therefore installs without those help pages. CI doesn't notice because `git diff` ignores ignored files. `*.sh` (line 11) means `scripts/runStage.sh`, `cleanBundles.sh` and `cleanCompleted.sh` are not under version control.
 *Fix:* replace `build*` / `build/*` with `/build/`, and `*.sh` with the specific generated scripts. Then commit the man pages and scripts.
 

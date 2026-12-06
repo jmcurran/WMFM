@@ -8,11 +8,9 @@ __MACOSX/
 .RData
 .Ruserdata
 *Rcheck/
-*.sh
 chatgpt-bundles*
 chatgpt-bundles/*
-build*
-build/*
+/build/
 .wmfm_built_pkg_path
 
 .positai

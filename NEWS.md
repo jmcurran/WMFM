@@ -1,3 +1,10 @@
+# WMFM 1.1.6.38
+
+* Security: the model formula typed in the app is now parsed without being evaluated and may contain only data columns, numbers, formula operators and a short list of functions (`log()`, `sqrt()`, `I()`, `exp()` and similar). Previously any R code typed in the formula box ran on the server, which mattered for deployed apps.
+* A model that cannot be fitted (for example, a factor with only one level) now shows an explanation instead of ending the session, and fit warnings such as perfect separation in logistic regression are shown to the student instead of only on the console.
+* Ordered factors in the Factors bucket now keep their level order, so the first level stays the baseline. Previously their levels were re-sorted alphabetically. Downloaded analysis scripts use the same coding.
+* `.gitignore` no longer hides `man/build*.Rd` help pages or the `scripts/*.sh` stage scripts.
+
 # WMFM 1.1.6.37
 
 * Added evaluation diagnostics that preserve the exact prompt, raw provider response, numeric-normalised response, deterministic assembly, post-processed text, final explanation, and cache status.

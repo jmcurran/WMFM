@@ -527,7 +527,11 @@ buildDeveloperScoringWmfmModel = function(
     formulaText = trimws(as.character(input$formula_text %||% ""))[1]
 
     if (nzchar(formulaText)) {
-      formula = tryCatch(stats::as.formula(formulaText), error = function(e) NULL)
+      parsedFormula = parseWmfmFormulaText(
+        text = formulaText,
+        variableNames = names(rv$data)
+      )
+      formula = parsedFormula$formula
     }
   }
 

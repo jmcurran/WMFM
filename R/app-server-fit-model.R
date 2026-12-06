@@ -21,43 +21,18 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
   # -------------------------------------------------------------------
   # Helper: formula checker
   # -------------------------------------------------------------------
-  checkFormula = function() {
+  checkFormula = function(env = parent.frame()) {
     if (is.null(rv$data)) {
       return(list(ok = FALSE, msg = "Load a data set first."))
     }
 
-    txt = trimws(input$formula_text)
-
-    if (txt == "") {
-      return(list(
-        ok  = FALSE,
-        msg = "Enter a model formula, e.g. y ~ x1 + x2"
-      ))
-    }
-
-    # parse as formula
-    f = tryCatch({
-      as.formula(txt)
-    }, error = function(e) {
-      NULL
-    })
-
-    if (is.null(f)) {
-      return(list(ok = FALSE, msg = "Formula is not syntactically valid."))
-    }
-
-    # check variables exist in data
-    vars    = all.vars(f)
-    missing = setdiff(vars, names(rv$data))
-
-    if (length(missing) > 0) {
-      return(list(
-        ok  = FALSE,
-        msg = paste("Unknown variable(s):", paste(missing, collapse = ", "))
-      ))
-    }
-
-    list(ok = TRUE, msg = "Formula OK.")
+    # Never use as.formula() on the typed text: it evaluates it. This parses
+    # without evaluating and allows only data columns and safe functions.
+    parseWmfmFormulaText(
+      text = input$formula_text,
+      variableNames = names(rv$data),
+      env = env
+    )
   }
 
 
@@ -90,13 +65,13 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
     rv$modelExplanationTutor = NULL
     rv$modelExplanationMessage = NULL
 
-    res = checkFormula()
+    res = checkFormula(env = environment())
     if (!res$ok) {
       showNotification(res$msg, type = "error")
       return(NULL)
     }
 
-    f        = as.formula(input$formula_text)
+    f        = res$formula
     respName = all.vars(f)[1]
 
     ## Make sure the response is valid for the selected model
@@ -165,7 +140,7 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
       }
 
       # Fit normal lm() model
-      m = lm(f, data = dfMod)
+      fitResult = runWmfmModelFit(function() lm(f, data = dfMod))
 
     } else if (input$model_type == "logistic") {
 
@@ -210,18 +185,32 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
       }
 
       # ---- If we reach here: response is valid ----
-      m = glm(f, data = dfMod, family = binomial(link = "logit"))
+      fitResult = runWmfmModelFit(function() glm(f, data = dfMod, family = binomial(link = "logit")))
 
     } else if (input$model_type == "poisson") {
       if (any(na.omit(y) < 0) || any(na.omit(y) %% 1 != 0)) {
         showNotification(buildPoissonResponseWarningMessage(), type = "warning")
       }
-      m = glm(f, data = dfMod, family = poisson(link = "log"))
+      fitResult = runWmfmModelFit(function() glm(f, data = dfMod, family = poisson(link = "log")))
 
     } else {
       showNotification(buildUnknownModelTypeMessage(), type = "error")
       return(NULL)
     }
+
+    # A fitting error must not reach the observer (it would end the session),
+    # and fit warnings such as perfect separation belong in front of the student.
+    if (!isTRUE(fitResult$ok)) {
+      showNotification(buildModelFitErrorMessage(fitResult$error), type = "error", duration = NULL)
+      return(NULL)
+    }
+
+    fitWarningMessage = buildModelFitWarningMessage(fitResult$warnings)
+    if (!is.null(fitWarningMessage)) {
+      showNotification(fitWarningMessage, type = "warning", duration = NULL)
+    }
+
+    m = fitResult$model
 
     adjustmentVariables = buildAdjustmentMetadata(
       selectedVariables = rv$adjustmentVariables,

@@ -1,6 +1,6 @@
 Package: WMFM
 Title: Explore Fitted Linear and Generalised Linear Models with 'shiny'
-Version: 1.1.6.37
+Version: 1.1.6.38
 Authors@R: person( given = "James", family = "Curran", email =
         "j.curran@auckland.ac.nz", role = c("aut", "cre") )
 Description: Provides a 'shiny' application that helps learners connect
@@ -20,4 +20,4 @@ Imports: bslib, ellmer, ggbeeswarm, ggplot2, ggrepel, glue, grDevices, htmltools
         sodium, sortable, tibble, utils, yaml
 Suggests: clipr, devtools, rstudioapi, testthat (>= 3.0.0), withr
 Config/testthat/edition: 3
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.1

@@ -89,7 +89,7 @@ test_that("data preparation rendering uses recorded transformations and factors"
   )
   expect_match(
     renderedText,
-    "analysisData[[variable]] = factor(as.character(analysisData[[variable]]))",
+    "analysisData[[variable]] = factor(analysisData[[variable]], ordered = FALSE)",
     fixed = TRUE
   )
   expect_false(grepl("is.ordered", renderedText, fixed = TRUE))

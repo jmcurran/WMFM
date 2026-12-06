@@ -67,7 +67,7 @@ test_that("model formula section keeps validation message and expert checkbox vi
   expect_match(uiText, "Use compact interaction formula", fixed = TRUE)
   expect_match(fitModelObserverText, "output\\$formula_status\\s*=\\s*renderUI", perl = TRUE)
   expect_match(fitModelObserverText, "wmfm-formula-status", fixed = TRUE)
-  expect_match(fitModelObserverText, "Formula OK\\.", perl = TRUE)
+  expect_identical(parseWmfmFormulaText("y ~ x", c("y", "x"))$msg, "Formula OK.")
   expect_match(uiText, "\\.tab-content", perl = TRUE)
   expect_match(uiText, "overflow: visible", fixed = TRUE)
   expect_equal(sum(gregexpr("textInput\\(\"formula_text\"", uiText, perl = TRUE)[[1]] != -1), 1)
