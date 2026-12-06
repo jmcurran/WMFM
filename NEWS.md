@@ -1,3 +1,7 @@
+# WMFM 1.1.6.47
+
+* Internal: removed 13 functions that nothing called (`renderModelExplanationAuditUi`, `formatBinomialOddsLabel`, `insertCiSectionBreakRows`, `renderModelConfidenceIntervalDetailsUi`, `formatExplanationAnchorInfo`, `formulaExpressionsMatch`, `formatObservationResidualRows`, `validResponseVars`, `buildAdjustmentScoringRubricGuidance`, `orderWmfmAgreementMetrics`, `classifyWmfmScoreDisagreement`, `copyTestOutput`, `storeDeveloperModePasswordHash`). Nothing users see changes.
+
 # WMFM 1.1.6.46
 
 * Internal: `buildWmfmLlmScoringSystemPrompt()` and `buildWmfmLlmScoringUserPrompt()` were defined twice, identically, in `prompt-score.R` and `scoring-llm.R`; the `scoring-llm.R` copies, which silently took precedence, are removed. A test now fails if any function is defined in more than one file.

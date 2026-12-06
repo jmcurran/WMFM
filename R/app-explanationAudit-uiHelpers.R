@@ -1,26 +1,3 @@
-#' Render the explanation-audit panel for the app
-#'
-#' Creates a student-facing note explaining that the app now shows a teaching
-#' summary rather than the raw audit structure directly.
-#'
-#' @param audit A `wmfmExplanationAudit` object, or `NULL`.
-#'
-#' @return A Shiny UI object.
-#' @keywords internal
-#' @importFrom htmltools tagList tags
-renderModelExplanationAuditUi = function(audit) {
-
-  if (is.null(audit)) {
-    return(NULL)
-  }
-
-  tagList(
-    tags$p(
-      "The raw explanation audit is still kept for internal QA and testing, but the student-facing app now shows a teaching summary instead of exposing these internal details directly."
-    )
-  )
-}
-
 #' Convert backticked names into code-style chips for UI display
 #'
 #' @param text A single character string.

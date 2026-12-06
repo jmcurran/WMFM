@@ -71,25 +71,3 @@ formatBinomialProbabilityLabel = function(model, outcome = c("success", "failure
 
   paste0("Pr(", responseLabel, " = ", outcomeLabel, ")")
 }
-
-#' Format an odds label for a binomial model
-#'
-#' @param model A fitted binomial model.
-#' @param outcome Either `"success"` or `"failure"`.
-#' @param indexed Logical. If `TRUE`, append `_i` to the response name.
-#'
-#' @return A character scalar such as `"Odds(response = success)"`.
-#' @keywords internal
-formatBinomialOddsLabel = function(model, outcome = c("success", "failure"), indexed = FALSE) {
-
-  outcome = match.arg(outcome)
-  labels = getBinomialOutcomeLabels(model)
-  outcomeLabel = if (identical(outcome, "success")) labels$successLabel else labels$failureLabel
-  responseLabel = labels$responseName
-
-  if (indexed) {
-    responseLabel = paste0(responseLabel, "_i")
-  }
-
-  paste0("Odds(", responseLabel, " = ", outcomeLabel, ")")
-}

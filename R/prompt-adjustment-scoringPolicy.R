@@ -73,17 +73,3 @@ buildAdjustmentScoringContextBlock = function(runRecord, policy = NULL) {
     sep = "\n"
   )
 }
-
-#' Build adjustment-aware rubric guidance text
-#'
-#' @return Character vector of field-specific adjustment scoring guidance lines.
-#' @keywords internal
-buildAdjustmentScoringRubricGuidance = function() {
-  c(
-    "  When adjustment variables are supplied, do not mark this field down merely because the explanation avoids adjustment-level interaction cell narration.",
-    "  When an interaction involves an adjustment variable, prefer high-level adjusted-for interpretation over level-specific adjustment-cell storytelling unless the context asks for those cells.",
-    "  When adjustment variables are supplied, do not require separate substantive narration of adjustment-variable main effects.",
-    "  When adjustment variables are supplied, do not require adjustment-level reference-group narration unless it is needed to answer the research question.",
-    "  When adjustment variables are supplied, do not require adjustment-level comparison structures or conditioning axes unless they are needed to answer the research question."
-  )
-}

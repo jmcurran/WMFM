@@ -1,6 +1,6 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.46 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.47 on `master`.
 
 ## Where things stand
 
@@ -19,10 +19,11 @@ Last updated: 2026-12-07. Version 1.1.6.46 on `master`.
 - 1.1.6.44: M5 (Ollama URL option scoped to the call or the app run), M6 (stage numbers removed from messages and test names).
 - 1.1.6.45: M7 (deployment detection tightened, logged at start-up, documented).
 - 1.1.6.46: L1 (duplicate scoring prompt builders removed).
+- 1.1.6.47: L2 (13 unused functions removed).
 
 ## Next work, in priority order (from the review)
 
-1. Low items L2–L7 in the review.
+1. Low items L3–L7 in the review.
 
 ## Notes for working on this project
 

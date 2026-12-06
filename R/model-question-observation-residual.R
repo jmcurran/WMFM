@@ -247,24 +247,3 @@ computeObservationResidualResult = function(model, direction = "absolute", obser
     )
   )
 }
-
-#' @keywords internal
-#' @noRd
-formatObservationResidualRows = function(observations) {
-  if (!is.data.frame(observations) || !nrow(observations)) {
-    return("[no ranked observations available]")
-  }
-
-  apply(observations, 1L, function(row) {
-    paste0(
-      "Rank ", row[["rank"]],
-      ": ", row[["observation"]],
-      "; source row ", row[["row"]],
-      "; observed=", signif(as.numeric(row[["observed"]]), 6),
-      "; fitted=", signif(as.numeric(row[["fitted"]]), 6),
-      "; residual=", signif(as.numeric(row[["residual"]]), 6),
-      "; ranking percentile=", signif(as.numeric(row[["percentile"]]), 4), "%"
-    )
-  }) |>
-    paste(collapse = "\n")
-}

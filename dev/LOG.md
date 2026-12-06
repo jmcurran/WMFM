@@ -6,7 +6,8 @@ Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage
 
 - Pushed 1.1.6.45.
 - **L1 (1.1.6.46):** confirmed the two scoring prompt builders in `scoring-llm.R` and `prompt-score.R` were identical (deparsed bodies compared), and removed the `scoring-llm.R` copies so prompt building stays in the `prompt-*` layer. New `test-no-duplicate-definitions.R` parses every `R/` file and fails on any top-level name defined twice; there were no others.
-- L2_PLACEHOLDER
+- **L2 (1.1.6.47):** re-checked each of the 13 functions with a whole-word search of `R/`, `tests/`, `inst/`, `scripts/` and `NAMESPACE`: each appeared only at its definition. Removed them with their roxygen blocks, using parse positions (a scratch script) rather than hand edits; `utils-copyTestOutput.R` became empty and was deleted. `NAMESPACE` did not change. One finding: `renderModelConfidenceIntervalDetailsUi()` was the renderer for the CI tab's derivation panel (coefficient variances, variance-covariance matrix, how each interval is built), which commit 1181d58 (April 2026, "Improve GLM scale handling and base-level clarity in CI tab") dropped from the server. It may have been dropped by accident; the CI builder still records the derivation `details` that it showed.
+- Full suite passes (4,886 expectations, 3 skipped on Windows). R CMD check gives 0/0/0.
 
 ## 2026-12-07 (ninth session): M7, version 1.1.6.45
 

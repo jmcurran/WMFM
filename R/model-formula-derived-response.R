@@ -50,44 +50,6 @@ substituteDerivedResponseInFormula = function(
   paste(responseVar, "~", rhsText)
 }
 
-#' Test whether two formula expressions are textually equivalent
-#'
-#' @param first Character scalar expression text.
-#' @param second Character scalar expression text.
-#'
-#' @return Logical scalar.
-#' @keywords internal
-formulaExpressionsMatch = function(first, second) {
-  first = trimws(as.character(first %||% ""))[1]
-  second = trimws(as.character(second %||% ""))[1]
-
-  if (!nzchar(first) || !nzchar(second)) {
-    return(FALSE)
-  }
-
-  firstParsed = tryCatch(
-    parse(text = first)[[1]],
-    error = function(e) {
-      NULL
-    }
-  )
-  secondParsed = tryCatch(
-    parse(text = second)[[1]],
-    error = function(e) {
-      NULL
-    }
-  )
-
-  if (is.null(firstParsed) || is.null(secondParsed)) {
-    return(FALSE)
-  }
-
-  identical(
-    removeExpressionWhitespace(deparseOneLine(firstParsed)),
-    removeExpressionWhitespace(deparseOneLine(secondParsed))
-  )
-}
-
 #' Remove whitespace from expression text for conservative comparison
 #'
 #' @param expressionText Character scalar expression text.

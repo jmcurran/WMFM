@@ -20,19 +20,6 @@ makeDeveloperModePasswordHash = function(password) {
   sodium::password_store(password)
 }
 
-#' Store a developer-mode password hash
-#'
-#' Backward-compatible alias for `makeDeveloperModePasswordHash()`.
-#'
-#' @param password Character scalar giving the plain-text password.
-#'
-#' @return A salted password hash string.
-#'
-#' @keywords internal
-storeDeveloperModePasswordHash = function(password) {
-  makeDeveloperModePasswordHash(password)
-}
-
 #' Verify the developer-mode password
 #'
 #' Compares a candidate password against the salted hash stored in the

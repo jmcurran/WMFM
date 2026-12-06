@@ -77,21 +77,6 @@ chooseExplanationAnchor = function(
   )
 }
 
-#' Format explanation-anchor metadata for display
-#'
-#' @param anchorInfo Anchor metadata from `chooseExplanationAnchor()`.
-#'
-#' @return A data frame with raw and displayed anchor values.
-#' @keywords internal
-formatExplanationAnchorInfo = function(anchorInfo) {
-
-  if (!is.list(anchorInfo) || !is.data.frame(anchorInfo$table)) {
-    stop("`anchorInfo` must be the output from chooseExplanationAnchor().", call. = FALSE)
-  }
-
-  anchorInfo$table
-}
-
 #' Build explanation-anchor audit metadata
 #'
 #' @param anchorInfo Anchor metadata from `chooseExplanationAnchor()`.

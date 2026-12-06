@@ -2566,25 +2566,6 @@ buildConfidenceIntervalSortKey = function(ciTable) {
   rowBase + (scaleOffset * 100L) + seq_len(nrow(ciTable))
 }
 
-#' Insert pedagogical section-break rows into a CI display table
-#'
-#' This helper is retained for backward compatibility, but the Stage 4 display
-#' redesign no longer inserts visible separator rows into the returned table.
-#'
-#' @param ciTable A confidence-interval display table.
-#'
-#' @return The input data frame, unchanged apart from row names.
-#' @keywords internal
-insertCiSectionBreakRows = function(ciTable) {
-
-  if (is.null(ciTable) || !is.data.frame(ciTable)) {
-    return(ciTable)
-  }
-
-  rownames(ciTable) = NULL
-  ciTable
-}
-
 #' Build a coefficient-only confidence-interval table
 #'
 #' @param model A fitted model object.
