@@ -280,19 +280,18 @@ scoreWmfmRunWithLlm = function(
   userPrompt = buildWmfmLlmScoringUserPrompt(runRecord)
   prompt = paste(systemPrompt, "", userPrompt, sep = "\n")
 
-  key = buildWmfmLlmScoringCacheKey(prompt)
+  key = buildWmfmLlmCacheKey("score", prompt, chat)
 
-  cacheEnv = get0(".env_cache", inherits = TRUE, ifnotfound = NULL)
-  usedCache = FALSE
+  cachedResponse = if (isTRUE(useCache)) getWmfmLlmCacheValue(key) else NULL
+  usedCache = !is.null(cachedResponse)
 
-  if (isTRUE(useCache) && is.environment(cacheEnv) && !is.null(cacheEnv[[key]])) {
-    rawResponse = cacheEnv[[key]]
-    usedCache = TRUE
+  if (usedCache) {
+    rawResponse = cachedResponse
   } else {
     rawResponse = chatMethod(prompt)
 
-    if (isTRUE(useCache) && is.environment(cacheEnv)) {
-      cacheEnv[[key]] = rawResponse
+    if (isTRUE(useCache)) {
+      setWmfmLlmCacheValue(key, rawResponse)
     }
   }
 
@@ -314,21 +313,6 @@ scoreWmfmRunWithLlm = function(
   scoreRecord
 }
 
-
-#' Build a compact WMFM LLM scoring cache key
-#'
-#' Builds a short cache key for a scoring prompt. The full prompt can exceed
-#' R's maximum environment binding-name length, so the cache stores responses
-#' under a hash rather than the literal prompt text.
-#'
-#' @param prompt Character scalar containing the full scoring prompt.
-#'
-#' @return Character scalar cache key.
-#' @keywords internal
-buildWmfmLlmScoringCacheKey = function(prompt) {
-  prompt = safeWmfmScalar(prompt, naString = "")
-  paste("score", rlang::hash(prompt), sep = "|")
-}
 
 #' Score multiple WMFM runs using an LLM
 #'

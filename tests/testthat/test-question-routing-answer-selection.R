@@ -39,23 +39,9 @@ test_that("cached general explanations do not displace specialised research-ques
   attr(model, "wmfm_research_question_route") = buildResearchQuestionRoute(model, question)
   attr(model, "wmfm_research_question_objective") = buildResearchQuestionObjective(model, question)
 
-  formulaStr = paste(deparse(stats::formula(model)), collapse = " ")
-  coefStr = paste(stats::coef(model), collapse = ";")
-  mf = stats::model.frame(model)
-  numericAnchorInfo = buildModelNumericAnchorInfo(
-    model = model,
-    mf = mf,
-    predictorNames = names(mf)[-1]
-  )
-  key = buildLmExplanationCacheKey(
-    formulaStr = formulaStr,
-    coefStr = coefStr,
-    numericAnchorCacheKey = numericAnchorInfo$cacheKey,
-    researchQuestion = question,
-    followupQuestion = "",
-    adjustmentVariables = getModelAdjustmentVariables(model = model)
-  )
-  oldValue = .env_cache[[key]]
+  chat = list(chat = function(prompt) stop("Chat should not be called for a cache hit."))
+  key = buildWmfmLlmCacheKey("explanation", lmToExplanationPrompt(model), chat)
+  oldValue = getWmfmLlmCacheValue(key)
   on.exit({
     if (is.null(oldValue)) {
       .env_cache[[key]] = NULL
@@ -63,9 +49,7 @@ test_that("cached general explanations do not displace specialised research-ques
       .env_cache[[key]] = oldValue
     }
   }, add = TRUE)
-  .env_cache[[key]] = "Generic cached model explanation."
-
-  chat = list(chat = function(prompt) stop("Chat should not be called for a cache hit."))
+  setWmfmLlmCacheValue(key, "Generic cached model explanation.")
   answer = lmExplanation(model = model, chat = chat, useCache = TRUE)
 
   expect_match(answer, "second profile is estimated to have", ignore.case = TRUE)

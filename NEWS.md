@@ -1,3 +1,9 @@
+# WMFM 1.1.6.40
+
+* LLM responses (explanations, equations and scores) are now cached under a hash of the exact prompt plus the provider and model. Before this, editing the data context or switching provider (for example from Ollama to Claude) could return the previous explanation, and the cache key depended on a hand-maintained version string. Only the LLM's own text is cached; the deterministic answers are rebuilt on every call. The cache is now limited to 500 entries (`options(wmfm.llm_cache_max_entries = )`), because on a deployed server it is shared by all sessions.
+* The explanation prompt no longer loses the whole model summary when an optional value such as the dataset name is missing (`glue()` turns a `NULL` value into an empty result unless told otherwise).
+* A model with coefficients that cannot be estimated (aliased terms, for example two variables that always change together or an interaction with an empty cell) is now rejected with an explanation of what to change. Before this, the explanation audit failed: `runModel()` stopped with an unhelpful error and the app silently showed no audit.
+
 # WMFM 1.1.6.39
 
 * The app and `runModel()` now fit models through one shared function, `fitWmfmModel()`, so the evaluation tools (`runExample()`, `score()`, `grade()` and the evaluation suite) fit the same model a student sees. Before this, `runModel()` kept polynomial contrasts for ordered factors, ignored the Factors bucket, and dropped adjustment variables.

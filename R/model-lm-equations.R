@@ -40,37 +40,17 @@ lmEquations = function(
     stop("`chat` must be supplied when `method = \"llm\"`.", call. = FALSE)
   }
 
-  formulaStr = paste(deparse(formula(model)), collapse = " ")
-  coefStr = paste(coef(model), collapse = ";")
-  mf = stats::model.frame(model)
-  predictors = names(mf)[-1]
-  numericAnchorInfo = buildModelNumericAnchorInfo(
-    model = model,
-    mf = mf,
-    predictorNames = predictors
-  )
-
-  key = paste(
-    "eq",
-    "v2-numeric-anchor",
-    formulaStr,
-    coefStr,
-    numericAnchorInfo$cacheKey
-  )
-
-  if (!is.null(.env_cache[[key]])) {
-    return(.env_cache[[key]])
-  }
-
+  # The response depends only on the prompt and the provider/model.
   prompt = lmToPrompt(model)
+  key = buildWmfmLlmCacheKey("equations", prompt, chat)
 
-  if (inherits(chat, "ProviderOpenAI")) {
-    result = chat$chat_structured(prompt, type = typeLmEquations)
-    output = as_tibble(result$equations)
-  } else {
-    output = chat$chat(prompt)
+  cached = getWmfmLlmCacheValue(key)
+  if (!is.null(cached)) {
+    return(cached)
   }
 
-  .env_cache[[key]] = output
+  output = chat$chat(prompt)
+
+  setWmfmLlmCacheValue(key, output)
   output
 }

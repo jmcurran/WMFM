@@ -138,7 +138,7 @@ Data set name: {dsName}
 Use this information when explaining what the variables represent.
 Do not repeat the documentation verbatim; instead, summarise it briefly
 and connect it to the model results.
-")
+", .null = "")
   } else {
     datasetBlock = ""
   }
@@ -202,6 +202,9 @@ Keep the explanation focused on the variables of scientific interest and mention
     return(prompt)
   }
 
+  # `.null = ""` matters: by default glue() returns character(0) when any
+  # interpolated value is NULL, which would silently drop the whole model
+  # summary from the prompt.
   contextPayload = glue::glue("
 You are a friendly statistics tutor.
 Explain the model summary below (including the estimated effects and their uncertainty)
@@ -270,7 +273,7 @@ Interpretation rules for numeric predictors:
 {comparisonControlBlock}
 
 {promptValidationGuardBlock}
-")
+", .null = "")
 
   prompt = composeWmfmPrompt(
     context = "summary",

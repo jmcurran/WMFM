@@ -22,6 +22,102 @@ NULL
 .env_cache = new.env(parent = emptyenv())
 
 
+#' Identify the provider and model behind a chat object
+#'
+#' Used in LLM cache keys, so that switching provider or model never returns
+#' text another model wrote. Works for `ellmer` chat objects. Anything else
+#' (such as test doubles) is identified by its class.
+#'
+#' @param chat A chat object.
+#'
+#' @return Character scalar such as `"Anthropic/claude-haiku-4-5"`.
+#'
+#' @keywords internal
+getWmfmChatIdentity = function(chat) {
+  providerName = tryCatch(chat$get_provider()@name, error = function(e) NULL)
+  modelName = tryCatch(chat$get_model(), error = function(e) NULL)
+
+  if (is.null(providerName) && is.null(modelName)) {
+    return(paste(class(chat), collapse = "/"))
+  }
+
+  paste(providerName %||% "unknown", modelName %||% "unknown", sep = "/")
+}
+
+#' Build an LLM cache key
+#'
+#' The key is a hash of the exact prompt and the provider/model identity. An
+#' LLM response depends only on those, so a cached response is reused exactly
+#' when it is valid. Any change that affects the prompt (data context, dataset
+#' documentation, research question, wording rules) invalidates it without a
+#' hand-maintained version string.
+#'
+#' @param kind Character scalar naming the cache use, e.g. `"explanation"`.
+#' @param prompt Character scalar giving the complete prompt.
+#' @param chat The chat object that will answer the prompt.
+#'
+#' @return Character scalar cache key.
+#'
+#' @keywords internal
+buildWmfmLlmCacheKey = function(kind, prompt, chat) {
+  prompt = paste(as.character(prompt), collapse = "\n")
+  paste(kind, rlang::hash(list(prompt, getWmfmChatIdentity(chat))), sep = "|")
+}
+
+#' Maximum number of entries kept in the LLM cache
+#'
+#' The cache is package-level, so on a deployed server it is shared by every
+#' session. Set `options(wmfm.llm_cache_max_entries = )` to change the limit.
+#'
+#' @return Integer scalar.
+#'
+#' @keywords internal
+getWmfmLlmCacheMaxEntries = function() {
+  value = suppressWarnings(as.integer(getOption("wmfm.llm_cache_max_entries", 500L))[1])
+  if (is.na(value) || value < 1L) 500L else value
+}
+
+#' Read a cached LLM response
+#'
+#' @param key Character scalar from [buildWmfmLlmCacheKey()].
+#'
+#' @return The cached value, or `NULL`.
+#'
+#' @keywords internal
+getWmfmLlmCacheValue = function(key) {
+  .env_cache[[key]]
+}
+
+#' Store an LLM response in the cache
+#'
+#' Keeps at most [getWmfmLlmCacheMaxEntries()] entries, removing the oldest
+#' first.
+#'
+#' @param key Character scalar from [buildWmfmLlmCacheKey()].
+#' @param value The value to store.
+#'
+#' @return Invisibly returns `value`.
+#'
+#' @keywords internal
+setWmfmLlmCacheValue = function(key, value) {
+  order = .env_cache[[".wmfmKeyOrder"]] %||% character(0)
+  order = order[order %in% ls(.env_cache)]
+  order = c(setdiff(order, key), key)
+
+  .env_cache[[key]] = value
+
+  maxEntries = getWmfmLlmCacheMaxEntries()
+  if (length(order) > maxEntries) {
+    evicted = order[seq_len(length(order) - maxEntries)]
+    rm(list = evicted, envir = .env_cache)
+    order = setdiff(order, evicted)
+  }
+
+  .env_cache[[".wmfmKeyOrder"]] = order
+  invisible(value)
+}
+
+
 #' Create a safe chat provider for WMFM
 #'
 #' Constructs a chat provider used by WMFM, choosing between an Ollama-based

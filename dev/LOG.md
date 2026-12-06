@@ -2,6 +2,14 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (fourth session): H4 and M8, version 1.1.6.40
+
+- Pushed 1.1.6.39.
+- **H4:** new `getWmfmChatIdentity()`, `buildWmfmLlmCacheKey()`, `getWmfmLlmCacheValue()` and `setWmfmLlmCacheValue()` in `utils-llm.R`. Keys are `kind|hash(prompt, provider/model)`. The cache keeps at most 500 entries (`wmfm.llm_cache_max_entries`), evicting the oldest first; the insertion order is stored under the hidden name `.wmfmKeyOrder`. All three cache users moved over: `lmExplanation()` (now builds the prompt first and caches only the normalised LLM text, rebuilding the deterministic parts on every call), `lmEquations()` (and an unreachable `ProviderOpenAI` branch removed), and LLM scoring. `buildLmExplanationCacheKey()` and `buildWmfmLlmScoringCacheKey()` were removed. The cache tests were rewritten to check behaviour: an edited data context and a switched provider each give a fresh response.
+- **Found while doing H4 (M9 in the review):** with a data context but no dataset name, `glue()` returned `character(0)` and the whole model summary dropped out of the explanation prompt. No current caller does that, but the two `glue()` calls in `lmToExplanationPrompt()` now use `.null = ""`. 46 other `glue()` calls remain.
+- **M8:** `fitWmfmModel()` rejects a model with `NA` coefficients, using `buildAliasedCoefficientsMessage()` (it names the terms and explains the two usual causes). None of the 33 examples is affected.
+- Full suite passes, and R CMD check gives 0/0/0.
+
 ## 2026-12-07 (third session): M2 and H3, version 1.1.6.39
 
 - Pushed 1.1.6.38.

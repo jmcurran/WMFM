@@ -78,94 +78,34 @@ lmExplanation = function(model, chat, useCache = TRUE, diagnostics = NULL) {
     return(output)
   }
 
-  formulaStr = paste(deparse(formula(model)), collapse = " ")
-  coefStr = paste(coef(model), collapse = ";")
-  mf = stats::model.frame(model)
-  predictors = names(mf)[-1]
-  numericAnchorInfo = buildModelNumericAnchorInfo(
-    model = model,
-    mf = mf,
-    predictorNames = predictors
-  )
-
-  researchQuestion = attr(model, "wmfm_research_question", exact = TRUE) %||% ""
-  followupQuestion = attr(model, "wmfm_model_followup_question", exact = TRUE) %||% ""
-  key = buildLmExplanationCacheKey(
-    formulaStr = formulaStr,
-    coefStr = coefStr,
-    numericAnchorCacheKey = numericAnchorInfo$cacheKey,
-    researchQuestion = researchQuestion,
-    followupQuestion = followupQuestion,
-    adjustmentVariables = getModelAdjustmentVariables(model = model)
-  )
-
-  if (isTRUE(useCache) && !is.null(.env_cache[[key]])) {
-    recordDiagnostic("cacheHit", TRUE)
-    output = .env_cache[[key]]
-    output = prependDeterministicResearchQuestionAnswer(
-      explanation = output,
-      model = model
-    )
-    output = appendDeterministicFollowupAnswer(
-      explanation = output,
-      model = model
-    )
-    recordDiagnostic("assembledExplanationText", output)
-    return(output)
-  }
-
+  # Build the prompt first: the LLM response depends only on the prompt and
+  # the provider/model, so those form the cache key. Only the LLM's own text is
+  # cached; the deterministic answers are added afresh on every call.
   prompt = lmToExplanationPrompt(model)
   recordDiagnostic("promptText", prompt)
-  recordDiagnostic("llmCalled", TRUE)
+  key = buildWmfmLlmCacheKey("explanation", prompt, chat)
 
-  rawOutput = chat$chat(prompt)
-  recordDiagnostic("rawLlmText", rawOutput)
+  output = if (isTRUE(useCache)) getWmfmLlmCacheValue(key) else NULL
 
-  output = normaliseNumericExpressions(rawOutput)
+  if (!is.null(output)) {
+    recordDiagnostic("cacheHit", TRUE)
+  } else {
+    recordDiagnostic("llmCalled", TRUE)
+    rawOutput = chat$chat(prompt)
+    recordDiagnostic("rawLlmText", rawOutput)
+
+    output = normaliseNumericExpressions(rawOutput)
+
+    if (isTRUE(useCache)) {
+      setWmfmLlmCacheValue(key, output)
+    }
+  }
   recordDiagnostic("normalisedLlmText", output)
 
   output = prependDeterministicResearchQuestionAnswer(explanation = output, model = model)
   output = appendDeterministicFollowupAnswer(explanation = output, model = model)
   recordDiagnostic("assembledExplanationText", output)
 
-  if (isTRUE(useCache)) {
-    .env_cache[[key]] = output
-  }
-
   output
 }
 
-#' Build cache key for plain-language explanation generation
-#'
-#' @param formulaStr Character scalar model formula text.
-#' @param coefStr Character scalar coefficient payload text.
-#' @param numericAnchorCacheKey Character scalar numeric-anchor cache token.
-#' @param researchQuestion Character scalar research question.
-#' @param followupQuestion Character scalar bounded follow-up model question.
-#' @param adjustmentVariables Character vector adjustment variables.
-#'
-#' @return Character scalar cache key.
-#' @keywords internal
-buildLmExplanationCacheKey = function(
-    formulaStr,
-    coefStr,
-    numericAnchorCacheKey,
-    researchQuestion,
-    followupQuestion = "",
-    adjustmentVariables = character(0)) {
-
-  adjustmentKey = paste(sort(unique(as.character(adjustmentVariables))), collapse = ",")
-  policyVersion = "stage20.13-v1"
-
-  paste(
-    "expl",
-    "v6-adjustment-policy-cache",
-    policyVersion,
-    formulaStr,
-    coefStr,
-    numericAnchorCacheKey,
-    trimws(researchQuestion %||% ""),
-    trimws(followupQuestion %||% ""),
-    adjustmentKey
-  )
-}

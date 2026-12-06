@@ -59,7 +59,7 @@ The app has its own fitting code ([app-server-fit-model.R](../R/app-server-fit-m
 The whole evaluation/scoring framework (`runExample()`, `score()`, `grade()`, `stability()`) goes through `runModel()`, so its results describe a different code path from the app.
 *Fix:* one `fitWmfmModel(data, formula, modelType, factorVars, adjustmentVariables, ...)` that returns the model plus messages and warnings, called by both. The app then only turns the messages into notifications.
 
-**H4. The explanation cache can return an explanation for a different context.** Confirmed by reading.
+**H4. The explanation cache can return an explanation for a different context.** Confirmed by reading. **Fixed in 1.1.6.40** (`buildWmfmLlmCacheKey()`, for explanations, equations and scoring; 500-entry limit).
 `buildLmExplanationCacheKey()` ([model-lm-explanation.R:149](../R/model-lm-explanation.R#L149)) builds the key by hand from the formula, coefficients, anchors, questions and adjustment variables. The prompt also uses the dataset documentation/data context and dataset name, and the result depends on the provider and model. None of those are in the key, so:
 - editing the data context and regenerating returns the old explanation;
 - switching from Ollama to Claude returns the Ollama text.
@@ -100,8 +100,11 @@ Warnings and messages such as "Stage 49.5 profile comparisons support…", "…n
 **M7. Deployment detection needs checking.**
 `isWmfmDeployedApp()` treats `CI=true` as deployed, so on GitHub Actions the code takes the deployed branch while local test runs take the desktop branch. It also treats any non-empty `RSTUDIO_PRODUCT` as deployed. Check that RStudio Desktop never sets it, because if it does, desktop users lose provider setup. Since C1 is only dangerous when this function is wrong, admins should be told to set `WMFM_DEPLOYED_APP=1` explicitly. The README does not mention it.
 
-**M8. Aliased (rank-deficient) models break the explanation audit.** Found while fixing H3, confirmed.
+**M8. Aliased (rank-deficient) models break the explanation audit.** Found while fixing H3, confirmed. **Fixed in 1.1.6.40** for models fitted by the app and `runModel()`: `fitWmfmModel()` rejects them with an explanation. The audit itself still fails if handed an aliased model fitted outside WMFM.
 If two predictors are perfectly aliased, a coefficient is `NA` and `buildModelExplanationAudit()` stops with "`estimate` must be a single non-missing numeric value" (from `validateExplanationNumericScalar()`, reached through `buildFormattedPromptQuantityBlock()`). `runModel()` then fails. The app catches the error in `buildAppExplanationAudit()`, so the session survives, but the audit silently disappears. This is easy to hit in teaching data, for example two factors recorded with the same grouping. *Fix:* skip or flag aliased terms when building quantities, and tell the student which terms were dropped as aliased.
+
+**M9. `glue()` silently empties a prompt when any value is `NULL`.** Found while fixing H4, confirmed.
+By default `glue()` returns `character(0)` if an interpolated value is `NULL`. In `lmToExplanationPrompt()`, a data context without a dataset name made the dataset block empty, which then emptied the whole model-summary payload: the LLM was asked to explain a model it could not see (prompt 11,951 instead of 24,223 characters). Every current caller sets the name with the context, so students were not affected. The two `glue()` calls in that function now use `.null = ""` (1.1.6.40). The other 46 `glue()` calls in `prompt-core.R`, `prompt-equation.R`, `prompt-explain.R` and `app-server-formula.R` have the same exposure. *Fix:* add `.null = ""` to each, or wrap `glue()` in a package helper that sets it.
 
 ### Low
 

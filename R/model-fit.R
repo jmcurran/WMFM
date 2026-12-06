@@ -12,6 +12,10 @@
 #' * For `"lm"`, a 2-level factor response is recoded 0/1 (second level = 1).
 #' * For `"logistic"`, a 2-value character response becomes a factor.
 #'
+#' A model with coefficients R cannot estimate (aliased terms, shown as `NA`)
+#' is rejected with an explanation, because everything downstream needs every
+#' coefficient.
+#'
 #' The function never signals a fitting error or warning: errors are returned
 #' in `error` and warnings in `warnings`, so a caller in a Shiny observer
 #' cannot end the session.
@@ -155,7 +159,34 @@ fitWmfmModel = function(
     return(result)
   }
 
+  # A coefficient R could not estimate (NA) means the model is aliased. The
+  # equations, intervals, audit and explanation all assume every coefficient
+  # exists, so stop here with an explanation rather than fail later.
+  aliasedTerms = names(stats::coef(fit$model))[is.na(stats::coef(fit$model))]
+  if (length(aliasedTerms) > 0) {
+    result$error = buildAliasedCoefficientsMessage(aliasedTerms)
+    return(result)
+  }
+
   result$ok = TRUE
   result$model = fit$model
   result
+}
+
+#' Build message for a model with coefficients that cannot be estimated
+#'
+#' @param aliasedTerms Character vector of coefficient names that are `NA`.
+#'
+#' @return A character scalar notification message.
+#'
+#' @keywords internal
+buildAliasedCoefficientsMessage = function(aliasedTerms) {
+  paste0(
+    "The model can't be fitted as written, because these coefficients can't be estimated: ",
+    paste(aliasedTerms, collapse = ", "), ". ",
+    "They are completely determined by other terms in the model. This happens when ",
+    "two variables always change together, or when an interaction includes a ",
+    "combination of factor levels with no observations. ",
+    "Remove one of the variables involved, or drop the interaction, and fit again."
+  )
 }

@@ -129,3 +129,29 @@ test_that("runModel records adjustment variables and stops on fitting problems",
     fixed = TRUE
   )
 })
+
+test_that("a model with coefficients that can't be estimated is rejected with an explanation", {
+  data = makeFitTestData()
+  data$grade2 = data$grade
+
+  aliased = expect_no_error(fitWmfmModel(data, y ~ grade + grade2, "lm"))
+  expect_false(aliased$ok)
+  expect_null(aliased$model)
+  expect_match(aliased$error, "can't be estimated: grade2mid, grade2hi", fixed = TRUE)
+  expect_match(aliased$error, "two variables always change together", fixed = TRUE)
+
+  emptyCell = data.frame(
+    y = c(2.1, 3.4, 4.0, 5.2, 2.6, 3.9, 4.4, 5.0),
+    a = factor(c("p", "p", "q", "q", "p", "p", "q", "q")),
+    b = factor(c("u", "v", "u", "u", "u", "v", "u", "u"))
+  )
+  interaction = fitWmfmModel(emptyCell, y ~ a * b, "lm")
+  expect_false(interaction$ok)
+  expect_match(interaction$error, "aq:bv", fixed = TRUE)
+
+  expect_error(
+    runModel(data, y ~ grade + grade2, modelType = "lm", generateExplanation = FALSE, printOutput = FALSE),
+    "can't be estimated",
+    fixed = TRUE
+  )
+})

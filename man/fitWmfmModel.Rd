@@ -49,6 +49,10 @@ contrasts rather than the polynomial contrasts R gives ordered factors.
 \item For \code{"logistic"}, a 2-value character response becomes a factor.
 }
 
+A model with coefficients R cannot estimate (aliased terms, shown as \code{NA})
+is rejected with an explanation, because everything downstream needs every
+coefficient.
+
 The function never signals a fitting error or warning: errors are returned
 in \code{error} and warnings in \code{warnings}, so a caller in a Shiny observer
 cannot end the session.
