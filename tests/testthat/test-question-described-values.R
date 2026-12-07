@@ -133,3 +133,27 @@ test_that("a research-question prediction is not also sent as a follow-up the mo
   expect_match(prompt, "Deterministic 95% individual prediction interval", fixed = TRUE)
   expect_false(grepl("Do not answer, quote, paraphrase, or summarise the numerical follow-up prediction", prompt, fixed = TRUE))
 })
+
+test_that("a question about an average response gives the mean and its confidence interval", {
+  model = describedValuesModel()
+
+  averaged = attachResearchQuestionToModel(model, "What is the mean yield when we irrigated and the rain is 30?")
+  objective = attr(averaged, "wmfm_research_question_objective")
+  expect_identical(objective$archetype, "expected_response")
+  expect_identical(objective$route, "model_answer")
+  expect_length(objective$unsupportedOrMissing, 0)
+
+  expected = stats::predict(model, data.frame(Irrigated = "Yes", Rain = 30), interval = "confidence")
+  answer = addDeterministicResearchQuestionAnswer("", averaged)
+  expect_match(answer, format(round(expected[[1, "fit"]], 2)), fixed = TRUE)
+  expect_match(answer, "confidence interval", fixed = TRUE)
+  expect_no_match(answer, "prediction interval", fixed = TRUE)
+
+  # An average still needs every predictor's value.
+  partial = attachResearchQuestionToModel(model, "What is the average yield when the rain is 30?")
+  expect_identical(attr(partial, "wmfm_research_question_objective")$unsupportedOrMissing, "Irrigated")
+
+  # Asking about an average effect is not a request for a fitted value.
+  effect = attachResearchQuestionToModel(model, "What is the average effect of irrigation on yield?")
+  expect_identical(attr(effect, "wmfm_research_question_objective")$archetype, "estimate_or_interpret_effect")
+})

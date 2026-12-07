@@ -108,7 +108,8 @@ isPredictionShapedResearchQuestion = function(researchQuestion) {
         "\\b(?:will|would)\\s+(?:i|we|the student|this student|a student|the patient|this patient|(?:my|our)\\s+[a-z]+)\\b",
         "\\bhow\\s+(?:will|would)\\s+(?:i|we|the student|this student|a student|the patient|this patient|(?:my|our)\\s+[a-z]+)\\b",
         "\\bwould .* get\\b",
-        "\\bwhat would .* be\\b"
+        "\\bwhat would .* be\\b",
+        "\\bwhat (?:is|will be|would be) the (?:average|mean|typical)\\s+(?!(?:effect|difference|change|increase|decrease|relationship|association)\\b)"
       ),
       collapse = "|"
     ),

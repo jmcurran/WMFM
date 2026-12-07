@@ -53,6 +53,10 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Loading new data after an example no longer keeps the example's data context.
 * Messages no longer mention internal development stage numbers.
 
+# WMFM 1.1.6.59
+
+* A research question asking for an average or mean response with the predictor values stated (for example "What is the average yield when we irrigated and the rain is 30?") is answered with the fitted mean and its confidence interval. Before, WMFM did not read the values from this wording and asked for all of them. A question about an "average effect" is still treated as a question about an effect.
+
 # WMFM 1.1.6.58
 
 * Documentation for the 1.2.0 release: a user-facing summary of the changes since 1.1.4 (the 1.2.0 entry above), a "Getting started" section in the README, and a package description that covers students' own explanations, deterministic answers to research questions and the downloadable script.
