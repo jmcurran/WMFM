@@ -2,6 +2,23 @@
 
 WMFM is an R/Shiny app for fitting statistical models and generating plain-language explanations of fitted models for teaching and learning.
 
+## Getting started
+
+Install WMFM from CRAN and start the app:
+
+```r
+install.packages("WMFM")
+WMFM::runWMFMApp()
+```
+
+Loading data, fitting models, the fitted equations, plots, contrasts, writing and checking your own explanation, and the downloadable analysis script all work without an AI provider. A provider (see below) is needed only for the generated plain-language explanations.
+
+WMFM can also be used from the R console. For example, this fits a model without contacting a language model:
+
+```r
+m = WMFM::runModel(mtcars, mpg ~ wt, generateExplanation = FALSE)
+```
+
 ## Configuring an AI provider
 
 WMFM needs access to an AI provider before it can generate fitted-model explanations. A new desktop user should be able to do this from the app without needing to remember where every hidden configuration file lives.
@@ -47,7 +64,7 @@ Restart R after editing `.Renviron`. Then start WMFM, open **Settings**, choose 
 
 ### OpenAI
 
-OpenAI support should use the same setup pattern when that provider is enabled by the app:
+OpenAI uses the same setup pattern:
 
 ```text
 OPENAI_API_KEY=your_key_here

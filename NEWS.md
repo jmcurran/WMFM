@@ -1,3 +1,62 @@
+# WMFM 1.2.0
+
+This release brings together the changes since WMFM 1.1.4 (July 2026). The entries for the individual development builds (1.1.5.002 onwards) follow this one.
+
+## Students' own explanations
+
+* Fitting a model no longer calls the language model. The Model Explanation tab first gives students a space to write their own explanation, and WMFM generates its explanation only when the student asks for it.
+* A toolbar inserts exact results at the cursor: coefficients, confidence intervals, odds ratios, expected-count ratios, fitted values, predicted probabilities, expected counts, and individual predictions with prediction intervals, each on the right scale for linear, logistic and Poisson models. It inserts numbers, not interpretations, so the interpretation stays the student's work.
+* Individual predictions are set up by typing predictor values, with a live preview, instead of by choosing an observation.
+* "Check my explanation" scores the student's explanation against the grading rubric and gives short, supportive feedback: what they did well and what to revise. It doesn't reveal the generated explanation.
+
+## Research questions and predictions
+
+* Building on the question routing in 1.1.4, WMFM now works out what a research question asks for: a prediction for one individual, an expected (mean) response, a comparison of two groups or profiles, or an explanation of the model. WMFM computes the answer itself, and the language model is told what to say rather than doing the arithmetic.
+* A question about one individual gets the full explanation of the model, ending with the prediction and its prediction interval. A question about a mean response gets the fitted mean and its confidence interval, and a comparison of two profiles gets the difference with its confidence interval. Linear, logistic (probability) and Poisson (expected count) models are covered, and confidence intervals for means are kept distinct from prediction intervals.
+* Predictor values can be written the way students write them: "15/20", "15 out of 20", "75%", or a range such as "15-18" (WMFM uses the midpoint). Descriptions such as "a good mark" or "high" use the predictor's upper quartile in the data, "low" its lower quartile, and "average" its median. Any value WMFM chooses this way is stated in the explanation. Yes/no factors are recognised from ordinary wording, such as "if I attend" or "if we don't irrigate".
+* When a prediction still needs a value, WMFM asks for it in plain words, giving the predictor's range or groups and an example. It doesn't fill in missing values itself.
+* Vague outcome wording such as "do well" is treated as a request for a prediction, while questions that need a threshold, such as "will I pass?", still ask for one.
+* Editing the research or follow-up question after fitting takes effect without refitting. The generated explanation for the old question is cleared, and contrasts and the student's own explanation are kept.
+
+## Fitting models
+
+* The model formula, and each derived-variable expression, is checked before it runs: it may contain only data columns, numbers, operators and a list of permitted functions. Typing other R code in the formula box no longer runs it, which matters for deployed apps.
+* Derived variables accept more: brackets, comparisons, `&`, `|`, `!`, `%in%`, quoted text, and functions such as `mean()`, `sd()`, `ifelse()`, `round()` and `abs()`. For example, `z = (x - mean(x)) / sd(x)` now works.
+* A model that can't be fitted, or that has coefficients that can't be estimated (aliased terms), is explained to the student instead of ending the session or failing later. Fit warnings, such as perfect separation in logistic regression, are shown to the student.
+* Ordered factors keep their level order, so the first level stays the baseline.
+* Logistic regression accepts a TRUE/FALSE response.
+* Column names containing underscores, or that are not valid R names, now display correctly in the model formula.
+* The model plots leave out the trend line when there are fewer than 10 distinct fitted values, as in a model with only factor predictors.
+
+## Downloadable analysis script
+
+* The script now includes the predictions the app computed, rebuilt with `predict()` and back-transformed as in the app, and every contrast computed on the Contrasts tab, so students can reproduce them.
+* Derived variables are computed exactly as in the app.
+
+## Command-line API
+
+* `runModel()` now fits models exactly as the app does, including the app's checks on the response. It gains `factorVariables` and `adjustmentVariables` arguments; existing calls work unchanged.
+* `runModel(ollamaBaseUrl = )` applies the URL to that call only, instead of changing the option for the rest of the session.
+* Language-model responses are cached under the exact prompt, provider and model, so switching provider or editing the data context gives a fresh explanation. The cache holds at most 500 entries (`options(wmfm.llm_cache_max_entries = )`).
+* New `removeWmfmConfigCredential()` removes a saved API key.
+
+## Deployed apps and security
+
+* Developer mode has to be unlocked with the password in each session. A saved setting no longer unlocks it for later sessions, which on a deployed server could include other students' sessions.
+* Deployed apps are detected more precisely, and `runWMFMApp()` reports whether it is running as one. Administrators should set `WMFM_DEPLOYED_APP=1`.
+* The file of saved credentials is readable only by its owner on macOS and Linux.
+* Column names from uploaded files are no longer inserted into the page as HTML.
+
+## Bug fixes
+
+* Computing a contrast for a linear model with an untransformed response no longer ends the session.
+* Loading new data after an example no longer keeps the example's data context.
+* Messages no longer mention internal development stage numbers.
+
+# WMFM 1.1.6.58
+
+* Documentation for the 1.2.0 release: a user-facing summary of the changes since 1.1.4 (the 1.2.0 entry above), a "Getting started" section in the README, and a package description that covers students' own explanations, deterministic answers to research questions and the downloadable script.
+
 # WMFM 1.1.6.57
 
 * GitHub Actions now runs the full test suite on Windows and macOS as well as Ubuntu. The documentation check and R CMD check still run once, on Ubuntu.
