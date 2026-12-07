@@ -214,17 +214,19 @@ computeGlmModelQuestionPrediction = function(model, followupQuestion, allowMissi
     confidenceInterval = confidenceInterval,
     predictionInterval = predictionInterval,
     warnings = c(
-      if (isTRUE(requestsOddsScale)) {
-        sprintf("Computed with stats::predict(type = 'link') and exponentiated to the odds scale for %s GLM.", familyName)
-      } else {
-        sprintf("Computed with stats::predict(type = 'response') for %s GLM.", familyName)
-      },
       if (identical(extrapolationPolicy$status, "extrapolation_warning")) {
         extrapolationPolicy$message
       },
       newDataInfo$warnings
     )
   )
+  # How the value was computed, for developer diagnostics; it is not shown to
+  # students, so it is kept out of `warnings`.
+  payload$computationNote = if (isTRUE(requestsOddsScale)) {
+    sprintf("Computed with stats::predict(type = 'link') and exponentiated to the odds scale for %s GLM.", familyName)
+  } else {
+    sprintf("Computed with stats::predict(type = 'response') for %s GLM.", familyName)
+  }
   payload$glmFamily = familyName
   payload$glmLink = linkName
   payload$responseDescription = responseDescription
