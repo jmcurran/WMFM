@@ -82,6 +82,7 @@ test_that("resetNonSecretProviderConfig restores defaults", {
 })
 
 test_that("provider settings expose provider registry controls instead of old inline Ollama controls", {
+  withr::local_envvar(WMFM_SHOW_DEVELOPER_MODE = "1")
   uiText = renderedAppUi()
 
   expect_match(uiText, "id=\"providerRegistryTable\"", fixed = TRUE)
@@ -96,6 +97,14 @@ test_that("provider settings expose provider registry controls instead of old in
   expect_match(uiText, "Developer diagnostics", fixed = TRUE)
   expect_false(grepl("editProviderProfileBtn", uiText, fixed = TRUE))
   expect_false(grepl("showProviderSetupBtn", uiText, fixed = TRUE))
+})
+
+test_that("developer diagnostics are left out of the UI unless developer mode is shown", {
+  withr::local_envvar(WMFM_SHOW_DEVELOPER_MODE = NA)
+  uiText = renderedAppUi()
+
+  expect_match(uiText, "Active provider", fixed = TRUE)
+  expect_false(grepl("Developer diagnostics", uiText, fixed = TRUE))
 })
 
 test_that("Claude credential guidance references ANTHROPIC_API_KEY without revealing values", {

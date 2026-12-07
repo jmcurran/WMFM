@@ -1,11 +1,11 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.51 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.52 on `master`.
 
 ## Where things stand
 
 - Stage 49 (question-aware explanations and question routing) is complete and merged.
-- The full test suite passes (4,843 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean.
+- The full test suite passes (4,845 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean.
 - A complete code review was done on 2026-12-07: see [code-review-2026-12-07.md](code-review-2026-12-07.md).
 
 ## Done from the review
@@ -24,6 +24,7 @@ Last updated: 2026-12-07. Version 1.1.6.51 on `master`.
 - 1.1.6.49: L4 (unused values removed; two "This stage" messages reworded).
 - 1.1.6.50: L5 (model formula escaped; underscores in names no longer break MathJax). L6 (`.git` cleaned; no code change).
 - 1.1.6.51: L7 (no trend smoother with fewer than 10 distinct fitted values).
+- 1.1.6.52: fixed the provider-settings test that depended on `WMFM_SHOW_DEVELOPER_MODE`; GitHub Actions had failed on it since 1.1.6.41.
 
 ## Next work, in priority order (from the review)
 
@@ -37,5 +38,6 @@ Last updated: 2026-12-07. Version 1.1.6.51 on `master`.
 - Bump the build number (fourth version component) for every individual repair, not once per batch of fixes (James, 2026-12-07).
 
 - The workspace-level and project `CLAUDE.md` files describe the commands and architecture.
+- Run the tests with `WMFM_SHOW_DEVELOPER_MODE` unset before pushing: it is set on James's Windows machine but not on CI, so a test that renders developer-only UI can pass locally and fail on CI.
 - CI fails on any `R CMD check` NOTE, and on `NAMESPACE`/`man/` being out of date after `devtools::document()`.
 - To test app behaviour, drive the real server: see `tests/testthat/test-app-server-flows*.R`. Always use `withAppTestServer()` rather than `shiny::testServer()` directly. It flushes the server once before the test body (otherwise `ignoreInit = TRUE` observers ignore the first value a test sets), and it detaches `shiny` afterwards (otherwise `shiny::runExample()` masks `WMFM::runExample()` in later test files). `localWmfmAppTestEnv()` records notifications and dialogs; `appTestModal()` finds a dialog by its content. To test the UI, check `renderedAppUi()` rather than `app-ui.R`.

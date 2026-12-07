@@ -1,3 +1,7 @@
+# WMFM 1.1.6.52
+
+* Tests: the provider-settings UI test now sets `WMFM_SHOW_DEVELOPER_MODE` itself, so it no longer depends on the machine's environment. It had passed locally (where the variable is set) but failed on GitHub Actions since 1.1.6.41. A new test checks that developer diagnostics are left out of the UI when the variable is unset.
+
 # WMFM 1.1.6.51
 
 * The model plots draw the blue trend line only when there are at least 10 distinct fitted values. A model with only factor predictors has one fitted value per group, so the loess smoother produced console warnings (such as "pseudoinverse used") and no useful line. The downloaded analysis script follows the same rule.

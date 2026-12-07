@@ -2,6 +2,11 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (fourteenth session): CI fix, version 1.1.6.52
+
+- Pushed 1.1.6.51. GitHub Actions had failed on every push since 1.1.6.41 on one test: `test-provider-settings.R` expected the "Developer diagnostics" panel, which `appUI()` renders only when `WMFM_SHOW_DEVELOPER_MODE` is set. It is set on this machine, so local runs passed. The test now sets the variable with `withr::local_envvar()`, and a new test checks the panel is absent when the variable is unset.
+- Full suite run with the variable unset, as on CI: 4,845 expectations pass, 3 skipped on Windows.
+
 ## 2026-12-07 (thirteenth session): L7, version 1.1.6.51
 
 - Pushed 1.1.6.50.
