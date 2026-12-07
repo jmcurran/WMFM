@@ -157,3 +157,30 @@ test_that("a question about an average response gives the mean and its confidenc
   effect = attachResearchQuestionToModel(model, "What is the average effect of irrigation on yield?")
   expect_identical(attr(effect, "wmfm_research_question_objective")$archetype, "estimate_or_interpret_effect")
 })
+
+test_that("a pass or success question without a cutoff gets the prediction, then a request for the rule", {
+  model = describedValuesModel()
+
+  noCutoff = attachResearchQuestionToModel(model, "Will my farm succeed if we irrigated and the rain is 30?")
+  answer = addDeterministicResearchQuestionAnswer("The model explanation.", noCutoff)
+  expect_true(startsWith(answer, "The model explanation."))
+  expect_match(answer, "prediction interval", fixed = TRUE)
+  expect_match(answer, "pass means Yield is at least", fixed = TRUE)
+  expect_match(answer, "Yield ranges from 31 to 84 in these data", fixed = TRUE)
+  expect_no_match(answer, "mark", fixed = TRUE)
+  expect_lt(
+    regexpr("prediction interval", answer, fixed = TRUE),
+    regexpr("pass means Yield", answer, fixed = TRUE)
+  )
+
+  withCutoff = attachResearchQuestionToModel(
+    model,
+    "Will my farm succeed if we irrigated and the rain is 30? Success means Yield is at least 50."
+  )
+  objective = attr(withCutoff, "wmfm_research_question_objective")
+  expect_identical(objective$outcomeThreshold, 50)
+  expect_identical(objective$route, "model_answer")
+  answer = addDeterministicResearchQuestionAnswer("The model explanation.", withCutoff)
+  expect_match(answer, "above the supplied threshold of 50", fixed = TRUE)
+  expect_no_match(answer, "WMFM needs the rule", fixed = TRUE)
+})

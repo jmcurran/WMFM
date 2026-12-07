@@ -193,6 +193,47 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
 }
 
 
+#' Ask, in plain words, what counts as a pass or a success
+#'
+#' Used when a question asks whether an outcome will pass, fail or succeed
+#' without saying where the cutoff is. The request names the model's own
+#' response, gives its range in the data, and suggests a wording with a round
+#' value near the median, so the example suits any data set.
+#'
+#' @param model Fitted model object.
+#'
+#' @return Character scalar, or `""` when the response is not a plain numeric
+#'   column.
+#' @keywords internal
+#' @noRd
+buildOutcomeThresholdRequest = function(model) {
+  frame = tryCatch(stats::model.frame(model), error = function(e) NULL)
+  if (is.null(frame) || ncol(frame) < 1L) {
+    return("")
+  }
+
+  responseName = names(frame)[[1]]
+  response = frame[[1]]
+  if (!is.numeric(response) || !is.null(dim(response)) ||
+      !identical(make.names(responseName), responseName)) {
+    return("")
+  }
+
+  response = response[is.finite(response)]
+  if (!length(response)) {
+    return("")
+  }
+
+  example = formatFollowupPredictionNumber(signif(stats::median(response), 2))
+  paste0(
+    "To say whether this counts as a pass or a success, WMFM needs the rule in your own words, ",
+    "for example \"pass means ", responseName, " is at least ", example, "\" (",
+    responseName, " ranges from ", formatFollowupPredictionNumber(min(response)),
+    " to ", formatFollowupPredictionNumber(max(response)), " in these data). ",
+    "WMFM does not choose a cutoff for you."
+  )
+}
+
 #' Ask, in plain words, for the predictor values a prediction needs
 #'
 #' Each numeric predictor is described with its range in the data and an
@@ -294,6 +335,13 @@ buildDeterministicResearchQuestionClarification = function(objective, model) {
     return(buildMissingPredictorRequest(model, missingPredictors))
   }
 
+  if (identical(objective$reason, "missing_outcome_threshold")) {
+    thresholdRequest = buildOutcomeThresholdRequest(model)
+    if (nzchar(thresholdRequest)) {
+      return(thresholdRequest)
+    }
+  }
+
   if (nzchar(routeResponse)) {
     return(routeResponse)
   }
@@ -368,10 +416,19 @@ addDeterministicResearchQuestionAnswer = function(explanation, model) {
   }
 
   if (nzchar(answer)) {
-    if (explanationMentionsNumber(explanation, checkValue)) {
-      return(explanation)
+    if (!explanationMentionsNumber(explanation, checkValue)) {
+      explanation = joinExplanationParagraphs(explanation, answer)
     }
-    return(joinExplanationParagraphs(explanation, answer))
+    # A prediction can be computed while the question still needs something
+    # else, such as what "pass" means; ask for it after the answer.
+    if ((objective$route %||% "") %in% c("needs_input", "needs_clarification")) {
+      clarification = buildDeterministicResearchQuestionClarification(
+        objective = objective,
+        model = model
+      )
+      explanation = joinExplanationParagraphs(explanation, clarification)
+    }
+    return(explanation)
   }
 
   if (isTRUE(objective$requiresFollowup)) {

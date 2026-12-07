@@ -60,6 +60,20 @@ buildResearchQuestionObjective = function(model, researchQuestion) {
     is.list(answerPayload) &&
     identical(answerPayload$status, "ok")
 
+  # The route looks for a threshold in a few fixed wordings; when the
+  # objective reads one anyway ("pass means Exam is at least 55"), the
+  # question no longer needs it.
+  thresholdSupplied = identical(route$reason, "missing_outcome_threshold") &&
+    length(outcomeThreshold) == 1L && is.finite(outcomeThreshold)
+  if (isTRUE(thresholdSupplied)) {
+    missingInformation = setdiff(missingInformation, "outcome_threshold")
+    if (!length(missingInformation)) {
+      route$status = "answerable"
+      route$route = "model_answer"
+      route$reason = "outcome_threshold_supplied"
+    }
+  }
+
   if (isTRUE(comparisonAnswerable)) {
     profile = answerPayload$leftProfile %||% list()
     missingInformation = character(0)

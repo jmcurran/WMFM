@@ -57,6 +57,10 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 
 * A research question asking for an average or mean response with the predictor values stated (for example "What is the average yield when we irrigated and the rain is 30?") is answered with the fitted mean and its confidence interval. Before, WMFM did not read the values from this wording and asked for all of them. A question about an "average effect" is still treated as a question about an effect.
 
+# WMFM 1.1.6.60
+
+* A research question asking whether an outcome will pass or succeed, without saying where the cutoff is, now gets the prediction followed by a request for the rule, worded for the data: for example "pass means Yield is at least 58", with the range of the response. Before, the request was dropped when a prediction could be made, and its example always talked about marks. A cutoff stated as "pass means Exam is at least 55" is now recognised, and the answer says whether the prediction is above or below it.
+
 # WMFM 1.1.6.58
 
 * Documentation for the 1.2.0 release: a user-facing summary of the changes since 1.1.4 (the 1.2.0 entry above), a "Getting started" section in the README, and a package description that covers students' own explanations, deterministic answers to research questions and the downloadable script.
