@@ -105,8 +105,8 @@ isPredictionShapedResearchQuestion = function(researchQuestion) {
     paste(
       c(
         "\\b(predict|predicted|prediction|expect|expects|expected|expected response|expected value|expected count|probability|chance)\\b",
-        "\\b(?:will|would)\\s+(?:i|we|the student|this student|a student|the patient|this patient)\\b",
-        "\\bhow\\s+(?:will|would)\\s+(?:i|we|the student|this student|a student|the patient|this patient)\\b",
+        "\\b(?:will|would)\\s+(?:i|we|the student|this student|a student|the patient|this patient|(?:my|our)\\s+[a-z]+)\\b",
+        "\\bhow\\s+(?:will|would)\\s+(?:i|we|the student|this student|a student|the patient|this patient|(?:my|our)\\s+[a-z]+)\\b",
         "\\bwould .* get\\b",
         "\\bwhat would .* be\\b"
       ),

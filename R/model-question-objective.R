@@ -56,25 +56,6 @@ buildResearchQuestionObjective = function(model, researchQuestion) {
     missingInformation = unique(c(missingInformation, requiredPredictors))
   }
 
-  vaguePersonalOutcome = archetype == "individual_prediction" &&
-    grepl("\\b(do well|perform well|succeed)\\b", normalizedText, perl = TRUE) &&
-    !grepl("[0-9]", normalizedText, perl = TRUE) &&
-    !grepl("=", originalText, fixed = TRUE)
-
-  if (isTRUE(vaguePersonalOutcome)) {
-    requiredPredictors = names(stats::model.frame(model))[-1]
-    profile = list()
-    missingInformation = unique(c(missingInformation, requiredPredictors))
-    if (is.list(predictionPayload) && is.list(predictionPayload$predictionResult)) {
-      predictionPayload$predictionResult$status = "needs_input"
-      predictionPayload$predictionResult$reason = "missing_predictor_values"
-      predictionPayload$predictionResult$suppliedPredictorValues = list()
-      predictionPayload$predictionResult$resolvedPredictorValues = NULL
-      predictionPayload$predictionResult$requiredPredictors = requiredPredictors
-      predictionPayload$predictionResult$missingPredictors = requiredPredictors
-    }
-  }
-
   comparisonAnswerable = identical(archetype, "compare_groups_or_profiles") &&
     is.list(answerPayload) &&
     identical(answerPayload$status, "ok")
@@ -160,7 +141,7 @@ extractResearchQuestionOutcomeThreshold = function(researchQuestion) {
   text = tolower(trimws(as.character(researchQuestion %||% "")))
   patterns = c(
     "\\b(?:at least|at most|above|below|over|under|greater than|less than)\\s+(-?\\d+(?:\\.\\d+)?)\\b",
-    "\\b(?:pass|fail|success)\\s+means?\\s+(?:an?\\s+)?(?:exam\\s+)?(?:mark|score)?\\s*(?:of)?\\s*(-?\\d+(?:\\.\\d+)?)\\b"
+    "\\b(?:pass|fail|success)\\s+means?\\s+(?:an?\\s+)?(?:[a-z]+\\s+)?(?:mark|score)?\\s*(?:of)?\\s*(-?\\d+(?:\\.\\d+)?)\\b"
   )
   for (pattern in patterns) {
     matched = regmatches(text, regexec(pattern, text, perl = TRUE))[[1]]
@@ -183,9 +164,9 @@ classifyResearchQuestionArchetype = function(normalizedText, route, predictionPa
 
   personalOutcomePattern = paste(
     c(
-      "\\bwill\\s+(i|we|the student|this student|a student|the patient|this patient)\\b",
-      "\\bwhat\\s+(?:mark|score|result|outcome|count)\\s+would\\s+(i|we|the student|this student|a student|the patient|this patient)\\b",
-      "\\bchance\\s+(?:that\\s+)?(i|we|the student|this student|a student|the patient|this patient)\\b"
+      "\\bwill\\s+(i|we|the student|this student|a student|the patient|this patient|(?:my|our)\\s+[a-z]+)\\b",
+      "\\bwhat\\s+(?:mark|score|result|outcome|count)\\s+would\\s+(i|we|the student|this student|a student|the patient|this patient|(?:my|our)\\s+[a-z]+)\\b",
+      "\\bchance\\s+(?:that\\s+)?(i|we|the student|this student|a student|the patient|this patient|(?:my|our)\\s+[a-z]+)\\b"
     ),
     collapse = "|"
   )

@@ -61,9 +61,9 @@ lmExplanation = function(model, chat, useCache = TRUE, diagnostics = NULL) {
   researchRoute = attr(model, "wmfm_research_question_route", exact = TRUE)
   researchObjective = attr(model, "wmfm_research_question_objective", exact = TRUE)
   objectiveAllowsModelAnswer = inherits(researchObjective, "wmfmQuestionObjective") &&
-    researchObjective$route %in% c("model_answer", "explanation_preference")
+    researchObjective$route %in% researchQuestionRoutesWithFullExplanation()
   if (inherits(researchRoute, "wmfmQuestionRoute") &&
-      !researchRoute$route %in% c("model_answer", "explanation_preference") &&
+      !researchRoute$route %in% researchQuestionRoutesWithFullExplanation() &&
       !isTRUE(objectiveAllowsModelAnswer)) {
     output = if (inherits(researchObjective, "wmfmQuestionObjective")) {
       buildDeterministicResearchQuestionClarification(
@@ -102,7 +102,7 @@ lmExplanation = function(model, chat, useCache = TRUE, diagnostics = NULL) {
   }
   recordDiagnostic("normalisedLlmText", output)
 
-  output = prependDeterministicResearchQuestionAnswer(explanation = output, model = model)
+  output = addDeterministicResearchQuestionAnswer(explanation = output, model = model)
   output = appendDeterministicFollowupAnswer(explanation = output, model = model)
   recordDiagnostic("assembledExplanationText", output)
 

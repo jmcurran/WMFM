@@ -109,7 +109,18 @@ buildNaturalBinaryComparisonProfiles = function(model, researchQuestion) {
   yesIndex = which(levelNorms %in% c("yes", "y", "true"))
   noIndex = which(levelNorms %in% c("no", "n", "false"))
 
-  hasPositiveNegativeContrast = grepl("\\battend(?:ing|ed|s)?\\b.*\\bnon[- ]?attend(?:ing|ed|s)?\\b|\\bnon[- ]?attend(?:ing|ed|s)?\\b.*\\battend(?:ing|ed|s)?\\b", text, perl = TRUE)
+  # The question names the factor both positively and negatively, such as
+  # "students who attend" and "students who do not attend".
+  factorStem = escapeRegexLiteral(tolower(factorName))
+  positiveFactor = paste0("\\b", factorStem, "[a-z]*\\b")
+  negativeFactor = paste0(
+    "\\b(?:non[- ]?|not\\s+|don'?t\\s+|do\\s+not\\s+|does\\s+not\\s+|doesn'?t\\s+|never\\s+)",
+    factorStem,
+    "[a-z]*\\b"
+  )
+  lowerText = tolower(text)
+  hasPositiveNegativeContrast = grepl(paste0(positiveFactor, ".*", negativeFactor), lowerText, perl = TRUE) ||
+    grepl(paste0(negativeFactor, ".*", positiveFactor), lowerText, perl = TRUE)
   if (length(yesIndex) != 1L || length(noIndex) != 1L || !isTRUE(hasPositiveNegativeContrast)) {
     return(NULL)
   }

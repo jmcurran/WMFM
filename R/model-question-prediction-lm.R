@@ -174,6 +174,11 @@ computeLmModelQuestionPrediction = function(model, followupQuestion, allowMissin
     warnings = newDataInfo$warnings
   )
 
+  payload$assumedPredictorValues = attr(
+    inputValidation$suppliedPredictorValues,
+    "wmfmAssumedPredictorValues",
+    exact = TRUE
+  )
   payload$responseDescription = predictionValues$responseDescription
   payload$originalResponseVariable = predictionValues$originalResponseVariable
   payload$responseTransformation = predictionValues$responseTransformation
@@ -334,20 +339,86 @@ extractPredictionValuesForModel = function(model, followupQuestion, allowSingleU
     parsedPairs = canonicalized
   }
 
-  testPredictor = predictorNames[vapply(predictorNames, function(name) {
-    identical(normalizePredictionText(name), "test")
+  # "scored 15 out of 20 in the test", "got 15 on the test", "15 for the
+  # test": a number attached to a numeric predictor's name. When the model has
+  # one numeric predictor, "scored 15 out of 20" needs no name.
+  numericPredictorNames = predictorNames[vapply(predictorNames, function(name) {
+    is.numeric(mf[[name]])
   }, logical(1))]
-  if (length(testPredictor) == 1L && !(testPredictor[[1]] %in% names(parsedPairs))) {
-    testPatterns = c(
-      "\\b(?:got|scored|score|with)\\s+(-?\\d+(?:\\.\\d+)?)\\s*out\\s*of\\s*\\d+(?:\\.\\d+)?(?:\\s+(?:in|on|for)\\s+(?:the\\s+)?test)?\\b",
-      "\\b(?:got|scored|score|with)\\s+(-?\\d+(?:\\.\\d+)?)\\s+(?:in|on|for)\\s+(?:the\\s+)?test\\b",
-      "\\b(-?\\d+(?:\\.\\d+)?)\\s+(?:in|on|for)\\s+(?:the\\s+)?test\\b"
+  numberCapture = "(-?\\d+(?:\\.\\d+)?)"
+  nameEnd = "(?![a-z0-9_]|\\.[a-z0-9])"
+  assumedValues = list()
+  for (predictor in setdiff(numericPredictorNames, names(parsedPairs))) {
+    namePattern = paste0(
+      "(?:\\s+(?:in|on|for)\\s+(?:the\\s+)?",
+      escapeRegexLiteral(normalizePredictionPredictorName(predictor)),
+      ")"
     )
-    for (pattern in testPatterns) {
+
+    # "15-18 in the test", "15 to 18 in the test", "between 15 and 18 in the
+    # test": a range uses its midpoint, recorded as an assumption.
+    rangePatterns = c(
+      paste0("\\b", numberCapture, "\\s*(?:-|\u2013|to)\\s*", numberCapture, "(?:\\s*out\\s*of\\s*\\d+(?:\\.\\d+)?)?", namePattern, nameEnd),
+      paste0("\\bbetween\\s+", numberCapture, "\\s+and\\s+", numberCapture, "(?:\\s*out\\s*of\\s*\\d+(?:\\.\\d+)?)?", namePattern, nameEnd)
+    )
+    for (pattern in rangePatterns) {
+      matchedParts = regmatches(text, regexec(pattern, text, perl = TRUE))[[1]]
+      if (length(matchedParts) >= 3L) {
+        bounds = suppressWarnings(as.numeric(matchedParts[2:3]))
+        if (all(is.finite(bounds))) {
+          midpointText = format(round(mean(bounds), 2), trim = TRUE)
+          parsedPairs[[predictor]] = midpointText
+          assumedValues[[predictor]] = list(
+            valueText = midpointText,
+            phrase = matchedParts[[1]],
+            explanation = paste0(
+              "the question gives ", predictor, " as a range (\"", matchedParts[[1]],
+              "\"), so WMFM used the midpoint, ", predictor, " = ", midpointText
+            )
+          )
+          break
+        }
+      }
+    }
+    if (predictor %in% names(parsedPairs)) {
+      next
+    }
+
+    predictorPatterns = c(
+      paste0("\\b(?:got|scored|score|with)\\s+", numberCapture, "\\s*out\\s*of\\s*\\d+(?:\\.\\d+)?", namePattern,
+             if (length(numericPredictorNames) == 1L) "?" else "", nameEnd),
+      paste0("\\b", numberCapture, "\\s*/\\s*\\d+(?:\\.\\d+)?", namePattern, nameEnd),
+      paste0("\\b(?:got|scored|score|with)\\s+", numberCapture, namePattern, nameEnd),
+      paste0("\\b", numberCapture, namePattern, nameEnd)
+    )
+    for (pattern in predictorPatterns) {
       matchedParts = regmatches(text, regexec(pattern, text, perl = TRUE))[[1]]
       if (length(matchedParts) >= 2L) {
-        parsedPairs[[testPredictor[[1]]]] = matchedParts[[2]]
+        parsedPairs[[predictor]] = matchedParts[[2]]
         break
+      }
+    }
+
+    # "75% in the test": converted to the predictor's own scale when that
+    # scale is clear from the data (a proportion, or a 0-100 percentage).
+    if (!(predictor %in% names(parsedPairs))) {
+      percentPattern = paste0("\\b", numberCapture, "\\s*(?:%|percent\\b|per cent\\b)", namePattern, nameEnd)
+      matchedParts = regmatches(text, regexec(percentPattern, text, perl = TRUE))[[1]]
+      if (length(matchedParts) >= 2L) {
+        converted = convertPercentToPredictorScale(matchedParts[[2]], mf[[predictor]])
+        if (!is.null(converted)) {
+          parsedPairs[[predictor]] = converted$valueText
+          if (!is.null(converted$assumption)) {
+            assumedValues[[predictor]] = list(
+              valueText = converted$valueText,
+              phrase = matchedParts[[1]],
+              explanation = paste0(
+                "the question gives ", predictor, " as \"", matchedParts[[1]], "\"; ",
+                converted$assumption, ", so WMFM used ", predictor, " = ", converted$valueText
+              )
+            )
+          }
+        }
       }
     }
   }
@@ -387,6 +458,21 @@ extractPredictionValuesForModel = function(model, followupQuestion, allowSingleU
     matchedValue = extractSingleNaturalPredictionNumber(text = text)
     if (!is.null(matchedValue)) {
       parsedPairs[[missingNumericPredictors[[1]]]] = matchedValue
+    }
+  }
+
+  # A numeric predictor described in words ("a good mark in the test") is
+  # given a stated value from its observed distribution. The assumption is
+  # recorded so the explanation can say which value was used.
+  for (predictor in setdiff(numericPredictors, names(parsedPairs))) {
+    qualitative = extractQualitativeNumericPredictionValue(
+      predictor = predictor,
+      text = text,
+      column = mf[[predictor]]
+    )
+    if (!is.null(qualitative)) {
+      parsedPairs[[predictor]] = qualitative$valueText
+      assumedValues[[predictor]] = qualitative
     }
   }
 
@@ -453,7 +539,128 @@ extractPredictionValuesForModel = function(model, followupQuestion, allowSingleU
     parsedPairs[[".wmfm_unresolved_factor_predictors"]] = unresolvedFactors
   }
 
+  if (length(assumedValues) > 0) {
+    attr(parsedPairs, "wmfmAssumedPredictorValues") = assumedValues
+  }
+
   parsedPairs
+}
+
+#' Convert a percentage to a numeric predictor's scale
+#'
+#' A percentage can only be converted when the predictor's scale is clear
+#' from the data: values between 0 and 1 are treated as proportions, and
+#' values between 0 and 100 that reach at least 50 as percentages. Otherwise
+#' (for example a mark out of 20) the largest value in the data is taken as
+#' the maximum, and that assumption is returned so it can be stated.
+#'
+#' @param percentText Character scalar number.
+#' @param column The predictor's values in the model frame.
+#'
+#' @return `NULL`, or a list with `valueText` (the value on the predictor's
+#'   scale) and `assumption` (text describing an assumed maximum, or `NULL`).
+#' @keywords internal
+#' @noRd
+convertPercentToPredictorScale = function(percentText, column) {
+  percent = suppressWarnings(as.numeric(percentText))
+  values = suppressWarnings(as.numeric(column))
+  values = values[is.finite(values)]
+  if (!is.finite(percent) || !length(values) || min(values) < 0) {
+    return(NULL)
+  }
+
+  if (max(values) <= 1) {
+    return(list(valueText = format(percent / 100, trim = TRUE), assumption = NULL))
+  }
+  if (max(values) <= 100 && max(values) >= 50) {
+    return(list(valueText = format(percent, trim = TRUE), assumption = NULL))
+  }
+  if (max(values) <= 0) {
+    return(NULL)
+  }
+
+  maximumText = format(max(values), trim = TRUE)
+  list(
+    valueText = format(round(percent / 100 * max(values), 2), trim = TRUE),
+    assumption = paste0("WMFM took the largest value in the data (", maximumText, ") as the maximum")
+  )
+}
+
+#' Resolve a numeric predictor described in words
+#'
+#' Recognises phrases such as "a good mark in the test", "a high test score",
+#' "the test mark is low" or "an average test mark". High descriptions use the
+#' upper quartile of the predictor in the data, low descriptions the lower
+#' quartile, and average descriptions the median.
+#'
+#' @param predictor Numeric predictor name.
+#' @param text Normalised question text.
+#' @param column The predictor's values in the model frame.
+#'
+#' @return `NULL`, or a list with `value`, `valueText`, `descriptor`,
+#'   `phrase` and `statistic`.
+#' @keywords internal
+#' @noRd
+extractQualitativeNumericPredictionValue = function(predictor, text, column) {
+  predictorNorm = normalizePredictionPredictorName(predictor)
+  textNorm = normalizePredictionText(text)
+  values = suppressWarnings(as.numeric(column))
+  values = values[is.finite(values)]
+  if (!nzchar(predictorNorm) || !nzchar(textNorm) || length(values) < 4L) {
+    return(NULL)
+  }
+
+  descriptorGroups = list(
+    high = c("very good", "very high", "above average", "good", "high", "great", "strong", "excellent", "top", "large", "big"),
+    low = c("very poor", "very low", "below average", "poor", "low", "bad", "weak", "small"),
+    average = c("average", "typical", "median", "moderate", "middling")
+  )
+  statistics = list(
+    high = list(probability = 0.75, label = "upper quartile"),
+    low = list(probability = 0.25, label = "lower quartile"),
+    average = list(probability = 0.5, label = "median")
+  )
+
+  predictorPattern = paste0("(?<![a-z0-9_.])", escapeRegexLiteral(predictorNorm), "(?![a-z0-9_]|\\.[a-z0-9])")
+  nounPattern = "(?:mark|marks|score|scores|result|results|grade|value|level|amount)"
+
+  for (group in names(descriptorGroups)) {
+    descriptorPattern = paste0(
+      "\\b(", paste(escapeRegexLiteral(descriptorGroups[[group]]), collapse = "|"), ")\\b"
+    )
+    patterns = c(
+      paste0(descriptorPattern, "\\s+", nounPattern, "\\s+(?:in|on|for)\\s+(?:the\\s+|my\\s+|their\\s+|his\\s+|her\\s+)?", predictorPattern),
+      paste0(descriptorPattern, "\\s+", predictorPattern, "(?:\\s+", nounPattern, ")?"),
+      paste0(predictorPattern, "(?:\\s+", nounPattern, ")?\\s+(?:is|was|of)\\s+(?:a\\s+|an\\s+)?", descriptorPattern)
+    )
+    if (identical(group, "high")) {
+      patterns = c(patterns, paste0("\\b(do(?:es|ing)?\\s+well|did\\s+well)\\s+(?:in|on)\\s+(?:the\\s+)?", predictorPattern))
+    } else if (identical(group, "low")) {
+      patterns = c(patterns, paste0("\\b(do(?:es|ing)?\\s+(?:badly|poorly)|did\\s+(?:badly|poorly))\\s+(?:in|on)\\s+(?:the\\s+)?", predictorPattern))
+    }
+
+    for (pattern in patterns) {
+      matched = regmatches(textNorm, regexec(pattern, textNorm, perl = TRUE))[[1]]
+      if (length(matched) >= 2L) {
+        statistic = statistics[[group]]
+        value = round(as.numeric(stats::quantile(values, statistic$probability, names = FALSE)), 2)
+        valueText = format(value, trim = TRUE)
+        return(list(
+          value = value,
+          valueText = valueText,
+          descriptor = group,
+          phrase = matched[[1]],
+          statistic = statistic$label,
+          explanation = paste0(
+            "the question describes ", predictor, " as \"", matched[[1]], "\", so WMFM used ",
+            predictor, " = ", valueText, ", the ", statistic$label, " of ", predictor, " in the data"
+          )
+        ))
+      }
+    }
+  }
+
+  NULL
 }
 
 
@@ -514,7 +721,7 @@ extractSingleNaturalPredictionNumber = function(text) {
 
   predictionCuePattern = paste(
     c(
-      "\\b(score|scored|scores|mark|marks|test mark|test score)\\b",
+      "\\b(score|scored|scores|mark|marks)\\b",
       "\\bwith\\b",
       "\\bwho\\b",
       "\\bfor\\b"
@@ -612,13 +819,14 @@ matchSemanticBinaryFactorLevel = function(predictor, modelLevels, text) {
     paste0("\\b", predictorPattern, "(?:ed|s|ing)?\\s+(?:[a-z]+\\s+)?regularly\\b"),
     paste0("\\b(?:who|that)\\s+", predictorPattern, "(?:s|ed|ing)?\\b"),
     paste0("\\b", predictorPattern, "ing\\b"),
-    paste0("\\b", predictorPattern, "(?:ed)?\\s+class\\b")
+    paste0("\\b(?:i|we|they|you|he|she|students?|people|patients?|participants?)\\s+(?:also\\s+|always\\s+|usually\\s+)?", predictorPattern, "(?:s|ed)?\\b")
   )
   negativePatterns = c(
     paste0("\\b", predictorPattern, "\\b.*\\b(no|false)\\b"),
     paste0("\\b(?:do|does|did|would|will)?\\s*not\\s+", predictorPattern, "(?:ed|s|ing)?\\s+(?:[a-z]+\\s+)?regularly\\b"),
     paste0("\\bnon[- ]", predictorPattern, "ing\\b"),
-    paste0("\\bnot\\s+", predictorPattern, "(?:ing|ed)?\\b")
+    paste0("\\bnot\\s+", predictorPattern, "(?:ing|ed)?\\b"),
+    paste0("\\b(?:don'?t|doesn'?t|didn'?t|never|rarely)\\s+", predictorPattern, "(?:s|ed|ing)?\\b")
   )
 
   hasPositive = any(vapply(positivePatterns, grepl, logical(1), x = textNorm, perl = TRUE))

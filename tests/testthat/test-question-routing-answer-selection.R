@@ -24,7 +24,7 @@ test_that("successful profile comparisons override incomplete single-profile pre
   expect_equal(objective$answerPayload$rightProfile$Test, 15)
 })
 
-test_that("cached general explanations do not displace specialised research-question answers", {
+test_that("cached explanations keep the specialised research-question answer", {
   data = data.frame(
     Exam = c(42, 51, 55, 63, 68, 74, 77, 83, 46, 58, 61, 70),
     Attend = factor(
@@ -52,8 +52,8 @@ test_that("cached general explanations do not displace specialised research-ques
   setWmfmLlmCacheValue(key, "Generic cached model explanation.")
   answer = lmExplanation(model = model, chat = chat, useCache = TRUE)
 
+  expect_match(answer, "^Generic cached model explanation[.]")
   expect_match(answer, "second profile is estimated to have", ignore.case = TRUE)
-  expect_false(grepl("Generic cached model explanation", answer, fixed = TRUE))
 })
 
 
@@ -84,10 +84,10 @@ test_that("explicit numeric thresholds are mentioned in deterministic answers", 
   attr(model, "wmfm_research_question_route") = buildResearchQuestionRoute(model, question)
   attr(model, "wmfm_research_question_objective") = buildResearchQuestionObjective(model, question)
 
-  answer = prependDeterministicResearchQuestionAnswer("Generic explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Generic explanation.", model)
 
+  expect_match(answer, "^Generic explanation[.]")
   expect_match(answer, "supplied threshold of 50", fixed = TRUE)
-  expect_false(grepl("Generic explanation", answer, fixed = TRUE))
 })
 
 test_that("clarification lists every missing predictor regardless of order", {
@@ -104,7 +104,8 @@ test_that("clarification lists every missing predictor regardless of order", {
 
   answer = buildDeterministicResearchQuestionClarification(objective, model)
 
-  expect_match(answer, "Attend and Test", fixed = TRUE)
+  expect_match(answer, "Add Attend (No or Yes) and Test (from 8 to 18 in these data", fixed = TRUE)
+  expect_false(grepl("=", answer, fixed = TRUE))
 })
 
 test_that("comparison answers use consistent two-decimal presentation", {
@@ -128,7 +129,7 @@ test_that("comparison answers use consistent two-decimal presentation", {
   expect_match(answer, "This interval", fixed = TRUE)
 })
 
-test_that("research-question clarification uses the complete objective missing set", {
+test_that("a described test mark is resolved and the explanation is kept", {
   data = data.frame(
     Exam = c(42, 51, 55, 63, 68, 74, 77, 83),
     Attend = factor(c("No", "No", "Yes", "Yes", "No", "Yes", "No", "Yes"), levels = c("No", "Yes")),
@@ -140,10 +141,12 @@ test_that("research-question clarification uses the complete objective missing s
   attr(model, "wmfm_research_question_route") = buildResearchQuestionRoute(model, question)
   attr(model, "wmfm_research_question_objective") = buildResearchQuestionObjective(model, question)
 
-  chat = list(chat = function(prompt) stop("Chat should not be called for a clarification response."))
+  chat = list(chat = function(prompt) "The model explanation.")
   answer = lmExplanation(model = model, chat = chat, useCache = FALSE)
 
-  expect_match(answer, "Attend and Test", fixed = TRUE)
+  expect_match(answer, "^The model explanation[.]")
+  expect_match(answer, "For the research question, using Attend = Yes", fixed = TRUE)
+  expect_match(answer, "the upper quartile of Test in the data", fixed = TRUE)
 })
 
 test_that("comparison limitation begins a capitalised sentence", {

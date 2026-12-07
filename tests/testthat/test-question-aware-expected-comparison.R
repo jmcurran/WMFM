@@ -6,7 +6,7 @@ testthat::test_that("keeps expected responses separate from individual predictio
 
   objective = attr(model, "wmfm_research_question_objective")
   block = buildQuestionAwareExplanationPromptBlock(model)
-  answer = prependDeterministicResearchQuestionAnswer("Supporting explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Supporting explanation.", model)
 
   testthat::expect_identical(objective$archetype, "expected_response")
   testthat::expect_match(block, "expected or average response", fixed = TRUE)
@@ -26,7 +26,7 @@ testthat::test_that("compares two complete predictor profiles", {
   testthat::expect_identical(objective$answerPayload$status, "ok")
   testthat::expect_identical(objective$answerPayload$intervalType, "confidence_interval_for_expected_response_difference")
 
-  answer = prependDeterministicResearchQuestionAnswer("Supporting explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Supporting explanation.", model)
   testthat::expect_match(answer, "second profile is estimated to have", fixed = TRUE)
   testthat::expect_match(answer, "not an individual prediction interval", fixed = TRUE)
 })

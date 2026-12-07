@@ -1,4 +1,4 @@
-displayName: QRoute 01 - vague prediction
+displayName: QRoute 01 - described prediction
 modelType: lm
 formula: Exam ~ Attend + Test
 dataSource: package
@@ -11,5 +11,5 @@ evaluation:
   intendedIntent: individual_outcome
   suite: question_routing
   expectedArchetype: individual_prediction
-  expectedRoute: needs_input
-  expectedFollowup: true
+  expectedRoute: model_answer
+  expectedFollowup: false

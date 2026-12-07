@@ -43,7 +43,7 @@ test_that("natural attendance comparisons build two complete profiles", {
   expect_equal(payload$rightProfile$Test, 15)
 })
 
-test_that("specialised answers do not append a generic explanation", {
+test_that("specialised answers follow the explanation", {
   data = data.frame(
     Exam = c(43, 51, 58, 64, 67, 74, 79, 86),
     Attend = factor(
@@ -59,8 +59,8 @@ test_that("specialised answers do not append a generic explanation", {
   )
   attr(model, "wmfm_research_question_objective") = objective
 
-  answer = prependDeterministicResearchQuestionAnswer("Generic explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Generic explanation.", model)
 
+  expect_match(answer, "^Generic explanation[.]")
   expect_match(answer, "WMFM predicts", fixed = TRUE)
-  expect_false(grepl("Generic explanation", answer, fixed = TRUE))
 })

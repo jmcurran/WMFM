@@ -195,7 +195,7 @@ classifyStage47QuestionRoute = function(originalText, normalizedText, source) {
 
   thresholdQuestionPattern = paste(
     c(
-      "\\b(will|would|did|do|does|can)\\s+(i|we|they|the student|this student)\\s+(pass|fail|succeed)\\b",
+      "\\b(will|would|did|do|does|can)\\s+(i|we|they|the student|this student|(?:my|our)\\s+[a-z]+)\\s+(pass|fail|succeed)\\b",
       "\\b(chance|probability|odds)\\b.*\\b(pass|fail|success|succeed)\\b",
       "\\b(pass|fail|success)\\b.*\\b(chance|probability|odds)\\b"
     ),
@@ -224,7 +224,7 @@ classifyStage47QuestionRoute = function(originalText, normalizedText, source) {
       recommendedCapability = "define_outcome_threshold",
       deterministicResponse = paste(
         "WMFM needs the outcome threshold before it can interpret pass, fail, or success.",
-        "State the rule explicitly, for example: pass means an exam mark of at least 50.",
+        "State the rule explicitly, for example: pass means a mark of at least 50.",
         "WMFM will then determine whether the current fitted model can answer the resulting question without inventing a cutoff."
       )
     ))

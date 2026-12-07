@@ -1,11 +1,11 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.53 on `master`.
+Last updated: 2026-12-07. Version 1.1.6.54 on `master`.
 
 ## Where things stand
 
 - Stage 49 (question-aware explanations and question routing) is complete and merged.
-- The full test suite passes (4,883 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean.
+- The full test suite passes (4,923 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean.
 - A complete code review was done on 2026-12-07: see [code-review-2026-12-07.md](code-review-2026-12-07.md).
 
 ## Done from the review
@@ -26,11 +26,13 @@ Last updated: 2026-12-07. Version 1.1.6.53 on `master`.
 - 1.1.6.51: L7 (no trend smoother with fewer than 10 distinct fitted values).
 - 1.1.6.52: fixed the provider-settings test that depended on `WMFM_SHOW_DEVELOPER_MODE`; GitHub Actions had failed on it since 1.1.6.41.
 - 1.1.6.53: the downloaded script now includes the predictions and contrasts the app computed (the L3 decision: James chose to add them).
+- 1.1.6.54: research questions about one individual get the full explanation plus the prediction; values written in words, fractions, percentages and ranges are understood (not a review item: James found it on the Mac).
 
 ## Next work, in priority order (from the review)
 
 1. Every item in the 2026-12-07 review is now done.
 2. Decide whether to restore the CI derivation panel (L2; removed in commit 1181d58).
+3. Editing the research question after a fit does not re-route it: the explanation and routing still use the question from the last fit until "Fit model" is pressed again, while the Model Explanation tab shows the new text. See LOG 2026-12-07 (sixteenth session).
 
 ## Notes for working on this project
 

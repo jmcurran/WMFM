@@ -167,6 +167,16 @@ and connect it to the model results.
   } else if (identical(activeFollowupPayload$category, "no_followup")) {
     activeFollowupPayload = researchPredictionPayload
   }
+  # When the question-aware contract already gives the research-question
+  # prediction and asks for it in the explanation, the follow-up prediction
+  # blocks (which tell the language model not to state the prediction) would
+  # contradict it, so they are left out.
+  researchPredictionInContract = nzchar(questionAwareExplanationBlock) &&
+    is.list(researchPredictionPayload) &&
+    identical(activeFollowupPayload, researchPredictionPayload)
+  if (isTRUE(researchPredictionInContract)) {
+    activeFollowupPayload = NULL
+  }
 
   followupQuestionBlock = buildModelFollowupPromptBlock(
     followupPayload = activeFollowupPayload,

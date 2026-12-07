@@ -9,7 +9,7 @@ testthat::test_that("gives logistic individual questions probability-first limit
 
   objective = attr(model, "wmfm_research_question_objective")
   block = buildQuestionAwareExplanationPromptBlock(model)
-  answer = prependDeterministicResearchQuestionAnswer("Supporting explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Supporting explanation.", model)
 
   testthat::expect_identical(objective$archetype, "individual_prediction")
   testthat::expect_identical(objective$predictionPayload$predictionResult$status, "ok")
@@ -31,7 +31,7 @@ testthat::test_that("gives Poisson questions expected-count limits", {
 
   objective = attr(model, "wmfm_research_question_objective")
   block = buildQuestionAwareExplanationPromptBlock(model)
-  answer = prependDeterministicResearchQuestionAnswer("Supporting explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Supporting explanation.", model)
 
   testthat::expect_identical(objective$archetype, "individual_prediction")
   testthat::expect_match(block, "expected count", ignore.case = TRUE)
@@ -56,7 +56,7 @@ testthat::test_that("compares logistic probabilities on the response scale", {
   testthat::expect_true(objective$answerPayload$difference >= -1)
   testthat::expect_true(objective$answerPayload$difference <= 1)
 
-  answer = prependDeterministicResearchQuestionAnswer("Supporting explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Supporting explanation.", model)
   testthat::expect_match(answer, "predicted probability", fixed = TRUE)
   testthat::expect_match(answer, "not guaranteed binary outcomes", fixed = TRUE)
 })
@@ -76,7 +76,7 @@ testthat::test_that("compares Poisson expected counts on the response scale", {
   testthat::expect_identical(objective$answerPayload$responseDescription, "expected_count")
   testthat::expect_gt(objective$answerPayload$rightExpectedResponse, objective$answerPayload$leftExpectedResponse)
 
-  answer = prependDeterministicResearchQuestionAnswer("Supporting explanation.", model)
+  answer = addDeterministicResearchQuestionAnswer("Supporting explanation.", model)
   testthat::expect_match(answer, "expected count", fixed = TRUE)
   testthat::expect_match(answer, "not exact future counts", fixed = TRUE)
 })

@@ -45,13 +45,14 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
 
   if (identical(objective$archetype, "individual_prediction")) {
     prediction = objective$predictionPayload$predictionResult %||% list()
+    assumedValuesInstruction = buildAssumedPredictorValuesInstruction(prediction)
     if (!identical(prediction$status, "ok")) {
       missingText = paste(objective$unsupportedOrMissing %||% character(0), collapse = ", ")
       return(paste(
         "Question-aware explanation contract:",
-        "Primary task: explain that the individual prediction cannot yet be made.",
-        paste0("Missing information: ", missingText),
-        "Do not silently substitute average or reference predictor values.",
+        "Write the full explanation of the model first: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+        paste0("A specific prediction needs values for: ", missingText, ". WMFM adds a note saying so after your explanation, so do not ask for these values yourself."),
+        "Do not invent predictor values or give a numerical prediction.",
         sep = "\n"
       ))
     }
@@ -59,14 +60,14 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
     if (identical(prediction$modelType, "glm") && identical(prediction$responseDescription, "probability")) {
       return(paste(
         "Question-aware explanation contract:",
-        "Primary task: answer the student's individual-outcome question with the fitted probability.",
-        "WMFM will place its deterministic probability answer before the language-model explanation.",
-        "A general model summary by itself does not answer this individual-outcome question.",
+        "Primary task: explain the model, then answer the student's individual-outcome question with the fitted probability.",
+        "Write the full explanation of the model first: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+        "Then answer the student's question in a final paragraph using the fitted probability below.",
+        assumedValuesInstruction,
         paste0("Resolved predictor profile: ", formatFollowupPredictorSettings(prediction$resolvedPredictorValues)),
         paste0("Deterministic fitted probability: ", formatFollowupPredictionNumber(prediction$fittedPrediction)),
         "An individual future outcome is binary; do not invent or imply a continuous prediction interval.",
         "Do not convert the probability into a pass/fail or yes/no classification unless the question supplies an explicit threshold.",
-        "Keep coefficient interpretation concise and secondary.",
         "Do not recompute, replace, contradict, or relabel the deterministic probability.",
         sep = "\n"
       ))
@@ -85,14 +86,14 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
       }
       return(paste(
         "Question-aware explanation contract:",
-        "Primary task: answer the student's future-count question with the fitted expected count.",
-        "WMFM will place its deterministic expected-count answer before the language-model explanation.",
-        "A general model summary by itself does not answer this future-count question.",
+        "Primary task: explain the model, then answer the student's future-count question with the fitted expected count.",
+        "Write the full explanation of the model first: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+        "Then answer the student's question in a final paragraph using the expected count below.",
+        assumedValuesInstruction,
         paste0("Resolved predictor profile: ", formatFollowupPredictorSettings(prediction$resolvedPredictorValues)),
         paste0("Deterministic expected count: ", formatFollowupPredictionNumber(prediction$fittedPrediction)),
         futureText,
         "An expected count is not the exact count that will occur.",
-        "Keep coefficient interpretation concise and secondary.",
         "Do not recompute, replace, contradict, or relabel the deterministic quantities.",
         sep = "\n"
       ))
@@ -105,10 +106,10 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
     }
     return(paste(
       "Question-aware explanation contract:",
-      "Primary task: answer the student's individual-prediction research question directly.",
-      "WMFM will place its deterministic numerical answer before the language-model explanation.",
-      "A general model summary by itself does not answer this individual-prediction question.",
-      "Begin with practical uncertainty; keep coefficient interpretation concise and secondary.",
+      "Primary task: explain the model, then answer the student's individual-prediction research question.",
+      "Write the full explanation of the model first: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+      "Then answer the student's question in a final paragraph: give the predicted value and the 95% prediction interval below, and say in practical terms how wide the interval is and what that means for this individual.",
+      assumedValuesInstruction,
       paste0("Resolved predictor profile: ", formatFollowupPredictorSettings(prediction$resolvedPredictorValues)),
       paste0("Deterministic fitted prediction: ", formatFollowupPredictionNumber(prediction$fittedPrediction)),
       paste0("Deterministic 95% individual prediction interval: ", intervalText),
@@ -123,7 +124,8 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
       return(paste(
         "Question-aware explanation contract:",
         "Primary task: explain what information is missing for the expected-response estimate.",
-        "Do not substitute an average profile.",
+        "Write the full explanation of the model first: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+        "WMFM adds a note on the missing values after your explanation. Do not substitute an average profile or invent values.",
         sep = "\n"
       ))
     }
@@ -143,7 +145,10 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
     }
     return(paste(
       "Question-aware explanation contract:",
-      "Primary task: answer the expected or average response question directly.",
+      "Primary task: explain the model, then answer the expected or average response question.",
+      "Write the full explanation of the model first: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+      "Then answer the question in a final paragraph using the expected response below.",
+      buildAssumedPredictorValuesInstruction(prediction),
       paste0("Resolved predictor profile: ", formatFollowupPredictorSettings(prediction$resolvedPredictorValues)),
       paste0(quantityLabel, formatFollowupPredictionNumber(prediction$fittedPrediction)),
       "Use the supplied confidence interval for the fitted mean, probability, or expected count when available.",
@@ -159,8 +164,8 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
     if (!identical(comparison$status, "ok")) {
       return(paste(
         "Question-aware explanation contract:",
-        "Primary task: explain that two complete comparison profiles are required.",
-        "Do not invent omitted predictor values.",
+        "Write the full explanation of the model first: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+        "WMFM adds a note on the missing values after your explanation. Do not invent omitted predictor values.",
         sep = "\n"
       ))
     }
@@ -187,6 +192,68 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
   ""
 }
 
+
+#' Ask, in plain words, for the predictor values a prediction needs
+#'
+#' Each numeric predictor is described with its range in the data and an
+#' example phrase the question parser understands; each factor with its
+#' groups. The request does not use `name = value` notation.
+#'
+#' @param model Fitted model object.
+#' @param missingPredictors Character vector of predictor names.
+#'
+#' @return Character scalar.
+#' @keywords internal
+#' @noRd
+buildMissingPredictorRequest = function(model, missingPredictors) {
+  mf = stats::model.frame(model)
+
+  descriptions = vapply(
+    missingPredictors,
+    function(name) {
+      column = mf[[name]]
+      levels = if (is.factor(column)) levels(column) else model$xlevels[[name]]
+      if (length(levels) > 0L) {
+        return(paste0(name, " (", formatChoiceList(levels, "or"), ")"))
+      }
+      values = suppressWarnings(as.numeric(column))
+      values = values[is.finite(values)]
+      if (!length(values)) {
+        return(name)
+      }
+      example = format(signif(stats::median(values), 2), trim = TRUE)
+      paste0(
+        name, " (from ", format(signif(min(values), 3), trim = TRUE), " to ",
+        format(signif(max(values), 3), trim = TRUE), " in these data; for example, \"",
+        tolower(name), " of ", example, "\")"
+      )
+    },
+    character(1)
+  )
+
+  paste0(
+    "To give a specific prediction, WMFM needs ",
+    if (length(missingPredictors) == 1L) "one more detail" else "more details",
+    " in your question. Add ",
+    formatChoiceList(descriptions, "and"),
+    " in your own words. WMFM does not fill in missing values for you."
+  )
+}
+
+#' Join items as "a", "a and b" or "a, b, and c"
+#'
+#' @keywords internal
+#' @noRd
+formatChoiceList = function(items, conjunction = "and") {
+  items = as.character(items)
+  if (length(items) <= 1L) {
+    return(paste(items, collapse = ""))
+  }
+  if (length(items) == 2L) {
+    return(paste(items, collapse = paste0(" ", conjunction, " ")))
+  }
+  paste0(paste(items[-length(items)], collapse = ", "), ", ", conjunction, " ", items[[length(items)]])
+}
 
 #' Build a deterministic research-question clarification
 #'
@@ -224,20 +291,7 @@ buildDeterministicResearchQuestionClarification = function(objective, model) {
   ))]
 
   if (length(missingPredictors) > 0L) {
-    missing = missingPredictors
-    missingText = if (length(missing) == 1L) {
-      missing
-    } else if (length(missing) == 2L) {
-      paste(missing, collapse = " and ")
-    } else {
-      paste0(paste(missing[-length(missing)], collapse = ", "), ", and ", missing[[length(missing)]])
-    }
-
-    return(paste0(
-      "I cannot calculate the requested result yet. Please provide ",
-      missingText,
-      ". WMFM will then use those values rather than silently substituting average or reference values."
-    ))
+    return(buildMissingPredictorRequest(model, missingPredictors))
   }
 
   if (nzchar(routeResponse)) {
@@ -247,21 +301,45 @@ buildDeterministicResearchQuestionClarification = function(objective, model) {
   "I need a more specific research question before I can determine what the fitted model should answer."
 }
 
-#' Prepend a deterministic research-question answer
+#' Research-question routes that get the full model explanation
+#'
+#' Questions on these routes get the language-model explanation. A question
+#' that needs more input or clarification still gets the explanation, followed
+#' by a note on what to supply. Other routes (out of scope, alternative
+#' analysis, analysis purpose, statistical education) get only their
+#' deterministic response.
+#'
+#' @return Character vector of route names.
+#' @keywords internal
+#' @noRd
+researchQuestionRoutesWithFullExplanation = function() {
+  c("model_answer", "explanation_preference", "needs_input", "needs_clarification")
+}
+
+#' Add the deterministic research-question answer to an explanation
+#'
+#' The language model writes the full explanation and is given the
+#' deterministic answer to include. If its text does not contain the
+#' deterministic fitted value, the deterministic answer is added at the end so
+#' the student always sees the verified result. When the question still needs
+#' predictor values, a note saying which ones is added at the end.
 #'
 #' @param explanation Character scalar language-model explanation.
 #' @param model Fitted model object.
 #'
-#' @return Character scalar with the verified research-question answer first.
+#' @return Character scalar explanation.
 #' @keywords internal
 #' @noRd
-prependDeterministicResearchQuestionAnswer = function(explanation, model) {
+addDeterministicResearchQuestionAnswer = function(explanation, model) {
   objective = attr(model, "wmfm_research_question_objective", exact = TRUE)
   if (!inherits(objective, "wmfmQuestionObjective")) {
     return(explanation)
   }
 
+  explanation = trimws(as.character(explanation %||% ""))
   answer = ""
+  checkValue = NULL
+
   if (objective$archetype %in% c("individual_prediction", "expected_response")) {
     payload = if (identical(objective$archetype, "expected_response")) objective$answerPayload else objective$predictionPayload
     prediction = payload$predictionResult %||% list()
@@ -269,6 +347,9 @@ prependDeterministicResearchQuestionAnswer = function(explanation, model) {
       modelCopy = model
       attr(modelCopy, "wmfm_model_followup_payload") = payload
       answer = buildDeterministicFollowupAnswer(model = modelCopy)
+      answer = sub("^For the follow-up question, ", "For the research question, ", answer)
+      answer = joinExplanationSentences(answer, describeAssumedPredictorValues(prediction))
+      checkValue = prediction$fittedPrediction
       threshold = suppressWarnings(as.numeric(objective$outcomeThreshold %||% NA_real_))
       if (length(threshold) == 1L && is.finite(threshold) &&
           is.numeric(prediction$fittedPrediction) && length(prediction$fittedPrediction) == 1L) {
@@ -283,24 +364,113 @@ prependDeterministicResearchQuestionAnswer = function(explanation, model) {
     }
   } else if (identical(objective$archetype, "compare_groups_or_profiles")) {
     answer = buildDeterministicResearchQuestionComparisonAnswer(objective$answerPayload, model)
+    checkValue = objective$answerPayload$difference
   }
 
-  if (!nzchar(answer) && isTRUE(objective$requiresFollowup)) {
+  if (nzchar(answer)) {
+    if (explanationMentionsNumber(explanation, checkValue)) {
+      return(explanation)
+    }
+    return(joinExplanationParagraphs(explanation, answer))
+  }
+
+  if (isTRUE(objective$requiresFollowup)) {
     clarification = buildDeterministicResearchQuestionClarification(
       objective = objective,
       model = model
     )
-    if (nzchar(clarification)) {
-      return(clarification)
-    }
+    return(joinExplanationParagraphs(explanation, clarification))
   }
 
-  if (!nzchar(answer)) {
-    return(explanation)
+  explanation
+}
+
+#' Check whether an explanation already states a number
+#'
+#' @param explanation Character scalar.
+#' @param value Numeric scalar, or `NULL`.
+#'
+#' @return Logical scalar. `FALSE` when `value` is not a finite number.
+#' @keywords internal
+#' @noRd
+explanationMentionsNumber = function(explanation, value) {
+  value = suppressWarnings(as.numeric(value))
+  if (length(value) != 1L || !is.finite(value)) {
+    return(FALSE)
   }
 
-  # A verified specialised answer is complete in its own right. Appending the
-  # general model explanation makes clarification and prediction responses
-  # repetitive and can distract from the requested result.
-  answer
+  candidates = unique(c(
+    formatFollowupPredictionNumber(value),
+    formatFollowupPredictionNumber(abs(value)),
+    format(round(value, 1), nsmall = 1, trim = TRUE),
+    format(round(abs(value), 1), nsmall = 1, trim = TRUE)
+  ))
+  any(vapply(
+    candidates,
+    function(candidate) {
+      grepl(paste0("(?<![0-9.])", escapeRegexLiteral(candidate), "(?![0-9])"), explanation, perl = TRUE)
+    },
+    logical(1)
+  ))
+}
+
+#' Describe assumed predictor values as student-facing sentences
+#'
+#' @param prediction A prediction result list.
+#'
+#' @return Character scalar; empty when nothing was assumed.
+#' @keywords internal
+#' @noRd
+describeAssumedPredictorValues = function(prediction) {
+  assumed = prediction$assumedPredictorValues %||% list()
+  explanations = vapply(assumed, function(entry) entry$explanation %||% "", character(1))
+  explanations = explanations[nzchar(explanations)]
+  if (!length(explanations)) {
+    return("")
+  }
+  sentences = paste0(toupper(substring(explanations, 1, 1)), substring(explanations, 2), ".")
+  paste(sentences, collapse = " ")
+}
+
+#' Join sentences with a space, skipping empty ones
+#'
+#' @keywords internal
+#' @noRd
+joinExplanationSentences = function(...) {
+  parts = trimws(as.character(c(...)))
+  paste(parts[nzchar(parts)], collapse = " ")
+}
+
+#' Join explanation paragraphs, skipping empty ones
+#'
+#' @keywords internal
+#' @noRd
+joinExplanationParagraphs = function(...) {
+  parts = trimws(as.character(c(...)))
+  paste(parts[nzchar(parts)], collapse = "\n\n")
+}
+
+#' Tell the language model which predictor values were assumed
+#'
+#' @param prediction A prediction result list.
+#'
+#' @return Character scalar instruction; empty when nothing was assumed.
+#' @keywords internal
+#' @noRd
+buildAssumedPredictorValuesInstruction = function(prediction) {
+  assumed = prediction$assumedPredictorValues %||% list()
+  if (!length(assumed)) {
+    return("")
+  }
+
+  descriptions = vapply(assumed, function(entry) entry$explanation %||% "", character(1))
+  descriptions = descriptions[nzchar(descriptions)]
+  if (!length(descriptions)) {
+    return("")
+  }
+
+  paste0(
+    "Assumed values: ", paste(descriptions, collapse = "; "), ". ",
+    "State this assumption plainly when you give the prediction."
+  )
 }

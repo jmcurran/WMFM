@@ -1,3 +1,16 @@
+# WMFM 1.1.6.54
+
+* A research question that asks about one individual (for example "If I attend class regularly and get a good mark in the test, will I get a good mark in the final exam?") now gets the full explanation: what is being modelled, the estimated effects with their confidence intervals, how much variation the model explains, and then the answer to the question, with the prediction and its prediction interval. Before, the explanation was replaced by one line asking for more values, or by the numerical answer alone, and the language model's explanation was thrown away.
+* WMFM reads predictor values written the way students write them, for any variable names:
+  * in words: "a good mark in the test" or "high rain" uses the predictor's upper quartile in the data, "poor" or "low" its lower quartile, and "average" or "typical" its median;
+  * as "15/20", "15 out of 20" or "75%" (a percentage is converted to the predictor's scale, taking the largest value in the data as the maximum when the scale isn't 0-1 or 0-100);
+  * as a range such as "15-18" or "between 15 and 18", which uses the midpoint.
+  Any value WMFM chooses this way is stated in the explanation, for example "WMFM used Test = 14.5, the upper quartile of Test in the data".
+* A yes/no factor is recognised from ordinary wording ("if I attend", "if we irrigated", "if I don't attend", "never"), not only from course-specific phrases. Questions about "my farm" or "our clinic" are recognised as questions about one individual, as "I" and "the student" already were.
+* When a prediction still needs a value, the explanation is followed by a request in plain words, with each predictor's range or groups and an example wording. It no longer asks for `Test = 15`.
+* The explanation prompt no longer tells the language model both to give the research-question prediction and not to state it.
+* Course-specific wording in the question parser (a predictor called "test", "attend"/"non-attend", "exam") has been replaced by general rules.
+
 # WMFM 1.1.6.53
 
 * The downloaded analysis script now includes the predictions and contrasts the app computed, so a student can rerun them.

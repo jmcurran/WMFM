@@ -228,6 +228,11 @@ computeGlmModelQuestionPrediction = function(model, followupQuestion, allowMissi
   payload$glmFamily = familyName
   payload$glmLink = linkName
   payload$responseDescription = responseDescription
+  payload$assumedPredictorValues = attr(
+    inputValidation$suppliedPredictorValues,
+    "wmfmAssumedPredictorValues",
+    exact = TRUE
+  )
   payload$extrapolationPolicy = extrapolationPolicy
   payload$extrapolationDiagnostics = extrapolationPolicy$diagnostics
   payload$extrapolationExplanation = extrapolationPolicy$explanationText

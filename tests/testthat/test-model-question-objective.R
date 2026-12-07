@@ -103,7 +103,7 @@ testthat::test_that("objective validation rejects incomplete contracts", {
 })
 
 
-testthat::test_that("vague do-well questions request predictors without inventing a threshold", {
+testthat::test_that("vague do-well questions resolve described predictors without inventing a threshold", {
   data = data.frame(
     Exam = c(42, 58, 81, 86, 35, 72),
     Test = c(9, 13, 15, 19, 8, 13),
@@ -119,8 +119,13 @@ testthat::test_that("vague do-well questions request predictors without inventin
     )
   )
 
+  prediction = objective$predictionPayload$predictionResult
   testthat::expect_identical(objective$archetype, "individual_prediction")
-  testthat::expect_true(objective$requiresFollowup)
-  testthat::expect_true(all(c("Attend", "Test") %in% objective$unsupportedOrMissing))
+  testthat::expect_false(objective$requiresFollowup)
+  testthat::expect_identical(prediction$status, "ok")
+  testthat::expect_identical(prediction$resolvedPredictorValues$Attend, "Yes")
+  # "a good mark in the test" is the upper quartile of Test, stated as an assumption.
+  testthat::expect_equal(prediction$resolvedPredictorValues$Test, unname(stats::quantile(data$Test, 0.75)))
+  testthat::expect_match(prediction$assumedPredictorValues$Test$explanation, "upper quartile", fixed = TRUE)
   testthat::expect_false("outcome_threshold" %in% objective$unsupportedOrMissing)
 })
