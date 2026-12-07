@@ -6,7 +6,15 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # The full test suite runs on all three platforms. The documentation and
+    # R CMD check steps run once, on Ubuntu.
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +28,7 @@ jobs:
             any::rcmdcheck
 
       - name: Check for stale generated documentation
+        if: runner.os == 'Linux'
         run: |
           Rscript -e 'devtools::document()'
           git status --short
@@ -27,9 +36,10 @@ jobs:
           git diff --exit-code -- NAMESPACE man
 
       - name: Run testthat suite
-        run: devtools::test()
+        run: devtools::test(stop_on_failure = TRUE)
         shell: Rscript {0}
 
       - name: Run R CMD check
+        if: runner.os == 'Linux'
         run: devtools::check(error_on = "note")
         shell: Rscript {0}

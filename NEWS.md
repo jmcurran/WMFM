@@ -1,3 +1,7 @@
+# WMFM 1.1.6.57
+
+* GitHub Actions now runs the full test suite on Windows and macOS as well as Ubuntu. The documentation check and R CMD check still run once, on Ubuntu.
+
 # WMFM 1.1.6.56
 
 * Tests: the tests that drive the whole Shiny server now skip on CRAN, where check time is limited. They take about half the suite's run time. They still run under `devtools::test()` and on GitHub Actions. One of them (loading a bundled example and fitting it) still runs on CRAN as a smoke test of the server. A CRAN-style test run now takes about 60 seconds instead of 127 on a Windows desktop.
