@@ -61,6 +61,10 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 
 * A research question asking whether an outcome will pass or succeed, without saying where the cutoff is, now gets the prediction followed by a request for the rule, worded for the data: for example "pass means Yield is at least 58", with the range of the response. Before, the request was dropped when a prediction could be made, and its example always talked about marks. A cutoff stated as "pass means Exam is at least 55" is now recognised, and the answer says whether the prediction is above or below it.
 
+# WMFM 1.1.6.63
+
+* A research question asking how the response is "related" to a predictor (for example "How is the chance of a manual transmission related to weight?") gets the full explanation. Before, "related" was not recognised as relationship wording, so the question was treated as a request for a fitted value and asked for the predictor.
+
 # WMFM 1.1.6.62
 
 * General research questions that mention an expected value or an average are no longer treated as requests for a fitted value at particular predictor values. Sixteen bundled examples were affected, including "Does the expected number of oysters appear to differ between the study sites?", "Can we predict the price of diamonds on the basis of weight?" and "Do heavier cars ... tend to have lower fuel efficiency, on average?". These got the explanation followed by a request for values that the question never needed (or, in some cases, only the request). Questions asking whether a response differs, how it changes as a predictor increases, what it tends to do, or whether it can be predicted at all, now get the full explanation. A question that states values, or is about the asker, still gets a prediction.

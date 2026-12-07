@@ -216,7 +216,7 @@ classifyResearchQuestionArchetype = function(normalizedText, route, predictionPa
   }
 
   if (grepl(
-      "\\b(effect|association|relationship|differ(?:s|ed|ent)?|change in|increase in|decrease in|impact|matter(?:s|ed)?|after allowing for|adjusted for|controlling for|holding .* constant)\\b",
+      "\\b(effect|association|relationship|relate[sd]?|differ(?:s|ed|ent)?|change in|increase in|decrease in|impact|matter(?:s|ed)?|after allowing for|adjusted for|controlling for|holding .* constant)\\b",
       normalizedText,
       perl = TRUE
     )) {

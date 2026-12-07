@@ -116,7 +116,7 @@ isPredictionShapedResearchQuestion = function(researchQuestion) {
     text,
     perl = TRUE
   )
-  hasAssociationOnly = grepl("\\b(relationship|relate|associated|association|increase as|decrease as|difference between|differ|differs|differed|different|evidence of a difference|explain the relationship|how does .* change|as .*\\b(increase|increases|decrease|decreases|change|changes|vary|varies)\\b)\\b", text, perl = TRUE)
+  hasAssociationOnly = grepl("\\b(relationship|relate|relates|related|associated|association|increase as|decrease as|difference between|differ|differs|differed|different|evidence of a difference|explain the relationship|how does .* change|as .*\\b(increase|increases|decrease|decreases|change|changes|vary|varies)\\b)\\b", text, perl = TRUE)
 
   # "Can we predict price on the basis of weight?" asks whether the model can
   # predict, not for a particular prediction, unless the question gives values

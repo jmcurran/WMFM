@@ -43,7 +43,8 @@ test_that("questions about how the response changes are not requests for a fitte
     "Do heavier cars and cars with more horsepower tend to have lower fuel efficiency, on average?",
     "How does the expected fuel efficiency change as weight increases?",
     "Can we predict fuel efficiency on the basis of weight and horsepower?",
-    "Does the expected fuel efficiency differ between heavy and light cars?"
+    "Does the expected fuel efficiency differ between heavy and light cars?",
+    "How is the expected fuel efficiency related to weight?"
   )) {
     objective = buildResearchQuestionObjective(model, question)
     expect_false(objective$archetype %in% c("expected_response", "individual_prediction"), label = question)
