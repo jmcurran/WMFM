@@ -37,7 +37,7 @@ Done:
 - 50.1 (1.1.6.56-57): tests that drive the whole server skip on CRAN (one smoke test stays); CRAN-style test time 128 s -> 58 s, full `--as-cran` check 4 min 42 s -> 3 min 24 s (1.1.4: 2 min 57 s). GitHub Actions runs the test suite on Ubuntu, Windows and macOS; docs check and R CMD check on Ubuntu only.
 - 50.2 (1.1.6.58): user-facing 1.2.0 NEWS entry (development entries kept below it), README "Getting started", updated Description.
 - 50.3 (1.1.6.59-63): fixes found while preparing the acceptance checklist: average-response questions, the pass/success threshold request, the GLM computation note in student answers, 16 bundled examples' general research questions that asked for predictor values (a Stage 49 regression), and "related to" wording. Acceptance checklist: [release-1.2.0-acceptance-checklist.md](release-1.2.0-acceptance-checklist.md).
-- Platform checks: local `--as-cran` OK on R 4.6.1 and 4.5.3. Win-builder (R-devel, R-release) and mac-builder submitted for 1.1.6.63.
+- Platform checks: local `--as-cran` OK on R 4.6.1 and 4.5.3. Mac-builder (R 4.6.1, macOS arm64) for 1.1.6.63: Status OK, tests 38 s. Win-builder (R-devel, R-release) submitted for 1.1.6.63; results go to the maintainer email.
 
 Next:
 1. James runs the acceptance checklist with real providers. Any failure is fixed as its own build.
