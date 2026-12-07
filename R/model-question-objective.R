@@ -216,14 +216,24 @@ classifyResearchQuestionArchetype = function(normalizedText, route, predictionPa
   }
 
   if (grepl(
-      "\\b(effect|association|relationship|change in|increase in|decrease in|impact|matter(?:s|ed)?|after allowing for|adjusted for|controlling for|holding .* constant)\\b",
+      "\\b(effect|association|relationship|differ(?:s|ed|ent)?|change in|increase in|decrease in|impact|matter(?:s|ed)?|after allowing for|adjusted for|controlling for|holding .* constant)\\b",
       normalizedText,
       perl = TRUE
     )) {
     return("estimate_or_interpret_effect")
   }
 
-  if (grepl("\\b(expected|average|mean|probability|expected count|expected response)\\b", normalizedText, perl = TRUE)) {
+  # "on average" or "expected" in a question about how the response tends to
+  # change ("Do heavier cars tend to have lower fuel efficiency, on average?",
+  # "How does expected frequency change as magnitude increases?") is not a
+  # request for a fitted value at particular predictor values.
+  asksHowResponseChanges = grepl(
+    "\\btends? to\\b|\\bhow (?:does|do) .* change\\b|\\bas [a-z ]+ (?:increases?|decreases?|changes?|rises?|falls?)\\b",
+    normalizedText,
+    perl = TRUE
+  )
+  if (!asksHowResponseChanges &&
+      grepl("\\b(expected|average|mean|probability|expected count|expected response)\\b", normalizedText, perl = TRUE)) {
     return("expected_response")
   }
 

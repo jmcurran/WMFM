@@ -116,7 +116,18 @@ isPredictionShapedResearchQuestion = function(researchQuestion) {
     text,
     perl = TRUE
   )
-  hasAssociationOnly = grepl("\\b(relationship|relate|associated|association|increase as|decrease as|difference between|evidence of a difference|explain the relationship|how does .* change|as .*\\b(increase|increases|decrease|decreases|change|changes|vary|varies)\\b)\\b", text, perl = TRUE)
+  hasAssociationOnly = grepl("\\b(relationship|relate|associated|association|increase as|decrease as|difference between|differ|differs|differed|different|evidence of a difference|explain the relationship|how does .* change|as .*\\b(increase|increases|decrease|decreases|change|changes|vary|varies)\\b)\\b", text, perl = TRUE)
 
-  hasPredictionVerb && !hasAssociationOnly
+  # "Can we predict price on the basis of weight?" asks whether the model can
+  # predict, not for a particular prediction, unless the question gives values
+  # or is about the asker.
+  asksAboutPredictiveAbility = grepl(
+    "\\b(?:can|could)\\s+(?:we|you|one|it|the model|this model|[a-z]+)\\s+(?:be used to\\s+)?predict\\b|\\bhow well\\b|\\bpossible to predict\\b",
+    text,
+    perl = TRUE
+  ) &&
+    !grepl("[0-9]", text) &&
+    !grepl("\\b(?:i|me|my|our)\\b", text, perl = TRUE)
+
+  hasPredictionVerb && !hasAssociationOnly && !asksAboutPredictiveAbility
 }

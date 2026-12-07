@@ -36,7 +36,7 @@ computeResearchQuestionProfileComparison = function(model, researchQuestion) {
   }
 
   question = trimws(as.character(researchQuestion %||% ""))
-  pieces = strsplit(question, "(?i)\\b(?:versus|vs\\.?|compared with|compared to)\\b", perl = TRUE)[[1]]
+  pieces = strsplit(question, "(?i)\\b(?:versus|vs\\.?|compared? with|compared? to|compares (?:with|to))\\b", perl = TRUE)[[1]]
   pieces = trimws(pieces)
 
   if (length(pieces) != 2L) {
