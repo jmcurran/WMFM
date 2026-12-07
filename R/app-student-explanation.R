@@ -1260,7 +1260,15 @@ registerStudentExplanationObservers = function(input, output, session, rv, model
     }
   }, ignoreInit = TRUE)
 
+  # Clear the student's explanation when the model is refitted, but not when
+  # only the questions attached to it change.
+  lastStudentFitToken = NULL
   shiny::observeEvent(modelFit(), {
+    fitToken = attr(modelFit(), "wmfm_fit_token", exact = TRUE)
+    if (!is.null(fitToken) && identical(fitToken, lastStudentFitToken)) {
+      return(NULL)
+    }
+    lastStudentFitToken <<- fitToken
     shiny::updateTextAreaInput(session, "studentExplanationText", value = "")
     studentExplanationGrade(NULL)
     studentExplanationStatus("")

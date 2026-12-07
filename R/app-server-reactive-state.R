@@ -37,6 +37,7 @@ createAppServerReactiveState = function() {
     availableOllamaModels = providerDefaults$ollamaModel,
     userDatasetContext = "",
     researchQuestion = "",
+    modelFitCount = 0L,
     modelFollowupQuestion = "",
     explanationPromptDiagnostics = NULL,
     analysisRecipe = NULL,

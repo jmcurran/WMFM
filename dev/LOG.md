@@ -2,6 +2,16 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (seventeenth session): question edits after a fit, version 1.1.6.55
+
+- Pushed 1.1.6.54.
+- **Fix:** the questions were routed only in the `fit_btn` observer, so editing them afterwards left the model's route/objective/follow-up payload (and the script's predictions) on the old questions while the Model Explanation tab showed the new text.
+- New `R/model-question-apply.R`: `attachResearchQuestionToModel()`, `buildModelFollowupPayload()`, `attachFollowupQuestionToModel()`, `applyModelQuestions()` (also returns the prompt diagnostics) and `modelQuestionsChanged()`. The fit observer and `runModel()` both use them, replacing two copies of the six-step follow-up pipeline. The model now also carries `wmfm_research_question_raw` (the unescaped text) for comparison.
+- `registerFitModelObservers()` has a debounced (800 ms) observer on both question inputs. If a model is fitted and the questions differ from the model's, it re-applies them to the same fit, replaces the recipe's question predictions (`replaceAnalysisRecipeQuestionPredictions()`), clears the explanation, provenance, audit, tutor and message, and calls `modelFit()` with the updated model.
+- `modelFit()` changing used to reset contrasts and the student's written explanation. Each fit now gets a `wmfm_fit_token` (`rv$modelFitCount`), and those two observers reset only when the token changes, so a question edit keeps them and a refit still clears them.
+- New `test-app-server-question-edits.R`: helper tests plus `testServer` flows (`session$elapse()` for the debounce): research edit, follow-up edit, unchanged question, refit still resets.
+- Full suite passes (4,951 expectations, 3 skipped on Windows; developer-mode variable unset).
+
 ## 2026-12-07 (sixteenth session): full explanations for prediction research questions, version 1.1.6.54
 
 - Pushed 1.1.6.53; CI passed.

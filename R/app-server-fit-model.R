@@ -19,6 +19,52 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
   }, ignoreInit = FALSE)
 
   # -------------------------------------------------------------------
+  # Re-route the questions when they are edited after a fit
+  # -------------------------------------------------------------------
+  # The questions are routed when the model is fitted. If the student edits
+  # either one afterwards, route them again (the fitted model is unchanged)
+  # and clear the explanation, which answered the old questions. Debounced so
+  # this happens once the student pauses typing, not on every key press.
+  editedQuestions = shiny::debounce(
+    reactive(list(
+      research = trimws(input$researchQuestion %||% ""),
+      followup = trimws(input$modelFollowupQuestion %||% "")
+    )),
+    millis = 800
+  )
+
+  observeEvent(editedQuestions(), {
+    m = modelFit()
+    questions = editedQuestions()
+    if (is.null(m) || !modelQuestionsChanged(m, questions$research, questions$followup)) {
+      return(NULL)
+    }
+
+    questionResult = applyModelQuestions(
+      model = m,
+      researchQuestion = questions$research,
+      followupQuestion = questions$followup
+    )
+    rv$explanationPromptDiagnostics = questionResult$promptDiagnostics
+    if (!is.null(rv$analysisRecipe)) {
+      rv$analysisRecipe = replaceAnalysisRecipeQuestionPredictions(
+        recipe = rv$analysisRecipe,
+        model = questionResult$model,
+        researchQuestion = questions$research,
+        followupPayload = attr(questionResult$model, "wmfm_model_followup_payload", exact = TRUE)
+      )
+    }
+
+    rv$modelExplanation = NULL
+    rv$modelExplanationProvenance = NULL
+    rv$modelExplanationAudit = NULL
+    rv$modelExplanationTutor = NULL
+    rv$modelExplanationMessage = NULL
+
+    modelFit(questionResult$model)
+  }, ignoreInit = TRUE)
+
+  # -------------------------------------------------------------------
   # Helper: formula checker
   # -------------------------------------------------------------------
   checkFormula = function(env = parent.frame()) {
@@ -219,59 +265,21 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
       return(NULL)
     }
 
-    researchQuestion = gsub("\"", "\\\"", researchQuestionRaw, fixed = TRUE)
-    attr(m, "wmfm_research_question") = researchQuestion
-    attr(m, "wmfm_research_question_route") = buildResearchQuestionRoute(
-      model = m,
-      researchQuestion = researchQuestionRaw
-    )
-    researchQuestionObjective = buildResearchQuestionObjective(
-      model = m,
-      researchQuestion = researchQuestionRaw
-    )
-    attr(m, "wmfm_research_question_objective") = researchQuestionObjective
     followupQuestion = trimws(input$modelFollowupQuestion %||% rv$modelFollowupQuestion %||% "")
-    followupClassification = classifyAndRouteModelFollowupQuestion(
-      followupQuestion = followupQuestion,
-      model = m
-    )
-    followupClassification = enrichFollowupPayloadWithLmPrediction(
+    questionResult = applyModelQuestions(
       model = m,
-      followupPayload = followupClassification
+      researchQuestion = researchQuestionRaw,
+      followupQuestion = followupQuestion
     )
-    followupClassification = enrichFollowupPayloadWithObservationResiduals(
-      model = m,
-      followupPayload = followupClassification
-    )
-    followupClassification = enrichFollowupPayloadWithComparableObservations(
-      model = m,
-      followupPayload = followupClassification
-    )
-    followupClassification = enrichFollowupPayloadWithUnitChange(
-      model = m,
-      followupPayload = followupClassification
-    )
-    followupClassification = enrichFollowupPayloadWithAdjustmentComparison(
-      model = m,
-      followupPayload = followupClassification
-    )
-    followupClassification = attachQuestionRouteToModelFollowupPayload(
-      followupQuestion = followupQuestion,
-      followupPayload = followupClassification,
-      model = m
-    )
-    attr(m, "wmfm_model_followup_question") = followupClassification$originalText
-    attr(m, "wmfm_model_followup_payload") = followupClassification
-    promptPreview = lmToExplanationPrompt(m)
-    rv$explanationPromptDiagnostics = list(
-      researchQuestionObjective = researchQuestionObjective,
-      followupText = followupClassification$originalText %||% "",
-      followupPayload = followupClassification,
-      assembledPrompt = promptPreview,
-      hasFollowupInPrompt = grepl("Follow-up model question", promptPreview, fixed = TRUE),
-      hasPredictionPayloadInPrompt = grepl("WMFM deterministic prediction payload", promptPreview, fixed = TRUE),
-      hasSeparateFollowupParagraphInstruction = grepl("separate paragraph after the main research-question answer", promptPreview, fixed = TRUE)
-    )
+    m = questionResult$model
+    followupClassification = attr(m, "wmfm_model_followup_payload", exact = TRUE)
+    rv$explanationPromptDiagnostics = questionResult$promptDiagnostics
+
+    # Each fit gets its own token. Observers that reset work tied to a fit
+    # (contrasts, the student's written explanation) compare tokens, so they
+    # do not reset when only the questions change.
+    rv$modelFitCount = (rv$modelFitCount %||% 0L) + 1L
+    attr(m, "wmfm_fit_token") = rv$modelFitCount
 
     rv$analysisRecipe = buildAnalysisRecipeFromFit(
       model = m,

@@ -674,8 +674,15 @@ registerContrastObservers = function(input, output, session, rv, modelFit, contr
     )
   }, ignoreInit = TRUE)
   
-  # Reset contrasts when the model is reset/refit
+  # Reset contrasts when the model is refitted, but not when only the
+  # questions attached to it change (they do not affect contrasts).
+  lastContrastFitToken = NULL
   observeEvent(modelFit(), {
+    fitToken = attr(modelFit(), "wmfm_fit_token", exact = TRUE)
+    if (!is.null(fitToken) && identical(fitToken, lastContrastFitToken)) {
+      return(NULL)
+    }
+    lastContrastFitToken <<- fitToken
     contrastPairs(character(0))
     contrastResultText("")
   })

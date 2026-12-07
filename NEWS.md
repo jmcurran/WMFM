@@ -1,3 +1,8 @@
+# WMFM 1.1.6.55
+
+* Editing the research question or the follow-up question after fitting now takes effect straight away, without refitting. Before, the questions were only read when "Fit model" was pressed, so "Generate explanation" answered the old question while the Model Explanation tab showed the new one. Now, about a second after the student stops typing, WMFM routes the new questions, clears the explanation that answered the old ones (the student generates a new one), and updates the predictions in the downloadable script. Contrasts and the student's own written explanation are kept; they are still cleared when the model is refitted.
+* Internal: the app and `runModel()` share one function for attaching the questions to a fitted model (`R/model-question-apply.R`) instead of repeating the routing steps.
+
 # WMFM 1.1.6.54
 
 * A research question that asks about one individual (for example "If I attend class regularly and get a good mark in the test, will I get a good mark in the final exam?") now gets the full explanation: what is being modelled, the estimated effects with their confidence intervals, how much variation the model explains, and then the answer to the question, with the prediction and its prediction interval. Before, the explanation was replaced by one line asking for more values, or by the numerical answer alone, and the language model's explanation was thrown away.

@@ -232,17 +232,8 @@ runModel = function(
     researchQuestion = trimws(researchQuestion)
 
     if (nzchar(researchQuestion)) {
-      researchQuestionEscaped = gsub("\"", "\\\"", researchQuestion, fixed = TRUE)
-      attr(model, "wmfm_research_question") = researchQuestionEscaped
-      attr(model, "wmfm_research_question_route") = buildResearchQuestionRoute(
-        model = model,
-        researchQuestion = researchQuestion
-      )
-      researchQuestionObjective = buildResearchQuestionObjective(
-        model = model,
-        researchQuestion = researchQuestion
-      )
-      attr(model, "wmfm_research_question_objective") = researchQuestionObjective
+      model = attachResearchQuestionToModel(model, researchQuestion)
+      researchQuestionObjective = attr(model, "wmfm_research_question_objective", exact = TRUE)
     }
   }
 
@@ -251,37 +242,8 @@ runModel = function(
     followupQuestion = trimws(followupQuestion)
 
     if (nzchar(followupQuestion)) {
-      followupPayload = classifyAndRouteModelFollowupQuestion(
-        followupQuestion = followupQuestion,
-        model = model
-      )
-      followupPayload = enrichFollowupPayloadWithLmPrediction(
-        model = model,
-        followupPayload = followupPayload
-      )
-      followupPayload = enrichFollowupPayloadWithObservationResiduals(
-        model = model,
-        followupPayload = followupPayload
-      )
-      followupPayload = enrichFollowupPayloadWithComparableObservations(
-        model = model,
-        followupPayload = followupPayload
-      )
-      followupPayload = enrichFollowupPayloadWithUnitChange(
-        model = model,
-        followupPayload = followupPayload
-      )
-      followupPayload = enrichFollowupPayloadWithAdjustmentComparison(
-        model = model,
-        followupPayload = followupPayload
-      )
-      followupPayload = attachQuestionRouteToModelFollowupPayload(
-        followupQuestion = followupQuestion,
-        followupPayload = followupPayload,
-        model = model
-      )
-      attr(model, "wmfm_model_followup_question") = followupPayload$originalText
-      attr(model, "wmfm_model_followup_payload") = followupPayload
+      model = attachFollowupQuestionToModel(model, followupQuestion)
+      followupPayload = attr(model, "wmfm_model_followup_payload", exact = TRUE)
       followupDiagnostics = list(
         followupText = followupPayload$originalText %||% "",
         followupPayload = followupPayload

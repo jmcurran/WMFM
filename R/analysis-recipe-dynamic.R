@@ -143,6 +143,28 @@ addAnalysisRecipeQuestionPredictions = function(recipe, model, researchQuestion 
   recipe
 }
 
+#' Replace the question predictions in an analysis recipe
+#'
+#' Used when the questions are edited after a fit: the predictions recorded
+#' for the old questions are removed and those for the new ones added.
+#'
+#' @inheritParams addAnalysisRecipeQuestionPredictions
+#'
+#' @return An updated `wmfmAnalysisRecipe` object.
+#'
+#' @keywords internal
+#' @noRd
+replaceAnalysisRecipeQuestionPredictions = function(recipe, model, researchQuestion = "", followupPayload = NULL) {
+  validateAnalysisRecipe(recipe)
+  recipe = updateAnalysisRecipeSection(recipe, "predictions", list())
+  addAnalysisRecipeQuestionPredictions(
+    recipe = recipe,
+    model = model,
+    researchQuestion = researchQuestion,
+    followupPayload = followupPayload
+  )
+}
+
 #' Add a completed contrast to an analysis recipe
 #'
 #' A contrast whose code is identical to one already in the recipe is not
