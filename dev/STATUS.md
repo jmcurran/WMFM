@@ -1,11 +1,11 @@
 # WMFM status
 
-Last updated: 2026-12-07. Version 1.1.6.55 on `master`.
+Last updated: 2026-12-08. Version 1.1.6.63 on `master`. Preparing the CRAN release 1.2.0 (Stage 50).
 
 ## Where things stand
 
 - Stage 49 (question-aware explanations and question routing) is complete and merged.
-- The full test suite passes (4,951 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check` is clean.
+- The full test suite passes (5,052 expectations; 3 file-permission tests skip on Windows and run on CI) and `R CMD check --as-cran` is clean on R 4.6.1 and R 4.5.3 (Windows).
 - A complete code review was done on 2026-12-07: see [code-review-2026-12-07.md](code-review-2026-12-07.md).
 
 ## Done from the review
@@ -29,9 +29,25 @@ Last updated: 2026-12-07. Version 1.1.6.55 on `master`.
 - 1.1.6.54: research questions about one individual get the full explanation plus the prediction; values written in words, fractions, percentages and ranges are understood (not a review item: James found it on the Mac).
 - 1.1.6.55: editing either question after a fit re-routes it and clears the stale explanation.
 
-## Next work, in priority order (from the review)
+## Stage 50: CRAN release 1.2.0
 
-1. Every item in the 2026-12-07 review is now done, and no decisions are open. (The CI derivation panel question from L2 is closed: the panel was replaced by the drill-down design, which is still in the app.)
+The last CRAN release is 1.1.4 (published 2026-07-23), from commit 0af9825, now tagged `v1.1.4`. The release brief, decisions and stocktake are in `LOG.md` (2026-12-08).
+
+Done:
+- 50.1 (1.1.6.56-57): tests that drive the whole server skip on CRAN (one smoke test stays); CRAN-style test time 128 s -> 58 s, full `--as-cran` check 4 min 42 s -> 3 min 24 s (1.1.4: 2 min 57 s). GitHub Actions runs the test suite on Ubuntu, Windows and macOS; docs check and R CMD check on Ubuntu only.
+- 50.2 (1.1.6.58): user-facing 1.2.0 NEWS entry (development entries kept below it), README "Getting started", updated Description.
+- 50.3 (1.1.6.59-63): fixes found while preparing the acceptance checklist: average-response questions, the pass/success threshold request, the GLM computation note in student answers, 16 bundled examples' general research questions that asked for predictor values (a Stage 49 regression), and "related to" wording. Acceptance checklist: [release-1.2.0-acceptance-checklist.md](release-1.2.0-acceptance-checklist.md).
+- Platform checks: local `--as-cran` OK on R 4.6.1 and 4.5.3. Win-builder (R-devel, R-release) and mac-builder submitted for 1.1.6.63.
+
+Next:
+1. James runs the acceptance checklist with real providers. Any failure is fixed as its own build.
+2. Confirm the win-builder and mac-builder results, and the first GitHub Actions run on all three platforms (needs a push).
+3. Release candidate: version 1.2.0, `devtools::document()`, build, `--as-cran` check of that exact tarball, install from it, checksum, `cran-comments.md`, readiness report. Reverse dependencies: none on CRAN (confirm at the time).
+4. Submission target 18 December 2026 (CRAN usually closes late December to early January); January if anything substantive comes up. After acceptance: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
+
+Later (not for 1.2.0):
+- Move the configuration file from `~/.wmfm` to `tools::R_user_dir("WMFM", "config")`, with migration of existing files.
+- Follow-up questions are recognised as predictions only with "predict"/"predicted"; research questions accept more wording. Consider sharing the research-question parser.
 
 ## Notes for working on this project
 

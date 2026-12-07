@@ -2,6 +2,22 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-08 (nineteenth session): CRAN 1.2.0 preparation, Stage 50.1-50.3, versions 1.1.6.56-63
+
+- James's release brief (drafted with ChatGPT): prepare 1.2.0 for CRAN; no new features; no CRAN submission without approval; decisions below.
+- **Stocktake (read-only):** CRAN has 1.1.4, published 2026-07-23; its tarball matches commit 0af9825 exactly (8d63205 has the same tree). CRAN results for 1.1.4: OK on all 13 flavours, check times 68-569 s. Since 1.1.4: 55 commits, dependencies and R >= 4.1.0 unchanged, one new export (`removeWmfmConfigCredential()`), `runModel()` gains two arguments at the end. No API breaks; behaviour changes are the formula/derived-variable checks, aliased-model rejection, deployment detection and the cache key. Local `--as-cran` of 1.1.6.55: OK, tests 128 s against 40 s for 1.1.4 on the same machine. 15 test files that drive the server with `testServer()` took 68 of 127 s.
+- **Decisions (James):** `skip_on_cran()` for the whole-server tests, keeping one smoke test; win-builder and mac-builder allowed; target 18 December, else January; config folder stays in `~/.wmfm` for now; tag 0af9825 as `v1.1.4` (done, pushed); `v1.2.0` after CRAN accepts; extend CI to Windows and macOS if simple.
+- **50.1:** `withAppTestServer(expr, onCran = FALSE)` calls `skip_on_cran()`; "a bundled example loads and fits" keeps `onCran = TRUE`. CRAN-style tests 60 s. CI: a 3-OS matrix for `devtools::test()`; the docs check and `R CMD check` stay on Ubuntu.
+- **50.2:** 1.2.0 NEWS entry grouped by area for users; README Getting started; Description now mentions students' own explanations, deterministic answers and the script. NEWS still parses with `tools:::.build_news_db_from_package_NEWS_md()`.
+- **50.3:** worked out the checklist's expected numbers in base R, then ran WMFM's deterministic answers without a language model. They agreed where WMFM answered, but the dry run found problems, each fixed as its own build:
+  - 1.1.6.59: "What is the average <response> for ...?" was not read as asking for a fitted value, so every predictor was reported missing.
+  - 1.1.6.60: a pass/success question with no cutoff dropped the request for the rule when a prediction could be made, and the route's example always said "a mark". The request now follows the answer and uses the response's name and range (`buildOutcomeThresholdRequest()`); a cutoff the objective reads counts as supplied.
+  - 1.1.6.61: the GLM "Computed with stats::predict(...)" note reached student answers (also in 1.1.4); it is now `payload$computationNote`.
+  - 1.1.6.62: since Stage 49, 16 bundled examples' general research questions (Oysters, Quakes, Diamonds, Mtcars) asked the student for predictor values, because "expected", "average" or "predict" made them requests for a fitted value. Fixed for "differ/different", "tend to", "how does ... change", "as X increases" and "can we predict ... (no values, not about the asker)". A first attempt put "tend to" in the effect pattern, which moved 18 correctly routed questions to a different archetype; it was narrowed to the expected-response fallback, so only the 16 broken questions change. "compare with" now splits comparisons. New `test-example-research-questions.R` routes every bundled example's research question (skipped on CRAN).
+  - 1.1.6.63: "related to" was not relationship wording.
+- Checks: `--as-cran` OK on R 4.6.1 (3 min 24 s) and R 4.5.3 (3 min 30 s) for 1.1.6.58; full suite at 1.1.6.63: 5,052 expectations, 3 skipped. Win-builder (devel, release) and mac-builder uploads of 1.1.6.63.
+- Known limitations recorded in the checklist: follow-up prediction wording (unchanged since 1.1.4), predictor names must be used, odds questions, comparison wording.
+
 ## 2026-12-08 (eighteenth session): CI derivation panel decision closed
 
 - Pushed 1.1.6.55; CI passed (as it did for 1.1.6.54).
