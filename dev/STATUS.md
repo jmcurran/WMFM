@@ -31,8 +31,7 @@ Last updated: 2026-12-07. Version 1.1.6.55 on `master`.
 
 ## Next work, in priority order (from the review)
 
-1. Every item in the 2026-12-07 review is now done.
-2. Decide whether to restore the CI derivation panel (L2; removed in commit 1181d58).
+1. Every item in the 2026-12-07 review is now done, and no decisions are open. (The CI derivation panel question from L2 is closed: the panel was replaced by the drill-down design, which is still in the app.)
 
 ## Notes for working on this project
 

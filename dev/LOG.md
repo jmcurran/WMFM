@@ -2,6 +2,11 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-08 (eighteenth session): CI derivation panel decision closed
+
+- Pushed 1.1.6.55; CI passed (as it did for 1.1.6.54).
+- Closed the last open decision (L2). Commit 1181d58 dropped the old all-at-once CI derivation panel, and commit 7127d21 (same day, 9 April 2026) deliberately replaced it with the drill-down design still in the Confidence intervals tab: a row selector ("Explain one interval"), a collapsed teaching note and a collapsed variance-covariance matrix. The deleted `renderModelConfidenceIntervalDetailsUi()` belonged to the old design. James agreed to close it; no code change, so no version bump.
+
 ## 2026-12-07 (seventeenth session): question edits after a fit, version 1.1.6.55
 
 - Pushed 1.1.6.54.
