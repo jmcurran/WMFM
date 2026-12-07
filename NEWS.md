@@ -1,3 +1,7 @@
+# WMFM 1.1.6.56
+
+* Tests: the tests that drive the whole Shiny server now skip on CRAN, where check time is limited. They take about half the suite's run time. They still run under `devtools::test()` and on GitHub Actions. One of them (loading a bundled example and fitting it) still runs on CRAN as a smoke test of the server. A CRAN-style test run now takes about 60 seconds instead of 127 on a Windows desktop.
+
 # WMFM 1.1.6.55
 
 * Editing the research question or the follow-up question after fitting now takes effect straight away, without refitting. Before, the questions were only read when "Fit model" was pressed, so "Generate explanation" answered the old question while the Model Explanation tab showed the new one. Now, about a second after the student stops typing, WMFM routes the new questions, clears the explanation that answered the old ones (the student generates a new one), and updates the predictions in the downloadable script. Contrasts and the student's own written explanation are kept; they are still cleared when the model is refitted.

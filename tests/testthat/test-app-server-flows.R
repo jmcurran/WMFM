@@ -172,7 +172,7 @@ test_that("a bundled example loads and fits", {
                researchQuestion = rv$researchQuestion %||% "What does the model show?")
     expect_false(is.null(modelFit()))
     expect_identical(attr(modelFit(), "wmfm_example_name"), exampleName)
-  })
+  }, onCran = TRUE)
 
   expect_length(appTestNotifications(state, "error"), 0)
 })

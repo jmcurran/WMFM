@@ -121,7 +121,16 @@ appTestFit = function(session, formula, modelType = "lm", clicks = 1L,
 # and never runs. shiny::testServer() attaches shiny, which masks
 # WMFM::runExample() for every later test file, so detach it again afterwards
 # if it was not attached before.
-withAppTestServer = function(expr) {
+#
+# Driving the whole server is slow (about half the suite's run time), so these
+# tests skip on CRAN, where check time is limited. They still run under
+# devtools::test() and on GitHub Actions, which set NOT_CRAN=true. Pass
+# `onCran = TRUE` to keep a test on CRAN as a smoke test of the server.
+withAppTestServer = function(expr, onCran = FALSE) {
+  if (!isTRUE(onCran)) {
+    testthat::skip_on_cran()
+  }
+
   wasAttached = "package:shiny" %in% search()
   if (!wasAttached) {
     suppressWarnings(suppressPackageStartupMessages(library(shiny)))
