@@ -1,3 +1,10 @@
+# WMFM 1.1.6.53
+
+* The downloaded analysis script now includes the predictions and contrasts the app computed, so a student can rerun them.
+  * Predictions: when the research question or the follow-up question asks for a prediction that the app answers, the script has a "Predictions" section that rebuilds it with `predict()`. Linear models give the confidence interval for the mean, plus the prediction interval when one was asked for. A transformed response (for example `log(mpg)`) is back-transformed to the original scale, as in the app. GLM intervals are built on the link scale and then transformed to the probability, odds or expected-count scale, so the script gives the same numbers as the app.
+  * Contrasts: each contrast computed on the Contrasts tab adds a section to the script. The section builds the contrast from the weights and the design matrix, uses the same standard or robust (sandwich) standard errors, and shows the mean ratio, odds ratio or ratio of typical means where the app does. Computing the same contrast again does not add a second copy.
+  * Names that are not valid R names (such as `study group`) are backquoted in the generated data frames.
+
 # WMFM 1.1.6.52
 
 * Tests: the provider-settings UI test now sets `WMFM_SHOW_DEVELOPER_MODE` itself, so it no longer depends on the machine's environment. It had passed locally (where the variable is set) but failed on GitHub Actions since 1.1.6.41. A new test checks that developer diagnostics are left out of the UI when the variable is unset.

@@ -284,6 +284,12 @@ registerFitModelObservers = function(input, output, session, rv, modelFit, reset
       orderedFactorVariables = orderedFactorVars,
       responseTransformationMode = input$responseTransformationMode %||% "both"
     )
+    rv$analysisRecipe = addAnalysisRecipeQuestionPredictions(
+      recipe = rv$analysisRecipe,
+      model = m,
+      researchQuestion = researchQuestionRaw,
+      followupPayload = followupClassification
+    )
 
     modelFit(m)
 

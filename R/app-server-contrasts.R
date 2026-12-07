@@ -703,7 +703,23 @@ registerContrastObservers = function(input, output, session, rv, modelFit, contr
       hcType = hcType,
       level = 0.95
     )
-  
+
+    if (!is.null(rv$analysisRecipe)) {
+      rv$analysisRecipe = addAnalysisRecipeContrast(
+        recipe = rv$analysisRecipe,
+        label = label,
+        codeLines = buildAnalysisRecipeContrastCode(
+          model = m,
+          newData = newData,
+          weights = weights,
+          label = label,
+          ciType = ciType,
+          hcType = hcType,
+          level = 0.95
+        )
+      )
+    }
+
     isGlm = inherits(m, "glm")
     link = if (isGlm) family(m)$link else "identity"
     # ---- Step 1: detect common response transformations (lm only) ----

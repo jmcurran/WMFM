@@ -2,6 +2,16 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-07 (fifteenth session): predictions and contrasts in the script, version 1.1.6.53
+
+- Pushed 1.1.6.52; CI passed (the first green run since 1.1.6.41).
+- James asked for the predictions and contrasts to be added to the downloaded script (the open L3 decision).
+- **Predictions:** after a fit, `addAnalysisRecipeQuestionPredictions()` records the research-question prediction (`buildResearchQuestionPredictionPayload()`) and the follow-up prediction, but only when the app computed them (`status == "ok"`). The data frame uses `completedPredictorValues`, which are keyed by data column (a `log(x)` predictor is stored as `x`), so `predict()` works on the script's `modelFit`. `lm`: confidence interval, plus prediction interval for individual-outcome questions, then back-transformed with `analysisRecipeInverseExpression()` (it writes the same inverse as `backTransformResponseValues()`). GLM: link-scale interval with `qnorm`, transformed with `linkinv` or `exp` for odds, which matches the app. A GLM future-outcome interval is not reproduced, and the script says so.
+- **Contrasts:** `computeOneContrastText()` records each computed contrast with `buildAnalysisRecipeContrastCode()`, which writes out `computeFactorOnlyContrast()` step by step: weights × `model.matrix()`, `vcov` or `sandwich::vcovHC`, t or normal critical value, then the ratio line for log/logit GLMs and log/log10 `lm` responses. Identical code is not added twice.
+- `renderAnalysisRecipeDataFrameLines()` replaces the old one-row helper: it writes factors with their level sets, backquotes non-syntactic names and adds `check.names = FALSE`.
+- New `test-analysis-recipe-predictions-contrasts.R`: runs the generated code and compares it with the app's numbers (log-response `lm`, Poisson, sandwich contrasts), plus an app-server flow test. The test that the GLM chunk uses `type = "response"` now checks for the link scale. I also rendered a whole script and ran it with `knitr::purl()`.
+- Full suite passes (4,883 expectations, 3 skipped on Windows; run with `WMFM_SHOW_DEVELOPER_MODE` unset). R CMD check 0/0/0.
+
 ## 2026-12-07 (fourteenth session): CI fix, version 1.1.6.52
 
 - Pushed 1.1.6.51. GitHub Actions had failed on every push since 1.1.6.41 on one test: `test-provider-settings.R` expected the "Developer diagnostics" panel, which `appUI()` renders only when `WMFM_SHOW_DEVELOPER_MODE` is set. It is set on this machine, so local runs passed. The test now sets the variable with `withr::local_envvar()`, and a new test checks the panel is absent when the variable is unset.

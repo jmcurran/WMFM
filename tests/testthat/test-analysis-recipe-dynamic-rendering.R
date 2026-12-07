@@ -28,7 +28,7 @@ test_that("linear prediction rendering distinguishes confidence and prediction i
   expect_match(paste(renderAnalysisRecipeDynamicQuarto(individualRecipe), collapse = "\n"), 'interval = "prediction"', fixed = TRUE)
 })
 
-test_that("generalised linear prediction rendering stays on the response scale", {
+test_that("generalised linear prediction rendering builds the interval on the link scale", {
   recipe = newAnalysisRecipe(
     data = list(source = "package"),
     preparation = list(),
@@ -36,7 +36,8 @@ test_that("generalised linear prediction rendering stays on the response scale",
   )
   recipe = addAnalysisRecipePrediction(recipe, "Expected count?", list(x = 2))
   rendered = paste(renderAnalysisRecipeDynamicQuarto(recipe), collapse = "\n")
-  expect_match(rendered, 'type = "response"', fixed = TRUE)
+  expect_match(rendered, 'type = "link"', fixed = TRUE)
+  expect_match(rendered, "family(modelFit)$linkinv", fixed = TRUE)
   expect_match(rendered, "predictionData = data.frame", fixed = TRUE)
 })
 
