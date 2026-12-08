@@ -2372,7 +2372,9 @@ formatConfidenceIntervalNumber = function(x) {
 #' @keywords internal
 getConfidenceIntervalCriticalValue = function(model, level) {
 
-  if (inherits(model, "lm")) {
+  # A glm also inherits from "lm", but binomial and Poisson models have a
+  # known dispersion, so their Wald intervals use the normal quantile.
+  if (inherits(model, "lm") && !inherits(model, "glm")) {
     return(qt(1 - (1 - level) / 2, df = model$df.residual))
   }
 

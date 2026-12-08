@@ -62,6 +62,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Explanations of Poisson models whose counts are substantially over-dispersed now say so, and that the confidence intervals are likely too narrow.
 * Explanations no longer argue that groups differ because their separate confidence intervals do not overlap.
 * Comparisons and intervals are written in ordinary prose: the difference between two settings is described as higher or lower for one than the other, with its interval in words, and intervals are no longer shown in square brackets.
+* Confidence intervals for logistic and Poisson models used a t quantile instead of the normal quantile, so they were slightly too wide, especially in small data sets. They now match `confint.default()`.
+
+# WMFM 1.1.6.74
+
+* Stage 50.5: confidence intervals for logistic and Poisson models in the confidence-interval table and the explanation prompt used a t quantile with the residual degrees of freedom, because a `glm` also inherits from `lm`. They now use the normal quantile, so they agree with `confint.default()` (for example, the odds multiplier for `am ~ wt` in `mtcars` has upper limit 0.299, not 0.336).
 
 # WMFM 1.1.6.73
 
