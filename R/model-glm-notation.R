@@ -46,8 +46,14 @@ buildGlmTeachingNotation = function(model) {
     if (is.factor(response) && nlevels(response) == 2) {
       failureLevel = as.character(levels(response)[1])
       successLevel = as.character(levels(response)[2])
+    } else if (is.logical(response)) {
+      failureLevel = "FALSE"
+      successLevel = "TRUE"
     } else {
-      observed = unique(stats::na.omit(response))
+      # glm(family = binomial) models the probability of the larger value
+      # (1 for a 0/1 response), so sort the observed values rather than take
+      # them in data order: data that start with a 1 must not swap the labels.
+      observed = sort(unique(stats::na.omit(as.vector(response))))
       observed = as.character(observed)
 
       if (length(observed) >= 2) {

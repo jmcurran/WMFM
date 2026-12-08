@@ -53,6 +53,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Loading new data after an example no longer keeps the example's data context.
 * Messages no longer mention internal development stage numbers.
 * `makeWmfmDeterministicCategoryColors()` returns a colour for every category, without warnings. In 1.1.4 it returned `NA` for all but the missing-value label.
+* For a logistic model with a 0/1 response whose data start with a 1, the labels for the probability and odds of 0 and 1 were swapped, so the explanation gave effects in the wrong direction. WMFM now always treats 1 as the success, as `glm()` does. This was already the case in 1.1.4.
+
+# WMFM 1.1.6.65
+
+* For a logistic model with a 0/1 response, the explanation, equations and confidence-interval table now always treat 1 as the success, as `glm()` does. Before, WMFM took the first value in the data as the failure, so data that started with a 1 had the labels swapped: the probability of 1 was labelled as the probability of 0, and the odds multiplier for the odds of 1 was labelled as the multiplier for the odds of 0. The numbers were right but the explanation then gave effects in the wrong direction (found in acceptance testing with `am ~ wt` on `mtcars`, which starts with a manual car). This was already the case in 1.1.4. A TRUE/FALSE response now always treats TRUE as the success.
 
 # WMFM 1.1.6.64
 
