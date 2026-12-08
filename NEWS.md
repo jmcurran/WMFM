@@ -54,6 +54,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Messages no longer mention internal development stage numbers.
 * `makeWmfmDeterministicCategoryColors()` returns a colour for every category, without warnings. In 1.1.4 it returned `NA` for all but the missing-value label.
 * For a logistic model with a 0/1 response whose data start with a 1, the labels for the probability and odds of 0 and 1 were swapped, so the explanation gave effects in the wrong direction. WMFM now always treats 1 as the success, as `glm()` does. This was already the case in 1.1.4.
+* With a follow-up prediction question, the model explanation could lose sentences about its effects and confidence intervals, because a filter meant to stop the language model repeating the follow-up answer removed ordinary sentences. The filter now uses WMFM's own follow-up numbers rather than wording.
+
+# WMFM 1.1.6.66
+
+* When a follow-up question asks for a prediction, the model explanation keeps its own sentences. Before, WMFM removed any sentence containing "expected" or "predicted" together with "with", "when" or "if", to stop the language model repeating the follow-up answer. That also removed ordinary sentences such as "For a student with an average test mark, the expected exam mark is 47 (44 to 51)", so the explanation could lose its effects and confidence intervals, or be left with sentences that no longer made sense (found in acceptance testing). WMFM still appends its own follow-up answer. It now removes a sentence only when the sentence presents itself as the follow-up answer, or states WMFM's follow-up prediction or interval bounds to three or more significant digits together with the follow-up's predictor values or a second follow-up number. A paragraph is removed as a failed prediction only when it says the prediction itself can't be made, not merely because it mentions values in the dataset.
 
 # WMFM 1.1.6.65
 

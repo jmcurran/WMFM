@@ -502,21 +502,33 @@ removeConflictingLlmFollowupPredictionText = function(explanation, model) {
   }
 
   paragraphs = strsplit(text, "\\n\\s*\\n", perl = TRUE)[[1]]
-  cleanedParagraphs = vapply(paragraphs, removeLlmFollowupPredictionSentences, character(1))
+  cleanedParagraphs = vapply(
+    paragraphs,
+    removeLlmFollowupPredictionSentences,
+    character(1),
+    prediction = prediction
+  )
   cleanedParagraphs = trimws(cleanedParagraphs)
   cleanedParagraphs = cleanedParagraphs[nzchar(cleanedParagraphs)]
 
   trimws(paste(cleanedParagraphs, collapse = "\n\n"))
 }
 
-#' Remove language-model follow-up prediction sentences
+#' Remove language-model restatements of the follow-up prediction
+#'
+#' The language model is told not to answer the follow-up question, because
+#' WMFM appends its own answer. A sentence is removed only when it restates
+#' WMFM's follow-up numbers (see `isLlmFollowupPredictionSentence()`);
+#' ordinary explanation sentences, even ones about expected values, are kept.
 #'
 #' @param paragraph Character scalar paragraph candidate.
+#' @param prediction Follow-up prediction result list.
 #'
-#' @return Character scalar with LLM-authored follow-up prediction sentences removed.
+#' @return Character scalar with language-model restatements of the follow-up
+#'   prediction removed.
 #' @keywords internal
 #' @noRd
-removeLlmFollowupPredictionSentences = function(paragraph) {
+removeLlmFollowupPredictionSentences = function(paragraph, prediction = list()) {
   text = trimws(as.character(paragraph %||% ""))
   if (!nzchar(text)) {
     return("")
@@ -528,41 +540,88 @@ removeLlmFollowupPredictionSentences = function(paragraph) {
 
   sentences = strsplit(text, "(?<=[.!?])\\s+", perl = TRUE)[[1]]
   keep = vapply(sentences, function(sentence) {
-    !isLlmFollowupPredictionSentence(sentence)
+    !isLlmFollowupPredictionSentence(sentence, prediction = prediction)
   }, logical(1))
 
   trimws(paste(sentences[keep], collapse = " "))
 }
 
-#' Detect language-model-authored follow-up prediction sentences
+#' Detect a language-model restatement of the follow-up prediction
+#'
+#' Decides from WMFM's own follow-up numbers rather than from wording, so
+#' ordinary explanation sentences ("for a student with an average test mark,
+#' the expected mark is 47") survive. A sentence counts as a restatement only
+#' when it states the follow-up fitted value or an interval bound with at
+#' least three significant digits (agreeing at the precision written) and also
+#' names all the follow-up's numeric predictor values or states two such
+#' numbers, or when it explicitly presents itself as the follow-up answer.
+#' Coarser numbers are left alone: they cannot contradict the answer WMFM
+#' appends.
 #'
 #' @param sentence Character scalar sentence candidate.
+#' @param prediction Follow-up prediction result list.
 #'
 #' @return Logical scalar.
 #' @keywords internal
 #' @noRd
-isLlmFollowupPredictionSentence = function(sentence) {
-  text = tolower(trimws(as.character(sentence %||% "")))
-  if (!nzchar(text)) {
+isLlmFollowupPredictionSentence = function(sentence, prediction = list()) {
+  text = trimws(as.character(sentence %||% ""))
+  if (!nzchar(text) || !is.list(prediction)) {
     return(FALSE)
   }
 
-  hasPredictionCue = grepl("\\bpredicted?\\b", text, perl = TRUE) ||
-    grepl("\\bexpected\\b", text, perl = TRUE) ||
-    grepl("prediction interval", text, fixed = TRUE)
+  # A sentence that presents itself as the follow-up answer duplicates, or
+  # contradicts, the answer WMFM appends (including when WMFM declined to
+  # predict); an explanation of the model has no reason to say "follow-up".
+  if (grepl("\\bfollow[- ]?up\\b", text, perl = TRUE, ignore.case = TRUE)) {
+    return(TRUE)
+  }
 
-  hasFollowupCue = grepl("follow-up", text, fixed = TRUE) ||
-    grepl("follow up", text, fixed = TRUE) ||
-    grepl("\\bif\\b", text, perl = TRUE) ||
-    grepl("\\bwhen\\b", text, perl = TRUE) ||
-    grepl("\\bwith\\b", text, perl = TRUE) ||
-    grepl("\\busing\\b.*[A-Za-z][A-Za-z0-9_.]*\\s*=", text, perl = TRUE) ||
-    grepl("\\bfor\\b.*[A-Za-z][A-Za-z0-9_.]*\\s*=", text, perl = TRUE)
+  quantities = suppressWarnings(as.numeric(c(
+    prediction$fittedPrediction,
+    prediction$confidenceInterval$lwr,
+    prediction$confidenceInterval$upr,
+    prediction$predictionInterval$lwr,
+    prediction$predictionInterval$upr
+  )))
+  quantities = quantities[is.finite(quantities)]
+  if (!length(quantities)) {
+    return(FALSE)
+  }
 
-  hasIndividualIntervalCue = grepl("individual", text, fixed = TRUE) &&
-    grepl("prediction interval", text, fixed = TRUE)
+  written = regmatches(
+    text,
+    gregexpr("(?<![0-9.])-?[0-9]+(?:\\.[0-9]+)?(?![0-9])", text, perl = TRUE)
+  )[[1]]
+  matched = vapply(written, function(token) {
+    significant = gsub("[^0-9]", "", sub("^-?[0.]*", "", token))
+    if (nchar(significant) < 3L) {
+      return(FALSE)
+    }
+    value = as.numeric(token)
+    decimals = if (grepl(".", token, fixed = TRUE)) nchar(sub("^[^.]*\\.", "", token)) else 0L
+    any(abs(round(abs(quantities), decimals) - abs(value)) < 1e-9)
+  }, logical(1))
+  matchCount = sum(matched)
+  if (matchCount == 0L) {
+    return(FALSE)
+  }
+  if (matchCount >= 2L) {
+    return(TRUE)
+  }
 
-  isTRUE((hasPredictionCue && hasFollowupCue) || hasIndividualIntervalCue)
+  profile = prediction$resolvedPredictorValues %||% list()
+  numericProfile = suppressWarnings(as.numeric(unlist(
+    profile[vapply(profile, is.numeric, logical(1))]
+  )))
+  numericProfile = numericProfile[is.finite(numericProfile)]
+  if (!length(numericProfile)) {
+    return(FALSE)
+  }
+  otherValues = suppressWarnings(as.numeric(written[!matched]))
+  all(vapply(numericProfile, function(value) {
+    any(abs(otherValues - value) < 1e-9, na.rm = TRUE)
+  }, logical(1)))
 }
 
 #' Detect conflicting language-model follow-up prediction paragraphs
@@ -582,11 +641,13 @@ isConflictingLlmFollowupPredictionParagraph = function(paragraph) {
     grepl("\\bto predict\\b", text, perl = TRUE) ||
     grepl("\\bpredicted?\\b", text, perl = TRUE)
 
+  # Only phrases claiming the prediction itself is impossible: ordinary
+  # wording such as "values in the dataset" or "cannot make causal claims"
+  # must not remove a paragraph of the explanation.
   hasUnsafeFallback = grepl("all other predictors", text, fixed = TRUE) ||
     grepl("original data set", text, fixed = TRUE) ||
-    grepl("dataset", text, fixed = TRUE) && grepl("need|values|required", text, perl = TRUE) ||
-    grepl("cannot be made", text, fixed = TRUE) ||
-    grepl("cannot make", text, fixed = TRUE) ||
+    grepl("prediction cannot be made", text, fixed = TRUE) ||
+    grepl("cannot make (?:a|this|the|any) prediction", text, perl = TRUE) ||
     grepl("could not compute", text, fixed = TRUE)
 
   isTRUE(hasFollowupCue && hasUnsafeFallback)

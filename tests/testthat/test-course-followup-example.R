@@ -197,3 +197,82 @@ testthat::test_that("deterministic follow-up answer removes LLM-authored predict
   testthat::expect_match(out, "49.88", fixed = TRUE)
   testthat::expect_match(out, "26.94", fixed = TRUE)
 })
+
+testthat::test_that("follow-up filtering keeps ordinary explanation sentences", {
+  testthat::skip_if_not_installed("s20x")
+  data(course.df, package = "s20x", envir = environment())
+  model = stats::lm(Exam ~ Attend + Test, data = course.df)
+  followup = "What is the predicted exam mark if I attend and get 12 in the test?"
+  payload = classifyModelFollowupQuestion(followupQuestion = followup)
+  payload = enrichFollowupPayloadWithLmPrediction(model = model, followupPayload = payload)
+  testthat::expect_identical(payload$predictionResult$status, "ok")
+  attr(model, "wmfm_model_followup_payload") = payload
+
+  # Sentences of the kind the previous word-based filter removed: they mention
+  # "expected" together with "with", "when" or "if", but they explain the
+  # model rather than answer the follow-up.
+  keepSentences = c(
+    "Do students who attend class regularly and score higher on the test tend to get better exam marks?",
+    "For a student with an average test mark of about 11.6, the expected exam mark is 47 for those who did not attend regularly (95% confidence interval 44 to 51) and 55 for those who did (53 to 58).",
+    "For each one-point increase in the test mark, the expected exam mark rises by about 3.5, with a 95% confidence interval of 3 to 4.",
+    "When students attend regularly, the expected exam mark is about 8 higher, with an interval of 3.8 to 12.",
+    "If the test mark is 12, a student who attends would be expected to score about 57."
+  )
+  explanation = paste(
+    paste(keepSentences[1:3], collapse = " "),
+    paste(keepSentences[4:5], collapse = " "),
+    sep = "\n\n"
+  )
+
+  out = appendDeterministicFollowupAnswer(explanation = explanation, model = model)
+
+  for (sentence in keepSentences) {
+    testthat::expect_true(grepl(sentence, out, fixed = TRUE), info = sentence)
+  }
+  testthat::expect_match(out, "\n\nFor the follow-up question", perl = TRUE)
+})
+
+testthat::test_that("follow-up filtering removes restatements of WMFM's follow-up numbers", {
+  testthat::skip_if_not_installed("s20x")
+  data(course.df, package = "s20x", envir = environment())
+  model = stats::lm(Exam ~ Attend + Test, data = course.df)
+  followup = "What is the predicted exam mark if I attend and get 12 in the test?"
+  payload = classifyModelFollowupQuestion(followupQuestion = followup)
+  payload = enrichFollowupPayloadWithLmPrediction(model = model, followupPayload = payload)
+  prediction = payload$predictionResult
+  attr(model, "wmfm_model_followup_payload") = payload
+
+  fit = format(round(prediction$fittedPrediction, 1), nsmall = 1)
+  lower = format(round(prediction$predictionInterval$lwr, 1), nsmall = 1)
+  upper = format(round(prediction$predictionInterval$upr, 1), nsmall = 1)
+  restatements = c(
+    paste0("A student who attends and scores 12 on the test has a predicted exam mark of ", fit, "."),
+    paste0("The 95% prediction interval runs from ", lower, " to ", upper, ".")
+  )
+  explanation = paste(c("Attendance is associated with higher exam marks.", restatements), collapse = " ")
+
+  out = appendDeterministicFollowupAnswer(explanation = explanation, model = model)
+
+  testthat::expect_match(out, "Attendance is associated with higher exam marks.", fixed = TRUE)
+  for (sentence in restatements) {
+    testthat::expect_false(grepl(sentence, out, fixed = TRUE), info = sentence)
+  }
+
+  testthat::expect_false(isLlmFollowupPredictionSentence(
+    "For a student with an average test mark, the expected exam mark is 55 (53 to 58).",
+    prediction = prediction
+  ))
+  testthat::expect_true(isLlmFollowupPredictionSentence(
+    paste0("For the follow-up question, the expected mark is ", fit, "."),
+    prediction = prediction
+  ))
+})
+
+testthat::test_that("an ordinary paragraph mentioning data values is not treated as a failed follow-up", {
+  testthat::expect_false(isConflictingLlmFollowupPredictionParagraph(
+    "The predicted values follow the dataset closely, and the model cannot make causal claims."
+  ))
+  testthat::expect_true(isConflictingLlmFollowupPredictionParagraph(
+    "To predict the final exam mark, the model would need values for all other predictors in the dataset."
+  ))
+})
