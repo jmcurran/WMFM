@@ -268,24 +268,24 @@ buildDeterministicResearchQuestionComparisonAnswer = function(payload, model) {
     "This interval describes uncertainty in the difference between expected responses. It is not an individual prediction interval."
   )
 
-  leftText = formatFollowupPredictorSettings(payload$leftProfile)
-  rightText = formatFollowupPredictorSettings(payload$rightProfile)
+  leftText = formatPlainPredictorSettings(payload$leftProfile)
+  rightText = formatPlainPredictorSettings(payload$rightProfile)
   difference = as.numeric(payload$difference)
   differenceText = if (is.finite(difference) && difference != 0) {
     paste0(
       "The ", quantityText, " is ",
       formatResearchQuestionComparisonNumber(abs(difference)),
       if (difference < 0) " lower" else " higher",
-      " for ", rightText, " than for ", leftText
+      " when ", rightText, " than when ", leftText
     )
   } else {
     "The two settings have the same estimated value"
   }
 
   paste0(
-    "For ", leftText,
+    "When ", leftText,
     ", the ", quantityText, " is ",
-    formatResearchQuestionComparisonNumber(payload$leftExpectedResponse), ". For ",
+    formatResearchQuestionComparisonNumber(payload$leftExpectedResponse), ". When ",
     rightText,
     ", it is ", formatResearchQuestionComparisonNumber(payload$rightExpectedResponse),
     ". ", differenceText,

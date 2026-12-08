@@ -66,6 +66,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * If the language model cannot be reached, the app now says so instead of silently showing no explanation.
 * Explanations no longer contain a stray capital "For" in the middle of a sentence ("Additionally, For each one-point increase ...").
 * The default Ollama model is now `gpt-oss:120b`.
+* The answers WMFM adds to an explanation describe predictor values in words ("when Attend is Yes and Test is 15") rather than as `Attend = Yes, Test = 15`.
+
+# WMFM 1.1.6.78
+
+* Stage 50.5: the answers WMFM appends to an explanation describe predictor settings in plain words ("when Attend is Yes and Test is 15") instead of `name = value` notation ("using Attend = Yes, Test = 15"). Comparison answers read "When Attend is Yes and Test is 15, the estimated average Exam is 67.50. When Attend is No and Test is 15, it is 59.49. The estimated average Exam is 8.01 lower when Attend is No and Test is 15 than when Attend is Yes and Test is 15, ...". The prompt to the language model keeps `name = value`.
 
 # WMFM 1.1.6.77
 

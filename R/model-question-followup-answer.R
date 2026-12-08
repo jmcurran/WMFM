@@ -88,32 +88,32 @@ buildDeterministicFollowupAnswer = function(model) {
   responseName = prediction$originalResponseVariable %||%
     prediction$responseDescription %||%
     modelResponseName
-  settingsText = formatFollowupPredictorSettings(prediction$resolvedPredictorValues)
+  settingsText = formatPlainPredictorSettings(prediction$resolvedPredictorValues)
   fittedText = formatFollowupPredictionNumber(prediction$fittedPrediction)
   predictionSentence = if (identical(prediction$modelType, "glm") && identical(prediction$responseDescription, "probability")) {
     sprintf(
-      "For the follow-up question, using %s, WMFM predicts a probability for %s of %s.",
+      "For the follow-up question, when %s, WMFM predicts a probability for %s of %s.",
       settingsText,
       modelResponseName,
       fittedText
     )
   } else if (identical(prediction$modelType, "glm") && identical(prediction$responseDescription, "expected_count")) {
     sprintf(
-      "For the follow-up question, using %s, WMFM predicts an expected count for %s of %s.",
+      "For the follow-up question, when %s, WMFM predicts an expected count for %s of %s.",
       settingsText,
       modelResponseName,
       fittedText
     )
   } else if (identical(prediction$modelType, "glm") && identical(prediction$responseDescription, "odds")) {
     sprintf(
-      "For the follow-up question, using %s, WMFM predicts odds for %s of %s.",
+      "For the follow-up question, when %s, WMFM predicts odds for %s of %s.",
       settingsText,
       modelResponseName,
       fittedText
     )
   } else {
     sprintf(
-      "For the follow-up question, using %s, WMFM predicts an expected %s of %s.",
+      "For the follow-up question, when %s, WMFM predicts an expected %s of %s.",
       settingsText,
       responseName,
       fittedText
@@ -310,7 +310,7 @@ buildDeterministicComparableObservationAnswer = function(payload) {
     return("")
   }
 
-  settingsText = formatFollowupPredictorSettings(result$resolvedPredictorValues)
+  settingsText = formatPlainPredictorSettings(result$resolvedPredictorValues)
   responseValues = as.numeric(observations$response)
   summarySentence = sprintf(
     paste(
@@ -328,7 +328,7 @@ buildDeterministicComparableObservationAnswer = function(payload) {
   displayed = observations[seq_len(displayCount), , drop = FALSE]
   answerLines = c(
     sprintf(
-      "For the follow-up question, using %s, WMFM found the %s nearest observations among the %s observations used to fit this model.",
+      "For the follow-up question, when %s, WMFM found the %s nearest observations among the %s observations used to fit this model.",
       settingsText,
       result$neighbourCount,
       result$totalFittedObservations
@@ -711,6 +711,31 @@ formatFollowupPredictorSettings = function(values) {
   }, character(1))
 
   paste(paste0(valueNames, " = ", valueText), collapse = ", ")
+}
+
+#' Describe predictor settings in plain words
+#'
+#' Used in the answers WMFM appends for students: "Attend is Yes and Test is
+#' 15" rather than "Attend = Yes, Test = 15".
+#'
+#' @param values Named list of predictor values.
+#'
+#' @return Character scalar.
+#' @keywords internal
+#' @noRd
+formatPlainPredictorSettings = function(values) {
+  if (!is.list(values) || length(values) == 0) {
+    return("the supplied predictor values are used")
+  }
+
+  valueText = vapply(values, function(value) {
+    if (is.numeric(value)) {
+      return(formatFollowupPredictionNumber(value))
+    }
+    as.character(value %||% "")
+  }, character(1))
+
+  formatChoiceList(paste0(names(values), " is ", valueText))
 }
 
 #' Format deterministic follow-up prediction numbers

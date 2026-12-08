@@ -23,7 +23,7 @@ test_that("the comparison answer names the settings instead of profile order", {
 
   answer = buildDeterministicResearchQuestionComparisonAnswer(payload, model)
 
-  expect_match(answer, "is 9.00 lower for Group = a than for Group = b", fixed = TRUE)
+  expect_match(answer, "is 9.00 lower when Group is a than when Group is b", fixed = TRUE)
   expect_match(answer, "confidence interval for the difference from 3.80 to 14.20 lower", fixed = TRUE)
   expect_false(grepl("second profile|second-minus-first|units|-14", answer))
 })

@@ -33,7 +33,7 @@ testthat::test_that("the deterministic prediction is added after an explanation 
   )
 
   testthat::expect_match(out, "^Attendance and test marks")
-  testthat::expect_match(out, "For the research question, using", fixed = TRUE)
+  testthat::expect_match(out, "For the research question, when", fixed = TRUE)
   testthat::expect_match(out, "95% prediction interval", fixed = TRUE)
 })
 

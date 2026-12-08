@@ -88,8 +88,8 @@ testthat::test_that("deterministic follow-up answer is appended after chat outpu
   )
 
   testthat::expect_match(out, "Main research-question answer\\.\\n\\nFor the follow-up question", perl = TRUE)
-  testthat::expect_match(out, "Test = 10", fixed = TRUE)
-  testthat::expect_match(out, "Attend = regular", fixed = TRUE)
+  testthat::expect_match(out, "Test is 10", fixed = TRUE)
+  testthat::expect_match(out, "Attend is regular", fixed = TRUE)
   testthat::expect_match(out, "95% prediction interval", fixed = TRUE)
   testthat::expect_no_match(out, "all other predictors in the dataset", fixed = TRUE)
 })

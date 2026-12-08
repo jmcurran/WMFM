@@ -145,7 +145,7 @@ test_that("a described test mark is resolved and the explanation is kept", {
   answer = lmExplanation(model = model, chat = chat, useCache = FALSE)
 
   expect_match(answer, "^The model explanation[.]")
-  expect_match(answer, "For the research question, using Attend = Yes", fixed = TRUE)
+  expect_match(answer, "For the research question, when Attend is Yes", fixed = TRUE)
   expect_match(answer, "the upper quartile of Test in the data", fixed = TRUE)
 })
 
