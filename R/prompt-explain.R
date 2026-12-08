@@ -261,7 +261,7 @@ Interpretation rules for numeric predictors:
 - For secondary comparisons whose multiplicative confidence interval includes 1, prefer omitting the point estimate unless the research question specifically asks for that comparison.
 - If such a comparison must be mentioned, say in plain language that the fitted values differ but the model does not show a clear difference for that comparison; do not present the point estimate as a clearly supported difference or effect.
 - Do not say that a multiplicative confidence interval lies below zero.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference and its uncertainty instead.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and its own confidence interval instead.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; for example, do not replace mark with score when the response is described as a mark.

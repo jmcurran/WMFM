@@ -60,6 +60,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * The text clean-up could leave a lower-case letter after a full stop (for example "in these data. for example") when it split a sentence at a semicolon.
 * For a Poisson model with a factor predictor, explanations now give the ratio of expected counts between groups with its confidence interval, not only the separate expected counts.
 * Explanations of Poisson models whose counts are substantially over-dispersed now say so, and that the confidence intervals are likely too narrow.
+* Explanations no longer argue that groups differ because their separate confidence intervals do not overlap.
+
+# WMFM 1.1.6.72
+
+* Stage 50.5: WMFM removes language-model reasoning from whether separate confidence intervals overlap or are far apart (only the clause, when it is joined to a comparison), and the prompt now forbids that reasoning outright rather than only "as the main justification".
 
 # WMFM 1.1.6.71
 
