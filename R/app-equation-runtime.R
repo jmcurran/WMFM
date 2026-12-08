@@ -65,7 +65,9 @@ buildAppEquations = function(
 #'   chat is available. Defaults to `TRUE`.
 #'
 #' @return A character string containing the generated explanation, or `NULL`
-#'   if no explanation could be produced.
+#'   when there is no usable chat provider. An error from the provider (for
+#'   example, a server that cannot be reached) is not caught here, so the
+#'   caller can report it.
 #' @keywords internal
 buildAppExplanation = function(model, chatProvider = NULL, useExplanationCache = TRUE) {
 
@@ -77,15 +79,12 @@ buildAppExplanation = function(model, chatProvider = NULL, useExplanationCache =
     return(NULL)
   }
 
-  tryCatch(
-    lmExplanation(
-      model = model,
-      chat = chatProvider,
-      useCache = useExplanationCache
-    ),
-    error = function(e) {
-      NULL
-    }
+  # Errors (for example, a provider that cannot be reached) are passed to the
+  # caller, which tells the user why there is no explanation.
+  lmExplanation(
+    model = model,
+    chat = chatProvider,
+    useCache = useExplanationCache
   )
 }
 

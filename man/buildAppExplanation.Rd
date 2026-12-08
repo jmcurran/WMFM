@@ -16,7 +16,9 @@ chat is available. Defaults to \code{TRUE}.}
 }
 \value{
 A character string containing the generated explanation, or \code{NULL}
-if no explanation could be produced.
+when there is no usable chat provider. An error from the provider (for
+example, a server that cannot be reached) is not caught here, so the
+caller can report it.
 }
 \description{
 Build app-side explanation text for a fitted model

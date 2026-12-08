@@ -63,6 +63,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Explanations no longer argue that groups differ because their separate confidence intervals do not overlap.
 * Comparisons and intervals are written in ordinary prose: the difference between two settings is described as higher or lower for one than the other, with its interval in words, and intervals are no longer shown in square brackets.
 * Confidence intervals for logistic and Poisson models used a t quantile instead of the normal quantile, so they were slightly too wide, especially in small data sets. They now match `confint.default()`.
+* If the language model cannot be reached, the app now says so instead of silently showing no explanation.
+
+# WMFM 1.1.6.75
+
+* Stage 50.5: when the request for an explanation failed (for example, the Ollama server was not running), the app showed no explanation and no reason, because `buildAppExplanation()` discarded the error. The error now reaches the app, which shows the reason in the explanation panel (next to the button to try again) and in a notification, with anything that looks like an API key masked. Developer repeated scoring records the reason with "no explanation returned".
 
 # WMFM 1.1.6.74
 

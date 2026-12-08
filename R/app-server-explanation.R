@@ -36,20 +36,28 @@ buildModelExplanationSupportAccordion = function(panels, developerMode = FALSE, 
 #' Build the empty model-explanation prompt
 #'
 #' @param modelAvailable Logical indicating whether a fitted model is available.
+#' @param message Optional reason the last explanation request failed.
 #'
 #' @return A Shiny tag object.
 #' @keywords internal
 #' @noRd
-buildModelExplanationRequestUi = function(modelAvailable = FALSE) {
+buildModelExplanationRequestUi =function(modelAvailable = FALSE, message = NULL) {
   if (!isTRUE(modelAvailable)) {
     return(helpText("Fit a model before requesting an explanation."))
   }
+
+  message = trimws(paste(as.character(message %||% ""), collapse = " "))
 
   tags$div(
     class = "wmfm-explanation-request",
     tags$p(
       "No explanation has been generated for this model."
     ),
+    # Why the last request failed (for example, the language model server
+    # could not be reached), so it is not mistaken for no request at all.
+    if (nzchar(message)) {
+      tags$p(class = "wmfm-explanation-error text-danger", message)
+    },
     tags$p(
       class = "wmfm-explanation-helper-note",
       "Try writing your own explanation first, or ask WMFM to explain the fitted model."
@@ -197,7 +205,7 @@ registerModelExplanationObservers = function(
     }
 
     if (is.null(expl)) {
-      return(buildModelExplanationRequestUi(modelAvailable = TRUE))
+      return(buildModelExplanationRequestUi(modelAvailable = TRUE, message = explanationMessage))
     }
 
     teachingSummary = modelExplanationTeachingSummary()
@@ -469,8 +477,11 @@ registerModelExplanationObservers = function(
           chatProvider = chatProvider
         ),
         error = function(e) {
+          rv$modelExplanationMessage = buildExplanationGenerationFailedMessage(
+            conditionMessage(e)
+          )
           showNotification(
-            paste("The explanation could not be generated.", conditionMessage(e)),
+            rv$modelExplanationMessage,
             type = "error",
             duration = 10
           )

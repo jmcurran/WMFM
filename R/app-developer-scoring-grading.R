@@ -1224,6 +1224,7 @@ registerDeveloperScoringGradingObservers = function(
           )
           developerRepeatedStatus(progressText)
 
+          explanationError = NULL
           explanationText = tryCatch(
             buildAppExplanation(
               model = m,
@@ -1231,6 +1232,7 @@ registerDeveloperScoringGradingObservers = function(
               useExplanationCache = FALSE
             ),
             error = function(e) {
+              explanationError <<- conditionMessage(e)
               NULL
             }
           )
@@ -1243,7 +1245,11 @@ registerDeveloperScoringGradingObservers = function(
           statusText = "scored"
 
           if (is.null(explanationText) || !nzchar(trimws(as.character(explanationText)))) {
-            statusText = "no explanation returned"
+            statusText = if (is.null(explanationError)) {
+              "no explanation returned"
+            } else {
+              paste("no explanation returned:", explanationError)
+            }
           } else {
             scoredGrade = tryCatch(
               scoreDeveloperExplanation(

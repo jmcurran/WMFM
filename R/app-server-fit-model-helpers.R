@@ -14,6 +14,29 @@ buildChatProviderConnectionFailedMessage = function(details) {
   )
 }
 
+#' Build the message shown when the language model call fails
+#'
+#' Used when the provider was set up but the request for an explanation
+#' failed, for example because the server could not be reached. Anything in
+#' the details that looks like an API key is masked.
+#'
+#' @param details Character scalar, the error message from the provider.
+#'
+#' @return A character scalar.
+#'
+#' @keywords internal
+#' @noRd
+buildExplanationGenerationFailedMessage = function(details) {
+  details = trimws(paste(as.character(details %||% ""), collapse = " "))
+  details = gsub("\\b(?:sk|key)-[A-Za-z0-9_-]{8,}", "[hidden]", details, perl = TRUE)
+
+  paste0(
+    "The explanation could not be generated because the request to the language model failed. ",
+    "Check that the language model server is running and reachable, then try again.",
+    if (nzchar(details)) paste0(" Details: ", details) else ""
+  )
+}
+
 #' Build message for too many predictors in the fitted model formula.
 #'
 #' @param predictorNames Character vector of predictor names.
