@@ -202,6 +202,7 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
       familyInstruction,
       "Interpret the supplied confidence interval as uncertainty in the expected-response difference.",
       "Do not relabel it as an individual prediction interval.",
+      "In the explanation, say how much higher or lower the second setting is than the first; do not write a signed second-minus-first difference.",
       sep = "\n"
     ))
   }

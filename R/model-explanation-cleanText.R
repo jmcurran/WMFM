@@ -518,14 +518,15 @@ postProcessConfidenceIntervalTerminology = function(text) {
   percentPattern = "(\\d+(?:\\.\\d+)?)"
   nonBreakingSpace = intToUtf8(0x00A0)
   narrowNonBreakingSpace = intToUtf8(0x202F)
-  enDash = intToUtf8(0x2013)
 
   text = gsub(nonBreakingSpace, " ", text, fixed = TRUE)
   text = gsub(narrowNonBreakingSpace, " ", text, fixed = TRUE)
   spacePattern = "[[:space:]]*"
+  # The dashes are literal UTF-8 characters so that the pattern itself puts
+  # the regular-expression engine in UTF-8 mode.
   separatorPattern = paste0(
     spacePattern,
-    "(?:-|\\x{2013}|\\x{2014}|to)",
+    "(?:-|", intToUtf8(0x2013), "|", intToUtf8(0x2014), "|to)",
     spacePattern
   )
 
@@ -548,7 +549,7 @@ postProcessConfidenceIntervalTerminology = function(text) {
 
   text = gsub(
     pattern = compactCiPattern,
-    replacement = paste0("\\1% confidence interval: [\\2", enDash, "\\3]"),
+    replacement = "\\1% confidence interval \\2 to \\3",
     x = text,
     perl = TRUE,
     ignore.case = TRUE
@@ -729,8 +730,8 @@ postProcessLogLogPercentageLanguage = function(text) {
 
     pattern = paste0(
       "The adjusted estimate is[[:space:]]+[0-9.]+[[:space:]]+",
-      "\\(95%[[:space:]]+confidence interval:[[:space:]]+",
-      "\\[([0-9.]+)[^0-9]+([0-9.]+)\\]\\),[[:space:]]+",
+      "\\(95%[[:space:]]+confidence interval:?[[:space:]]+",
+      "\\[?([0-9.]+)[^0-9]+([0-9.]+)\\]?\\),[[:space:]]+",
       "meaning that values in this narrow range are all consistent with the data\\."
     )
 
@@ -753,8 +754,8 @@ postProcessLogLogPercentageLanguage = function(text) {
       "The model estimate for the change pattern relating ",
       "log\\(([^)]+)\\) to log\\(([^)]+)\\) is[[:space:]]+",
       "[0-9.]+[[:space:]]+",
-      "\\(95%[[:space:]]+confidence interval:[[:space:]]+",
-      "\\[([0-9.]+)[^0-9]+([0-9.]+)\\]\\)\\."
+      "\\(95%[[:space:]]+confidence interval:?[[:space:]]+",
+      "\\[?([0-9.]+)[^0-9]+([0-9.]+)\\]?\\)\\."
     ),
     replacement = paste0(
       "A 1% increase in \\1 is associated with about a proportional increase ",

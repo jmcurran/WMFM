@@ -1393,7 +1393,10 @@ addLinearTwoLevelFactorComparisonRow = function(
     numericReference = baseInfo$numericReference
   )
 
-  contextText = if (nzchar(otherSettings)) {
+  # With no other predictors the settings text is a full sentence saying so,
+  # which does not belong after "when" in the label.
+  contextText = if (nzchar(otherSettings) &&
+      !startsWith(otherSettings, "No other predictor settings")) {
     paste0(" when ", otherSettings)
   } else {
     ""

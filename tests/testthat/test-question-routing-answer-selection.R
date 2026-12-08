@@ -53,7 +53,7 @@ test_that("cached explanations keep the specialised research-question answer", {
   answer = lmExplanation(model = model, chat = chat, useCache = TRUE)
 
   expect_match(answer, "^Generic cached model explanation[.]")
-  expect_match(answer, "second profile is estimated to have", ignore.case = TRUE)
+  expect_match(answer, "confidence interval for the difference from", fixed = TRUE)
 })
 
 

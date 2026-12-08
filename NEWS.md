@@ -61,6 +61,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * For a Poisson model with a factor predictor, explanations now give the ratio of expected counts between groups with its confidence interval, not only the separate expected counts.
 * Explanations of Poisson models whose counts are substantially over-dispersed now say so, and that the confidence intervals are likely too narrow.
 * Explanations no longer argue that groups differ because their separate confidence intervals do not overlap.
+* Comparisons and intervals are written in ordinary prose: the difference between two settings is described as higher or lower for one than the other, with its interval in words, and intervals are no longer shown in square brackets.
+
+# WMFM 1.1.6.73
+
+* Stage 50.5: comparison answers name the two settings instead of "the second profile ... units lower than the first", and give the interval for the difference in words ("from 57.14 to 65.87 lower"; "from 2.10 lower to 3.40 higher" when it includes zero) rather than as signed second-minus-first bounds. The clean-up step writes compact intervals as "95% confidence interval 44 to 51" instead of "95% confidence interval: [44–51]". The difference label for a linear model with only a factor no longer ends "when No other predictor settings are needed for this quantity".
 
 # WMFM 1.1.6.72
 

@@ -268,33 +268,55 @@ buildDeterministicResearchQuestionComparisonAnswer = function(payload, model) {
     "This interval describes uncertainty in the difference between expected responses. It is not an individual prediction interval."
   )
 
+  leftText = formatFollowupPredictorSettings(payload$leftProfile)
+  rightText = formatFollowupPredictorSettings(payload$rightProfile)
   difference = as.numeric(payload$difference)
-  differenceText = if (is.finite(difference) && difference < 0) {
+  differenceText = if (is.finite(difference) && difference != 0) {
     paste0(
-      "The second profile is estimated to have ", responseName, " ",
+      "The ", quantityText, " is ",
       formatResearchQuestionComparisonNumber(abs(difference)),
-      " units lower than the first"
-    )
-  } else if (is.finite(difference) && difference > 0) {
-    paste0(
-      "The second profile is estimated to have ", responseName, " ",
-      formatResearchQuestionComparisonNumber(difference),
-      " units higher than the first"
+      if (difference < 0) " lower" else " higher",
+      " for ", rightText, " than for ", leftText
     )
   } else {
-    "The two profiles have the same estimated response"
+    "The two settings have the same estimated value"
   }
 
   paste0(
-    "For ", formatFollowupPredictorSettings(payload$leftProfile),
+    "For ", leftText,
     ", the ", quantityText, " is ",
     formatResearchQuestionComparisonNumber(payload$leftExpectedResponse), ". For ",
-    formatFollowupPredictorSettings(payload$rightProfile),
+    rightText,
     ", it is ", formatResearchQuestionComparisonNumber(payload$rightExpectedResponse),
     ". ", differenceText,
-    ", with a 95% confidence interval for the second-minus-first difference from ",
-    formatResearchQuestionComparisonNumber(payload$confidenceInterval$lwr), " to ",
-    formatResearchQuestionComparisonNumber(payload$confidenceInterval$upr),
+    ", with a 95% confidence interval for the difference ",
+    describeComparisonDifferenceInterval(payload$confidenceInterval$lwr, payload$confidenceInterval$upr),
     ". ", limitationText
   )
+}
+
+#' Describe a confidence interval for a difference in words
+#'
+#' The difference is second minus first, so a negative bound means the second
+#' setting is lower. When both bounds are on the same side of zero the
+#' interval is given as one range ("from 57.14 to 65.87 lower"); otherwise each
+#' bound gets its own direction ("from 2.1 lower to 3.4 higher").
+#'
+#' @param lower,upper Numeric bounds of the interval for the difference.
+#'
+#' @return Character scalar.
+#' @keywords internal
+#' @noRd
+describeComparisonDifferenceInterval = function(lower, upper) {
+  lower = as.numeric(lower)
+  upper = as.numeric(upper)
+  fmt = formatResearchQuestionComparisonNumber
+
+  if (lower >= 0 && upper >= 0) {
+    return(paste0("from ", fmt(lower), " to ", fmt(upper), " higher"))
+  }
+  if (lower <= 0 && upper <= 0) {
+    return(paste0("from ", fmt(abs(upper)), " to ", fmt(abs(lower)), " lower"))
+  }
+  paste0("from ", fmt(abs(lower)), " lower to ", fmt(upper), " higher")
 }

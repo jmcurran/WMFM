@@ -40,14 +40,18 @@ testthat::test_that("post-processing standardises compact confidence interval fo
   enDash = intToUtf8(0x2013)
   input = paste(
     paste0("The expected mark is around 55 (95", narrowNonBreakingSpace, "%", narrowNonBreakingSpace, "CI", narrowNonBreakingSpace, "53-58)."),
-    "Each point adds 3.5 marks (95% CI 3-4)."
+    "Each point adds 3.5 marks (95% CI 3-4).",
+    paste0("The difference is 8 (95% CI: [3.8", enDash, "12]).")
   )
 
   out = postProcessExplanationText(input)
 
-  testthat::expect_match(out, paste0("95% confidence interval: \\[53", enDash, "58\\]"), perl = TRUE)
-  testthat::expect_match(out, paste0("95% confidence interval: \\[3", enDash, "4\\]"), perl = TRUE)
+  # Ordinary prose, not bracket notation.
+  testthat::expect_match(out, "(95% confidence interval 53 to 58)", fixed = TRUE)
+  testthat::expect_match(out, "(95% confidence interval 3 to 4)", fixed = TRUE)
+  testthat::expect_match(out, "(95% confidence interval 3.8 to 12)", fixed = TRUE)
   testthat::expect_no_match(out, "95[[:space:]]*%[[:space:]]*CI", perl = TRUE)
+  testthat::expect_no_match(out, "[][]", perl = TRUE)
 })
 
 

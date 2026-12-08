@@ -27,7 +27,9 @@ testthat::test_that("compares two complete predictor profiles", {
   testthat::expect_identical(objective$answerPayload$intervalType, "confidence_interval_for_expected_response_difference")
 
   answer = addDeterministicResearchQuestionAnswer("Supporting explanation.", model)
-  testthat::expect_match(answer, "second profile is estimated to have", fixed = TRUE)
+  testthat::expect_match(answer, "higher for X = 5 than for X = 2", fixed = TRUE)
+  testthat::expect_match(answer, "confidence interval for the difference from", fixed = TRUE)
+  testthat::expect_false(grepl("second profile|second-minus-first|units", answer))
   testthat::expect_match(answer, "not an individual prediction interval", fixed = TRUE)
 })
 

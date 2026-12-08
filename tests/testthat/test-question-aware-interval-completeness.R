@@ -141,7 +141,7 @@ test_that("a comparison needs both estimates and the interval for the difference
     payload$leftExpectedResponse, payload$rightExpectedResponse, abs(payload$difference)
   )
   out = addDeterministicResearchQuestionAnswer(noInterval, model)
-  expect_match(out, "second-minus-first difference", fixed = TRUE)
+  expect_match(out, "confidence interval for the difference from 57.14 to 65.87 lower", fixed = TRUE)
 
   complete = sprintf(
     "%s The 95%% confidence interval for that difference is %.1f to %.1f.",
