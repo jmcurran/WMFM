@@ -613,7 +613,13 @@ acceptanceNumbersHtml = function(text, referenceValues) {
   if (is.null(text) || is.na(text) || !nzchar(text)) {
     return("")
   }
-  found = regmatches(text, gregexpr("-?[0-9]+(?:[.,][0-9]+)*%?", text, perl = TRUE))[[1]]
+  # Whole numbers only: not the digits in a name such as PS1, or in "40s";
+  # and a hyphen between two numbers ("15-18") is a range, not a minus sign.
+  found = regmatches(text, gregexpr(
+    "(?<![A-Za-z0-9.])(?:(?<![0-9])-)?[0-9]+(?:[.,][0-9]+)*%?(?![A-Za-z0-9])",
+    text,
+    perl = TRUE
+  ))[[1]]
   if (length(found) == 0) {
     return("")
   }
@@ -622,7 +628,8 @@ acceptanceNumbersHtml = function(text, referenceValues) {
     isPercent = endsWith(token, "%")
     value = suppressWarnings(as.numeric(gsub("[,%]", "", token)))
     decimals = if (grepl(".", token, fixed = TRUE)) nchar(sub("%$", "", sub("^[^.]*\\.", "", token))) else 0
-    tolerance = 0.5 * 10^(-decimals) + 1e-9
+    # Allow for rounding twice (44.546 -> 44.55 -> 44.6).
+    tolerance = 0.55 * 10^(-decimals) + 1e-9
     candidates = c(referenceValues, abs(referenceValues))
     matches = !is.na(value) && (
       any(abs(candidates - value) <= tolerance) ||
