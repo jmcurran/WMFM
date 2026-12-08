@@ -2,7 +2,7 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
-## 2026-12-09 (twenty-third session): Ollama acceptance, versions 1.1.6.76-77
+## 2026-12-09 (twenty-third session): Ollama acceptance, versions 1.1.6.76-78
 
 - On the VPN the Ollama server answered but returned HTTP 500 ("unsupported tensor ... size overflows") for `gpt-oss`, in both the harness and the app; build 75's error reporting showed the reason. A colleague confirmed the plain `gpt-oss` tag on that server is an old model Ollama no longer supports, and recommended `gpt-oss:120b`, `qwen3.8:27b-mlx` or `gemma4:31b-mlx`.
 - James reran A2, A5 and A9 with `gpt-oss:120b` (15-25 s per scenario) and `gemma4:31b-mlx` (86-103 s). Reviewed from the saved results: every number correct in all six. `gpt-oss:120b` said that "good" meant the upper quartile (A5); gemma did not. Wording points belong to the models ("adds roughly 8 points", "generally beneficial", "is consistent with the data").
@@ -10,6 +10,10 @@ Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage
 - **1.1.6.77**: default Ollama model `gpt-oss:120b` (James's choice). The UI selector, provider status message and explanation observer take it from `wmfmProviderDefaults()` instead of their own copies.
 - An older test (`test-postProcessExplanationText.R`) expected the mid-sentence capital ("In addition, For each"); its expectation now has the lower-case "for".
 - **Checks at 1.1.6.77:** full suite 5,241 passed, 0 failed, 3 skipped (Windows-only); `devtools::check(error_on = "note")` 0 errors, 0 warnings, 0 notes (4 min 36 s).
+- **Release brief (James):** finish 1.2.0; use the existing scoring, a minimal targeted rerun, a reduced browser checklist and plain wording in appended answers; no new reviews, investigations or improvements; blockers only for wrong statistics, regressions, security/privacy or CRAN compliance, with his approval.
+- **Grading:** `dev/acceptance/grade-acceptance.R` refits each scenario with `runModel(generateExplanation = FALSE)` and calls `grade(method = "deterministic")` on the saved explanation. It picked out exactly the known pre-fix problems in the Claude run (A1, AF1 at 4/10; B1-B3 effect direction); the post-fix Ollama runs scored 9.8-10.
+- **1.1.6.78:** appended research, follow-up and comparison answers describe settings in words (`formatPlainPredictorSettings()`); the prompt keeps `name = value`. Six tests asserted the old wording and were updated; new `test-question-plain-settings.R`. Full suite 5,251 passed, 3 skipped.
+- **Checklist:** Part 2 reduced to three browser-only checks; targeted rerun reduced to six Claude scenarios that between them exercise every fix since 1.1.6.64.
 - James pointed out that the work was drifting back into app development; the aim is the 1.2.0 release, so no further changes without his approval.
 
 ## 2026-12-08 (twenty-second session): acceptance findings, Stage 50.5, versions 1.1.6.65-74

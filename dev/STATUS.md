@@ -1,6 +1,6 @@
 # WMFM status
 
-Last updated: 2026-12-09. Version 1.1.6.77 on `master`. Preparing the CRAN release 1.2.0 (Stage 50).
+Last updated: 2026-12-09. Version 1.1.6.78 on `master`. Preparing the CRAN release 1.2.0 (Stage 50).
 
 ## Where things stand
 
@@ -43,13 +43,16 @@ Done:
 - GitHub Actions for 1.1.6.64 (d2ecdd5): passed on Ubuntu (with R CMD check), Windows and macOS.
 - Acceptance part 1 with Claude (on 1.1.6.64) reviewed; fixes in 50.5 (1.1.6.65-75), one build each: 0/1 logistic success level; follow-up filter removing ordinary sentences; causal and other unsupported research questions; estimate-only answer check (now estimate, both bounds and interval type); semicolon clean-up; Poisson factor ratios; over-dispersion note; interval-overlap reasoning; comparison and interval wording; normal quantile for glm intervals; language-model failures reported in the app (1.1.6.75). Details in `LOG.md`. Report number highlighting fixed in the harness. The Ollama runs (A2, A5, A9) all failed at the provider call because the Ollama instance was offline (James, 2026-12-08), so they had to be run again. On 2026-12-09 the server answered but could not load the plain `gpt-oss` tag (an old model; HTTP 500); James reran A2, A5 and A9 with `gpt-oss:120b` (15-25 s each) and `gemma4:31b-mlx` (86-103 s): all numbers correct in both. Two fixes followed: 1.1.6.76 (a stray capital "For" from the clean-up rules, seen in the gemma A5 run) and 1.1.6.77 (default Ollama model `gpt-oss:120b`).
 
-Next:
-1. James reruns the affected acceptance scenarios from the source tree (one run each):
-   - Claude: `runAcceptance(provider = "claude", scenarios = c("A1", "A6", "A7", "A8", "A9", "A10", "AF1", "B1", "B2", "B3", "C1", "C2", "C3"), rerun = TRUE, useSourceTree = TRUE)`. A2-A5 and A7b are affected only by the interval-format wording and are not rerun.
-   - Ollama: done on 2026-12-09 with `gpt-oss:120b` and `gemma4:31b-mlx` (results in `dev/acceptance/runs/`); James to record verdicts in their `assessment.csv`.
-   - Then part 2 in the browser with `launchPrefilledApp()`, and the `name = value` decision for WMFM's appended answers.
-2. Release candidate: version 1.2.0, `devtools::document()`, build, then the final-tarball checks listed in [release-1.2.0-readiness.md](release-1.2.0-readiness.md); complete `cran-comments.md` from them. Confirm reverse dependencies again.
-3. Submission target 18 December 2026 (CRAN usually closes late December to early January); January if anything substantive comes up. After acceptance: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
+Done on 2026-12-09 (James's release brief: finish the release; no new reviews, investigations or improvements; new blockers only for wrong statistics, regressions, security/privacy or CRAN compliance, and only with his approval):
+- Saved results graded with the existing deterministic `grade()` (`dev/acceptance/grade-acceptance.R`, results in `dev/acceptance/runs/deterministic-grades.csv`). Ollama gpt-oss:120b 10/10/10, gemma 10/10/9.8. Claude (1.1.6.64, before the fixes): A1 and AF1 4/10 (the follow-up filter, fixed in 66), B1-B3 lost effect-direction marks (0/1 labelling, fixed in 65), others 8.1-10.
+- 1.1.6.78: appended answers use plain wording ("when Attend is Yes and Test is 15").
+- Browser checklist cut to three checks (on screen, typing in the question box, download); the logic is covered by server tests.
+
+Next (shortest path to submission):
+1. James: targeted Claude rerun from the source tree, one call per scenario (6 calls), covering every fix since 1.1.6.64: `runAcceptance(provider = "claude", scenarios = c("A1", "A8", "A9", "A10", "B1", "C2"), rerun = TRUE, useSourceTree = TRUE)`. A1: follow-up filter (66). A8: interval completeness (68). A9: comparison and plain wording (73, 78). A10: causal note and semicolons (67, 69). B1: 0/1 logistic and normal quantile (65, 74). C2: Poisson ratios, over-dispersion note, overlap reasoning, comparison wording (70-73). Then `Rscript dev/acceptance/grade-acceptance.R dev/acceptance/runs` and read the six explanations.
+2. James: the three browser checks in [release-1.2.0-acceptance-checklist.md](release-1.2.0-acceptance-checklist.md), and verdicts in the `assessment.csv` files.
+3. Claude: version 1.2.0, `devtools::document()`, NEWS heading, build; final-tarball checks (local `--as-cran` on R 4.6.1 and 4.5.3, win-builder devel and release, mac-builder); complete `cran-comments.md`; confirm reverse dependencies; present to James for approval. Submit only with his approval; target 18 December 2026.
+4. After acceptance by CRAN: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
 
 Later (not for 1.2.0):
 - Move the configuration file from `~/.wmfm` to `tools::R_user_dir("WMFM", "config")`, with migration of existing files.

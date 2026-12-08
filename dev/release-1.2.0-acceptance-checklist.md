@@ -1,6 +1,6 @@
 # WMFM 1.2.0: acceptance testing with real language models
 
-Build under test: 1.1.6.64 or later. Check with `packageVersion("WMFM")`.
+Build under test: 1.1.6.78 or later (the source tree, `useSourceTree = TRUE`). Check with `packageVersion("WMFM")`.
 
 Automated tests never call a real language model. This acceptance testing covers what only a real model can show: that the generated explanations are statistically correct and good teaching, and that WMFM's own numbers reach the student unchanged.
 
@@ -56,7 +56,7 @@ runAcceptance(dryRun = TRUE)
 runAcceptance(provider = "claude")
 
 # Repeat A2, A5 and A9 with Ollama, if it is set up.
-runAcceptance(provider = "ollama", model = "gpt-oss", scenarios = c("A2", "A5", "A9"))
+runAcceptance(provider = "ollama", model = "gpt-oss:120b", scenarios = c("A2", "A5", "A9"))
 ```
 
 - **Where results go:** each run writes to its own folder, `dev/acceptance/runs/<provider>-<model>/`. The folder holds `report.html`, `assessment.csv` and one result file per scenario.
@@ -102,57 +102,24 @@ The scenario definitions, the "what to look for" notes and the base-R calculatio
 
 ## Part 2: the app in a browser (manual)
 
-### Starting the app ready to test
+Only what a browser can show. The server tests already cover the logic: editing a question after a fit re-routes it, clears the generated explanation and keeps contrasts and the student's own text (`test-app-server-question-edits.R`); refitting clears them; the downloaded script records the app's predictions and contrasts (`test-analysis-recipe-*.R`).
 
 ```r
 source("dev/acceptance/launch-prefilled-app.R")
 launchPrefilledApp(provider = "claude")
 ```
 
-This opens the unchanged app in your browser and then does the setup for you. You can watch it happen, and the R console reports each step. It:
-1. chooses the Course example and presses **Load example**;
-2. replaces the research question with A2's and clears the follow-up question;
-3. presses **Fit model**.
+The launcher loads the Course example, types A2's question, clears the follow-up and presses **Fit model**. `provider = "ollama", model = "gpt-oss:120b"` uses Ollama.
 
-From there, the app is yours. The launcher is a thin wrapper around WMFM's own UI and server; no package code was changed for it.
+1. **On screen.** Press **Generate explanation**. It shows as clean paragraphs with no stray markdown or symbols, and the provider is shown correctly.
+2. **Typing in the question box.** Compute one contrast (Attend Yes vs No) and type a sentence in the student workspace. Then change the research question to "If I attend class and got 15-18 in the test, what will my exam mark be?" and stop typing. Within about a second the generated explanation is cleared, and the contrast and your sentence are still there.
+3. **Download.** Download the analysis and run it in a fresh R session (`source("<file>", echo = TRUE)`). It runs without error and reproduces the contrast (8.01, CI 3.80 to 12.22).
 
-Other arguments:
-- `generate = TRUE` also presses **Generate explanation**.
-- `researchQuestion`, `followupQuestion` and `example` set up a different starting point.
-- `provider = "ollama", model = "..."` uses Ollama.
-- `provider = NULL` uses your saved settings.
-
-### M1. The explanation on screen
-
-1. Press **Generate explanation**.
-2. Check that the explanation displays cleanly: paragraphs, no stray markdown or symbols, and the provider shown correctly.
-3. Its content should be the same kind of answer as A2 in the Part 1 report. The wording will differ between runs.
-
-### M2. Editing questions after fitting, then the downloaded script
-
-This replaces A11 and A12 from the earlier checklist. The download now comes **before** the refit, because refitting clears the contrast that the script is meant to contain.
-
-Start from M1: A2's question, fitted, with the explanation generated.
-
-1. On the Contrasts tab, compute one contrast: Attend Yes vs No. In the student workspace, type a sentence of your own.
-2. Change the research question to A4's ("If I attend class and got 15-18 in the test, what will my exam mark be?") and stop typing. Within about a second:
-   - the generated explanation is cleared and the generate button is back;
-   - the contrast and your own sentence are still there.
-3. Generate again. The explanation answers A4's question (Test = 16.5, prediction 72.79), not A2's.
-4. Change only the follow-up question, for example to "What is the predicted exam mark if I attend and get 12 in the test?". Its answer updates (56.93, PI 34.02 to 79.84), and the contrast and your sentence are kept.
-5. Retype the same research question exactly, or add a space at the end. The explanation is **not** cleared.
-6. **Download the analysis now**, before refitting. Run the script in a fresh R session, for example with `source("<downloaded file>", echo = TRUE)`. Check that:
-   - it runs without error;
-   - its Predictions section reproduces the A4 prediction: 72.79, PI 49.77 to 95.81;
-   - its Contrasts section reproduces your contrast: 8.01, CI 3.80 to 12.22.
-7. Press **Fit model** again. The contrast and your sentence **are** cleared.
-
-| Item | Result | Notes |
+| Check | Result | Notes |
 |---|---|---|
-| M1 | | |
-| M2 steps 1–5 | | |
-| M2 step 6 (script) | | |
-| M2 step 7 | | |
+| 1. On screen | | |
+| 2. Typing | | |
+| 3. Download | | |
 
 ## Known limitations (not failures)
 
@@ -165,14 +132,15 @@ None of these is new since 1.1.4.
 - **Providers:** this version supports Claude and Ollama. OpenAI appears in the provider settings but is not yet available.
 - **Config folder:** the configuration file stays in `~/.wmfm`. Moving it to `tools::R_user_dir()` is recorded for a later release.
 
-### For you to decide
+### Decided
 
-WMFM's own appended answer uses `name = value` notation, for example "For the research question, using Attend = Yes, Test = 15, WMFM predicts …". The same pattern appears in the follow-up and comparison answers. This text is written by WMFM, not the language model, and it was already like this before 1.2.0. Under criterion 6 it is a failure, and the report flags it in every scenario with a computed answer. Decide whether to change the wording for 1.2.0 (a contained change to the deterministic text, with its own build) or accept it for this release.
+WMFM's own appended answers now describe predictor values in words ("when Attend is Yes and Test is 15") instead of `name = value` (1.1.6.78). The prompt to the language model still uses `name = value`; criterion 6 applies to what the student sees.
 
 ## Sign-off
 
 | Part | Provider | Model | Date | Tester | Result |
 |---|---|---|---|---|---|
 | 1. Scripted (all scenarios) | Claude | | | | |
-| 1. Scripted (A2, A5, A9) | Ollama | | | | |
-| 2. Manual (M1, M2) | Claude | | | | |
+| 1. Scripted (A2, A5, A9) | Ollama | gpt-oss:120b | 2026-12-09 | James | Numbers correct; verdicts to record |
+| 1. Targeted rerun (A1, A8, A9, A10, B1, C2) | Claude | | | | |
+| 2. Browser (checks 1-3) | Claude | | | | |
