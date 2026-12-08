@@ -64,6 +64,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Comparisons and intervals are written in ordinary prose: the difference between two settings is described as higher or lower for one than the other, with its interval in words, and intervals are no longer shown in square brackets.
 * Confidence intervals for logistic and Poisson models used a t quantile instead of the normal quantile, so they were slightly too wide, especially in small data sets. They now match `confint.default()`.
 * If the language model cannot be reached, the app now says so instead of silently showing no explanation.
+* Explanations no longer contain a stray capital "For" in the middle of a sentence ("Additionally, For each one-point increase ...").
+
+# WMFM 1.1.6.76
+
+* Stage 50.5: the text clean-up that rewrites "for each an increase of one unit in ..." as "for each one-unit increase in ..." always wrote a capital "For", so a sentence such as "Additionally, for each ..." became "Additionally, For each ...". The rewrite now keeps the case of the original "for". Found in the Ollama (gemma4) acceptance run.
 
 # WMFM 1.1.6.75
 

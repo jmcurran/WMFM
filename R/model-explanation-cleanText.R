@@ -1105,16 +1105,16 @@ postProcessGrammarCleanup = function(text) {
   )
 
   text = gsub(
-    pattern = "\\bfor each an increase of one unit in (?:mark in )?the test mark\\b",
-    replacement = "For each one-point increase in the test mark",
+    pattern = "\\b([Ff])or each an increase of one unit in (?:mark in )?the test mark\\b",
+    replacement = "\\1or each one-point increase in the test mark",
     x = text,
     perl = TRUE,
     ignore.case = TRUE
   )
 
   text = gsub(
-    pattern = "\\bFor each an increase of one unit in ([^,.;:]+)",
-    replacement = "For each one-unit increase in \\1",
+    pattern = "\\b([Ff])or each an increase of one unit in ([^,.;:]+)",
+    replacement = "\\1or each one-unit increase in \\2",
     x = text,
     perl = TRUE,
     ignore.case = FALSE
