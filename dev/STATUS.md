@@ -40,12 +40,12 @@ Done:
 - Platform checks of development builds: local `--as-cran` OK on R 4.6.1 and 4.5.3 (1.1.6.58); mac-builder (R 4.6.1, macOS arm64), win-builder R-devel and R-release 4.6.2 all Status OK for 1.1.6.63. Logs in `release-1.2.0-checks/`; summary in [release-1.2.0-readiness.md](release-1.2.0-readiness.md).
 - 50.4 (1.1.6.64): `makeWmfmDeterministicCategoryColors()` returned `NA` colours with `bitwXor()` warnings (also in 1.1.4); found in the win-builder example output.
 - Draft `cran-comments.md` (build-ignored); reverse dependencies: none.
+- GitHub Actions for 1.1.6.64 (d2ecdd5): passed on Ubuntu (with R CMD check), Windows and macOS.
 
 Next:
 1. James runs the acceptance checklist with real providers. Any failure is fixed as its own build.
-2. Push, and confirm the first GitHub Actions run on all three platforms.
-3. Release candidate: version 1.2.0, `devtools::document()`, build, then the final-tarball checks listed in [release-1.2.0-readiness.md](release-1.2.0-readiness.md); complete `cran-comments.md` from them. Confirm reverse dependencies again.
-4. Submission target 18 December 2026 (CRAN usually closes late December to early January); January if anything substantive comes up. After acceptance: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
+2. Release candidate: version 1.2.0, `devtools::document()`, build, then the final-tarball checks listed in [release-1.2.0-readiness.md](release-1.2.0-readiness.md); complete `cran-comments.md` from them. Confirm reverse dependencies again.
+3. Submission target 18 December 2026 (CRAN usually closes late December to early January); January if anything substantive comes up. After acceptance: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
 
 Later (not for 1.2.0):
 - Move the configuration file from `~/.wmfm` to `tools::R_user_dir("WMFM", "config")`, with migration of existing files.

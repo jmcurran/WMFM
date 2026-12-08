@@ -15,7 +15,7 @@ The logs are kept in [release-1.2.0-checks/](release-1.2.0-checks/), one folder 
 |---|---|
 | Blocking issues | None known |
 | Manual acceptance testing ([checklist](release-1.2.0-acceptance-checklist.md)) | Waiting for James |
-| GitHub Actions on Ubuntu, Windows and macOS | Not yet run: the commits are not pushed |
+| GitHub Actions on Ubuntu, Windows and macOS | Passed for 1.1.6.64 (run 47964921986) |
 | Final 1.2.0 tarball checks | Not started (after acceptance testing) |
 | `cran-comments.md` | Draft; the final tarball's results still to be filled in |
 | Reverse dependencies | None on CRAN (checked 2026-12-08; check again before submitting) |
@@ -35,6 +35,10 @@ The logs are kept in [release-1.2.0-checks/](release-1.2.0-checks/), one folder 
 
 On both win-builder checks, "CRAN incoming feasibility" was OK with no notes. The tests gave `[ FAIL 0 | WARN 0 | SKIP 82 | PASS 4634 ]`. The 82 skipped tests are the ones that drive the whole Shiny server (skipped on CRAN by design, and run locally and on GitHub Actions), plus the tests that read the package source tree, which is not installed. James considers the Windows check time resolved; no further test-suite optimisation is planned.
 
+### GitHub Actions
+
+Run 47964921986 for 1.1.6.64 (commit d2ecdd5), 2026-12-08, the first run on three platforms: all three jobs succeeded. Ubuntu ran the documentation check, `devtools::test()` and `devtools::check(error_on = "note")` (8 min 45 s in all). Windows (6 min) and macOS (4 min 21 s) ran `devtools::test()`.
+
 ### What the logs showed
 
 The win-builder example output (`WMFM-Ex.Rout`, on both R versions) had six `bitwXor()` warnings from the example for `makeWmfmDeterministicCategoryColors()`. The function returned `NA` instead of a colour for every category except the missing-value label. R CMD check does not treat warnings in example output as a problem, so the status stayed OK. The bug was already in 1.1.4. It was fixed in 1.1.6.64 (Stage 50.4), with a new test. No other warnings or errors appear in the logs.
@@ -46,9 +50,8 @@ At 1.1.6.64, with `WMFM_SHOW_DEVELOPER_MODE` unset: 5,057 passed, 0 failed, 3 sk
 ### Not yet checked
 
 - R-devel locally. (Win-builder covers R-devel on Windows.)
-- Linux. GitHub Actions runs R CMD check on Ubuntu, but only once the commits are pushed.
-- The GitHub Actions test runs on Windows and macOS (new in 1.1.6.57, not yet run).
-- 1.1.6.64 on any remote service. It changes one function and its test, and it will be covered by the final tarball checks.
+- Linux under `--as-cran` on R-devel. GitHub Actions checks Ubuntu with `devtools::check()` on R-release.
+- 1.1.6.64 on win-builder or mac-builder. It changes one function and its test; the final tarball checks will cover it.
 
 ## Final tarball validation (to do after acceptance testing)
 
