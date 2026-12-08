@@ -477,7 +477,7 @@ addDeterministicResearchQuestionAnswer = function(explanation, model) {
 
   explanation = trimws(as.character(explanation %||% ""))
   answer = ""
-  checkValue = NULL
+  requirements = list()
 
   if (objective$archetype %in% c("individual_prediction", "expected_response")) {
     payload = if (identical(objective$archetype, "expected_response")) objective$answerPayload else objective$predictionPayload
@@ -488,7 +488,21 @@ addDeterministicResearchQuestionAnswer = function(explanation, model) {
       answer = buildDeterministicFollowupAnswer(model = modelCopy)
       answer = sub("^For the follow-up question, ", "For the research question, ", answer)
       answer = joinExplanationSentences(answer, describeAssumedPredictorValues(prediction))
-      checkValue = prediction$fittedPrediction
+      # An individual prediction is answered by its prediction interval (the
+      # confidence interval for the mean is optional); an expected response,
+      # or a prediction without a prediction interval, by its confidence
+      # interval.
+      hasPredictionInterval = is.list(prediction$predictionInterval)
+      requirements = list(list(
+        estimate = prediction$fittedPrediction,
+        confidence = prediction$confidenceInterval,
+        prediction = prediction$predictionInterval,
+        required = if (identical(objective$archetype, "individual_prediction") && hasPredictionInterval) {
+          "prediction"
+        } else {
+          "confidence"
+        }
+      ))
       threshold = suppressWarnings(as.numeric(objective$outcomeThreshold %||% NA_real_))
       if (length(threshold) == 1L && is.finite(threshold) &&
           is.numeric(prediction$fittedPrediction) && length(prediction$fittedPrediction) == 1L) {
@@ -502,12 +516,21 @@ addDeterministicResearchQuestionAnswer = function(explanation, model) {
       }
     }
   } else if (identical(objective$archetype, "compare_groups_or_profiles")) {
-    answer = buildDeterministicResearchQuestionComparisonAnswer(objective$answerPayload, model)
-    checkValue = objective$answerPayload$difference
+    comparison = objective$answerPayload
+    answer = buildDeterministicResearchQuestionComparisonAnswer(comparison, model)
+    requirements = list(
+      list(estimate = comparison$leftExpectedResponse),
+      list(estimate = comparison$rightExpectedResponse),
+      list(estimate = comparison$difference, confidence = comparison$confidenceInterval)
+    )
   }
 
   if (nzchar(answer)) {
-    if (!explanationMentionsNumber(explanation, checkValue)) {
+    # The answer is the estimate together with its interval: drop any sentence
+    # that gives the estimate a different interval, and add WMFM's answer
+    # unless every estimate and interval is already stated.
+    explanation = removeIncorrectResearchAnswerIntervalSentences(explanation, requirements)
+    if (!explanationStatesResearchAnswer(explanation, requirements)) {
       explanation = joinExplanationParagraphs(explanation, answer)
     }
     # A prediction can be computed while the question still needs something
@@ -540,33 +563,192 @@ addDeterministicResearchQuestionAnswer = function(explanation, model) {
   explanation
 }
 
-#' Check whether an explanation already states a number
+#' Find the numbers in a sentence that agree with a value
 #'
-#' @param explanation Character scalar.
-#' @param value Numeric scalar, or `NULL`.
+#' A written number agrees with `value` when it equals the absolute value
+#' rounded to the decimals written, allowing for rounding twice, so "65" and
+#' "64.8" both agree with 64.81.
+#' A whole number with one significant digit agrees only when it is exactly
+#' the value, so small integers in ordinary prose are not mistaken for it.
+#' Probabilities may also be written as percentages. With `strict = TRUE` a
+#' whole number needs three significant digits.
 #'
-#' @return Logical scalar. `FALSE` when `value` is not a finite number.
+#' @param text Character scalar.
+#' @param value Numeric scalar.
+#' @param strict Logical scalar.
+#'
+#' @return Logical vector, one element per number written in `text`.
 #' @keywords internal
 #' @noRd
-explanationMentionsNumber = function(explanation, value) {
+researchAnswerNumberMatches = function(text, value, strict = FALSE) {
+  tokens = regmatches(
+    text,
+    gregexpr("(?<![0-9.])-?[0-9]+(?:\\.[0-9]+)?(?![0-9])%?", text, perl = TRUE)
+  )[[1]]
   value = suppressWarnings(as.numeric(value))
-  if (length(value) != 1L || !is.finite(value)) {
+  if (!length(tokens) || length(value) != 1L || !is.finite(value)) {
+    return(rep(FALSE, length(tokens)))
+  }
+
+  vapply(tokens, function(token) {
+    isPercent = endsWith(token, "%")
+    number = sub("%$", "", token)
+    target = abs(value)
+    if (isPercent) {
+      if (target > 1) {
+        return(FALSE)
+      }
+      target = 100 * target
+    }
+    decimals = if (grepl(".", number, fixed = TRUE)) nchar(sub("^[^.]*\\.", "", number)) else 0L
+    significant = gsub("[^0-9]", "", sub("^-?[0.]*", "", number))
+    minimumDigits = if (isTRUE(strict)) 3L else 2L
+    if (decimals == 0L && nchar(significant) < minimumDigits && abs(target - abs(as.numeric(number))) > 1e-9) {
+      return(FALSE)
+    }
+    # Allow for rounding twice (44.546 -> 44.55 in the prompt -> 44.6).
+    abs(target - abs(as.numeric(number))) <= 0.55 * 10^(-decimals) + 1e-9
+  }, logical(1), USE.NAMES = FALSE)
+}
+
+#' Split explanation text into sentences
+#'
+#' @param explanation Character scalar.
+#'
+#' @return Character vector.
+#' @keywords internal
+#' @noRd
+splitResearchAnswerSentences = function(explanation) {
+  text = trimws(as.character(explanation %||% ""))
+  if (!nzchar(text)) {
+    return(character())
+  }
+  # Split after a full stop that is not a decimal point.
+  strsplit(text, "(?<=[.!?])(?![0-9])\\s*", perl = TRUE)[[1]]
+}
+
+#' Check that a sentence states an interval of the right type
+#'
+#' @param sentence Character scalar.
+#' @param interval List with `lwr` and `upr`, or `NULL`.
+#' @param type `"confidence"` or `"prediction"`.
+#'
+#' @return Logical scalar.
+#' @keywords internal
+#' @noRd
+sentenceStatesResearchAnswerInterval = function(sentence, interval, type) {
+  if (!is.list(interval)) {
+    return(FALSE)
+  }
+  bounds = suppressWarnings(as.numeric(c(interval$lwr, interval$upr)))
+  if (length(bounds) != 2L || !all(is.finite(bounds))) {
+    return(FALSE)
+  }
+  if (!all(vapply(bounds, function(bound) any(researchAnswerNumberMatches(sentence, bound)), logical(1)))) {
     return(FALSE)
   }
 
-  candidates = unique(c(
-    formatFollowupPredictionNumber(value),
-    formatFollowupPredictionNumber(abs(value)),
-    format(round(value, 1), nsmall = 1, trim = TRUE),
-    format(round(abs(value), 1), nsmall = 1, trim = TRUE)
-  ))
-  any(vapply(
-    candidates,
-    function(candidate) {
-      grepl(paste0("(?<![0-9.])", escapeRegexLiteral(candidate), "(?![0-9])"), explanation, perl = TRUE)
-    },
-    logical(1)
-  ))
+  mentionsPrediction = grepl("prediction interval|individual", sentence, ignore.case = TRUE)
+  if (identical(type, "prediction")) {
+    mentionsPrediction
+  } else {
+    !grepl("prediction interval", sentence, ignore.case = TRUE)
+  }
+}
+
+#' Check that an explanation states every part of the research answer
+#'
+#' Each requirement is an estimate with, optionally, a confidence interval
+#' and a prediction interval, and `required`, the interval types that must be
+#' stated (by default, those present). The estimate must appear, and each
+#' required interval must be given in one sentence with both bounds and the
+#' right interval type.
+#'
+#' @param explanation Character scalar.
+#' @param requirements List of requirements.
+#'
+#' @return Logical scalar.
+#' @keywords internal
+#' @noRd
+explanationStatesResearchAnswer = function(explanation, requirements) {
+  if (!length(requirements)) {
+    return(FALSE)
+  }
+  sentences = splitResearchAnswerSentences(explanation)
+
+  all(vapply(requirements, function(requirement) {
+    estimateStated = any(vapply(sentences, function(sentence) {
+      any(researchAnswerNumberMatches(sentence, requirement$estimate))
+    }, logical(1)))
+    if (!estimateStated) {
+      return(FALSE)
+    }
+    required = requirement$required %||% c("confidence", "prediction")
+    for (type in required) {
+      interval = requirement[[type]]
+      if (is.list(interval) &&
+          !any(vapply(sentences, sentenceStatesResearchAnswerInterval, logical(1), interval = interval, type = type))) {
+        return(FALSE)
+      }
+    }
+    TRUE
+  }, logical(1)))
+}
+
+#' Remove sentences that give a research-answer estimate the wrong interval
+#'
+#' A sentence is removed when it states one of the answer's estimates that has
+#' an interval (to a precision that cannot be a coincidence), refers to an
+#' interval, gives two other numbers, and does not correctly state any of that
+#' estimate's intervals. This catches wrong bounds and an interval of
+#' the wrong type (for example a prediction interval for a mean). Sentences
+#' that do not state an answer estimate are left alone.
+#'
+#' @param explanation Character scalar.
+#' @param requirements List of requirements, as for
+#'   `explanationStatesResearchAnswer()`.
+#'
+#' @return Character scalar.
+#' @keywords internal
+#' @noRd
+removeIncorrectResearchAnswerIntervalSentences = function(explanation, requirements) {
+  text = trimws(as.character(explanation %||% ""))
+  if (!nzchar(text) || !length(requirements)) {
+    return(text)
+  }
+
+  paragraphs = strsplit(text, "\n\\s*\n", perl = TRUE)[[1]]
+  paragraphs = vapply(paragraphs, function(paragraph) {
+    sentences = splitResearchAnswerSentences(paragraph)
+    keep = vapply(sentences, function(sentence) {
+      if (!grepl("interval|between|from\\s.*\\sto\\s", sentence, ignore.case = TRUE, perl = TRUE)) {
+        return(TRUE)
+      }
+      for (requirement in requirements) {
+        intervals = Filter(is.list, list(
+          confidence = requirement$confidence,
+          prediction = requirement$prediction
+        ))
+        if (!length(intervals)) {
+          next
+        }
+        matches = researchAnswerNumberMatches(sentence, requirement$estimate, strict = TRUE)
+        if (!any(matches) || sum(!matches) < 2L) {
+          next
+        }
+        statesOne = any(vapply(names(intervals), function(type) {
+          sentenceStatesResearchAnswerInterval(sentence, intervals[[type]], type)
+        }, logical(1)))
+        if (!statesOne) {
+          return(FALSE)
+        }
+      }
+      TRUE
+    }, logical(1))
+    trimws(paste(sentences[keep], collapse = " "))
+  }, character(1), USE.NAMES = FALSE)
+
+  paste(paragraphs[nzchar(paragraphs)], collapse = "\n\n")
 }
 
 #' Describe assumed predictor values as student-facing sentences

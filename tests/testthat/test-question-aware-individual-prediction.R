@@ -37,7 +37,7 @@ testthat::test_that("the deterministic prediction is added after an explanation 
   testthat::expect_match(out, "95% prediction interval", fixed = TRUE)
 })
 
-testthat::test_that("an explanation that already gives the prediction is kept as it is", {
+testthat::test_that("an explanation that already gives the prediction and its interval is kept as it is", {
   data = data.frame(
     Exam = c(42, 58, 81, 86, 35, 72, 68, 77),
     Test = c(9, 13, 15, 19, 8, 13, 14, 16),
@@ -47,14 +47,27 @@ testthat::test_that("an explanation that already gives the prediction is kept as
   question = "What exam mark would I get if I attend and got 15 out of 20 in the test?"
   objective = buildResearchQuestionObjective(model, question)
   attr(model, "wmfm_research_question_objective") = objective
-  fitted = objective$predictionPayload$predictionResult$fittedPrediction
+  prediction = objective$predictionPayload$predictionResult
+  fitted = prediction$fittedPrediction
 
-  explanation = paste0(
+  estimateOnly = paste0(
     "Attendance and the test mark both matter. A student who attends and scores 15 ",
     "is predicted to get ", formatFollowupPredictionNumber(fitted), " in the exam."
   )
+  explanation = paste0(
+    estimateOnly, " The 95% prediction interval for an individual student is ",
+    formatFollowupPredictionNumber(prediction$predictionInterval$lwr), " to ",
+    formatFollowupPredictionNumber(prediction$predictionInterval$upr), "."
+  )
 
   testthat::expect_identical(addDeterministicResearchQuestionAnswer(explanation, model), explanation)
+
+  # The estimate alone is not the whole answer.
+  testthat::expect_match(
+    addDeterministicResearchQuestionAnswer(estimateOnly, model),
+    "For the research question",
+    fixed = TRUE
+  )
 })
 
 testthat::test_that("does not turn incomplete profiles into average students", {

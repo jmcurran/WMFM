@@ -56,6 +56,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * For a logistic model with a 0/1 response whose data start with a 1, the labels for the probability and odds of 0 and 1 were swapped, so the explanation gave effects in the wrong direction. WMFM now always treats 1 as the success, as `glm()` does. This was already the case in 1.1.4.
 * With a follow-up prediction question, the model explanation could lose sentences about its effects and confidence intervals, because a filter meant to stop the language model repeating the follow-up answer removed ordinary sentences. The filter now uses WMFM's own follow-up numbers rather than wording.
 * Causal research questions get the full explanation followed by a note on what the study design allows, and other unsupported questions give their own reason rather than asking for predictor values.
+* When a research question asked for an average or a comparison, the explanation could give the estimate without its confidence interval and WMFM would not add it. WMFM now checks the estimate, both interval bounds and the interval type, and adds its own answer (removing any sentence with a wrong interval) when they are not all there.
+
+# WMFM 1.1.6.68
+
+* Stage 50.5: when a research question asks for a prediction, an average or a comparison, WMFM now checks that the explanation gives the whole result (each estimate, and the interval that answers the question with both bounds and the right type) rather than only the point estimate, and adds its own answer when part is missing. A sentence that gives the answer's estimate a wrong interval, including a prediction interval for a mean, is removed.
 
 # WMFM 1.1.6.67
 
