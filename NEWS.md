@@ -57,6 +57,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * With a follow-up prediction question, the model explanation could lose sentences about its effects and confidence intervals, because a filter meant to stop the language model repeating the follow-up answer removed ordinary sentences. The filter now uses WMFM's own follow-up numbers rather than wording.
 * Causal research questions get the full explanation followed by a note on what the study design allows, and other unsupported questions give their own reason rather than asking for predictor values.
 * When a research question asked for an average or a comparison, the explanation could give the estimate without its confidence interval and WMFM would not add it. WMFM now checks the estimate, both interval bounds and the interval type, and adds its own answer (removing any sentence with a wrong interval) when they are not all there.
+* The text clean-up could leave a lower-case letter after a full stop (for example "in these data. for example") when it split a sentence at a semicolon.
+
+# WMFM 1.1.6.69
+
+* Stage 50.5: the clean-up step that splits clauses joined by a semicolon into separate sentences now starts each new sentence with a capital letter, and leaves semicolons inside parentheses alone. It had turned WMFM's own note on predictor values into "in these data. for example".
 
 # WMFM 1.1.6.68
 

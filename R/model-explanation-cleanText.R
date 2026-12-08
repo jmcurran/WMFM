@@ -1004,9 +1004,12 @@ postProcessLongSentencePatterns = function(text) {
     perl = TRUE,
     ignore.case = TRUE
   )
+  # Split clauses joined by a semicolon into sentences, starting the new
+  # sentence with a capital. A semicolon inside parentheses (such as WMFM's
+  # own "from 6 to 20 in these data; for example ...") is left alone.
   text = gsub(
-    pattern = ";[[:space:]]+",
-    replacement = ". ",
+    pattern = ";[[:space:]]+(?![^()]*\\))(\\S)",
+    replacement = ". \\U\\1",
     x = text,
     perl = TRUE
   )
