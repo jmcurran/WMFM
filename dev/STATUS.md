@@ -1,6 +1,6 @@
 # WMFM status
 
-Last updated: 2026-12-08. Version 1.1.6.75 on `master`. Preparing the CRAN release 1.2.0 (Stage 50).
+Last updated: 2026-12-09. Version 1.1.6.77 on `master`. Preparing the CRAN release 1.2.0 (Stage 50).
 
 ## Where things stand
 
@@ -41,12 +41,12 @@ Done:
 - 50.4 (1.1.6.64): `makeWmfmDeterministicCategoryColors()` returned `NA` colours with `bitwXor()` warnings (also in 1.1.4); found in the win-builder example output.
 - Draft `cran-comments.md` (build-ignored); reverse dependencies: none.
 - GitHub Actions for 1.1.6.64 (d2ecdd5): passed on Ubuntu (with R CMD check), Windows and macOS.
-- Acceptance part 1 with Claude (on 1.1.6.64) reviewed; fixes in 50.5 (1.1.6.65-75), one build each: 0/1 logistic success level; follow-up filter removing ordinary sentences; causal and other unsupported research questions; estimate-only answer check (now estimate, both bounds and interval type); semicolon clean-up; Poisson factor ratios; over-dispersion note; interval-overlap reasoning; comparison and interval wording; normal quantile for glm intervals; language-model failures reported in the app (1.1.6.75). Details in `LOG.md`. Report number highlighting fixed in the harness. The Ollama runs (A2, A5, A9) all failed at the provider call because the Ollama instance was offline (James, 2026-12-08), so they have to be run again once it is back.
+- Acceptance part 1 with Claude (on 1.1.6.64) reviewed; fixes in 50.5 (1.1.6.65-75), one build each: 0/1 logistic success level; follow-up filter removing ordinary sentences; causal and other unsupported research questions; estimate-only answer check (now estimate, both bounds and interval type); semicolon clean-up; Poisson factor ratios; over-dispersion note; interval-overlap reasoning; comparison and interval wording; normal quantile for glm intervals; language-model failures reported in the app (1.1.6.75). Details in `LOG.md`. Report number highlighting fixed in the harness. The Ollama runs (A2, A5, A9) all failed at the provider call because the Ollama instance was offline (James, 2026-12-08), so they had to be run again. On 2026-12-09 the server answered but could not load the plain `gpt-oss` tag (an old model; HTTP 500); James reran A2, A5 and A9 with `gpt-oss:120b` (15-25 s each) and `gemma4:31b-mlx` (86-103 s): all numbers correct in both. Two fixes followed: 1.1.6.76 (a stray capital "For" from the clean-up rules, seen in the gemma A5 run) and 1.1.6.77 (default Ollama model `gpt-oss:120b`).
 
 Next:
 1. James reruns the affected acceptance scenarios from the source tree (one run each):
    - Claude: `runAcceptance(provider = "claude", scenarios = c("A1", "A6", "A7", "A8", "A9", "A10", "AF1", "B1", "B2", "B3", "C1", "C2", "C3"), rerun = TRUE, useSourceTree = TRUE)`. A2-A5 and A7b are affected only by the interval-format wording and are not rerun.
-   - Ollama, when the instance is back online, after checking that `ollama list` shows the model and `WMFM:::getChatProvider(backend = "ollama", model = "gpt-oss")` works: `runAcceptance(provider = "ollama", model = "gpt-oss", scenarios = c("A2", "A5", "A9"), rerun = TRUE, useSourceTree = TRUE)`.
+   - Ollama: done on 2026-12-09 with `gpt-oss:120b` and `gemma4:31b-mlx` (results in `dev/acceptance/runs/`); James to record verdicts in their `assessment.csv`.
    - Then part 2 in the browser with `launchPrefilledApp()`, and the `name = value` decision for WMFM's appended answers.
 2. Release candidate: version 1.2.0, `devtools::document()`, build, then the final-tarball checks listed in [release-1.2.0-readiness.md](release-1.2.0-readiness.md); complete `cran-comments.md` from them. Confirm reverse dependencies again.
 3. Submission target 18 December 2026 (CRAN usually closes late December to early January); January if anything substantive comes up. After acceptance: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.

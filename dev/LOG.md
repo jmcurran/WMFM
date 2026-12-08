@@ -2,6 +2,16 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-09 (twenty-third session): Ollama acceptance, versions 1.1.6.76-77
+
+- On the VPN the Ollama server answered but returned HTTP 500 ("unsupported tensor ... size overflows") for `gpt-oss`, in both the harness and the app; build 75's error reporting showed the reason. A colleague confirmed the plain `gpt-oss` tag on that server is an old model Ollama no longer supports, and recommended `gpt-oss:120b`, `qwen3.8:27b-mlx` or `gemma4:31b-mlx`.
+- James reran A2, A5 and A9 with `gpt-oss:120b` (15-25 s per scenario) and `gemma4:31b-mlx` (86-103 s). Reviewed from the saved results: every number correct in all six. `gpt-oss:120b` said that "good" meant the upper quartile (A5); gemma did not. Wording points belong to the models ("adds roughly 8 points", "generally beneficial", "is consistent with the data").
+- **1.1.6.76**: the clean-up rules that rewrite "for each an increase of one unit in ..." always wrote "For", giving "Additionally, For each ..." (gemma A5). They keep the original case now. The test-mark-specific rule itself is older and was left alone.
+- **1.1.6.77**: default Ollama model `gpt-oss:120b` (James's choice). The UI selector, provider status message and explanation observer take it from `wmfmProviderDefaults()` instead of their own copies.
+- An older test (`test-postProcessExplanationText.R`) expected the mid-sentence capital ("In addition, For each"); its expectation now has the lower-case "for".
+- **Checks at 1.1.6.77:** full suite 5,241 passed, 0 failed, 3 skipped (Windows-only); `devtools::check(error_on = "note")` 0 errors, 0 warnings, 0 notes (4 min 36 s).
+- James pointed out that the work was drifting back into app development; the aim is the 1.2.0 release, so no further changes without his approval.
+
 ## 2026-12-08 (twenty-second session): acceptance findings, Stage 50.5, versions 1.1.6.65-74
 
 - James ran part 1 with Claude (WMFM 1.1.6.64, installed package) and shared the report. Review found four bugs; James approved fixing them as 1.1.6.65-68, then the further findings each as its own build, harness highlighting without a bump, and a read-only review of the saved Ollama results. All tests use fixtures, mocks or a fake chat object; no language model was called.
