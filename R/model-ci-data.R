@@ -445,6 +445,16 @@ buildNoInteractionConfidenceIntervalRows = function(
       factorName = factorName,
       appendRow = appendRow
     )
+
+    addPoissonFactorComparisonRows(
+      model = model,
+      mf = mf,
+      familyObj = familyObj,
+      level = level,
+      baseInfo = baseInfo,
+      factorName = factorName,
+      appendRow = appendRow
+    )
   }
 
   for (numericName in numericNames) {
@@ -1506,6 +1516,102 @@ addLogisticTwoLevelFactorComparisonRow = function(
     weights = interval$weights,
     scaleNote = "Computed as the direct log-odds contrast between the two factor levels, then exponentiated to the odds-ratio scale."
   )
+
+  invisible(NULL)
+}
+
+#' Add expected-count ratio rows for a Poisson factor
+#'
+#' Adds, for each level of a factor after the first, the ratio of its expected
+#' count to the expected count at the first level, at the same settings of any
+#' other predictors. These are the multiplicative effects of the factor; the
+#' fitted-value rows give the expected counts themselves.
+#'
+#' @param model A fitted model object.
+#' @param mf Model frame.
+#' @param familyObj Optional GLM family object.
+#' @param level Confidence level.
+#' @param baseInfo Base-setting information.
+#' @param factorName Name of the factor predictor.
+#' @param appendRow Row appender closure.
+#'
+#' @return Invisibly returns \code{NULL}.
+#' @keywords internal
+addPoissonFactorComparisonRows = function(
+    model,
+    mf,
+    familyObj,
+    level,
+    baseInfo,
+    factorName,
+    appendRow
+) {
+
+  if (is.null(familyObj) || !isSupportedPoissonModel(model = model)) {
+    return(invisible(NULL))
+  }
+
+  if (!factorName %in% names(mf) || !is.factor(mf[[factorName]])) {
+    return(invisible(NULL))
+  }
+
+  levs = levels(mf[[factorName]])
+
+  if (length(levs) < 2) {
+    return(invisible(NULL))
+  }
+
+  notation = buildConfidenceIntervalNotation(model = model, mf = mf)
+  otherSettings = buildOtherBaseSettingsText(
+    mf = mf,
+    baseRow = baseInfo$baseRow,
+    excludeVarName = factorName,
+    numericReference = baseInfo$numericReference
+  )
+  referenceData = baseInfo$baseRow
+  referenceData[[factorName]] = factor(levs[1], levels = levs)
+
+  for (lvl in levs[-1]) {
+    comparisonData = baseInfo$baseRow
+    comparisonData[[factorName]] = factor(lvl, levels = levs)
+
+    weights = buildNewDataDifferenceWeights(
+      model = model,
+      referenceData = referenceData,
+      comparisonData = comparisonData
+    )
+
+    if (length(weights) == 0) {
+      next
+    }
+
+    interval = buildLinearCombinationInterval(
+      model = model,
+      weights = weights,
+      level = level
+    )
+
+    appendRow(
+      quantity = paste0(
+        notation$mean,
+        " ratio comparing ",
+        factorName, " = ", lvl,
+        " with ",
+        factorName, " = ", levs[1]
+      ),
+      estimate = exp(interval$estimate),
+      lower = exp(interval$lower),
+      upper = exp(interval$upper),
+      scale = "E(Y) multiplier",
+      section = "effect",
+      settings = paste0(
+        factorName, " comparison: ", lvl, " versus ", levs[1], ". ",
+        otherSettings
+      ),
+      weights = interval$weights,
+      scaleNote = "Computed as the direct log-scale contrast between the two factor levels, then exponentiated to the expected-count ratio scale."
+    )
+  }
 
   invisible(NULL)
 }

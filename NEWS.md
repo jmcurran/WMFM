@@ -58,6 +58,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Causal research questions get the full explanation followed by a note on what the study design allows, and other unsupported questions give their own reason rather than asking for predictor values.
 * When a research question asked for an average or a comparison, the explanation could give the estimate without its confidence interval and WMFM would not add it. WMFM now checks the estimate, both interval bounds and the interval type, and adds its own answer (removing any sentence with a wrong interval) when they are not all there.
 * The text clean-up could leave a lower-case letter after a full stop (for example "in these data. for example") when it split a sentence at a semicolon.
+* For a Poisson model with a factor predictor, explanations now give the ratio of expected counts between groups with its confidence interval, not only the separate expected counts.
+
+# WMFM 1.1.6.70
+
+* Stage 50.5: for a Poisson model with a factor predictor, the confidence-interval table and the explanation prompt now include the ratio of expected counts for each level against the first level, with its confidence interval. Previously the prompt gave only the separate expected counts, so the explanation could not state the multiplicative effect of the factor.
 
 # WMFM 1.1.6.69
 
