@@ -2,6 +2,15 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-08 (twenty-first session): scripted acceptance testing
+
+- James asked for less manual acceptance testing: script the explanation scenarios through the existing API, keep only what needs a browser manual, and fix the A11/A12 order. No package code, dependencies or architecture changes; all of it under `dev/acceptance/` (build-ignored).
+- **Harness** (`acceptance-harness.R`, `acceptance-scenarios.R`): `runAcceptance()` drives the real app server with `shiny::testServer()` (load example, set model and questions, Fit, Generate), so the explanation is the one the app shows. `runModel()` was not used because it labels the data "Debug data" in the prompt instead of the app's "<Example> example". 18 scenarios (A1-A10, A7b, AF1, B1-B3, C1-C3); base-R expected values (t intervals for lm; Wald on the link scale for GLMs; delta method for a difference of expected counts); per-scenario results saved as they finish, resumable, `rerun` for single scenarios; `dryRun = TRUE` needs no language model. HTML report: questions, what to look for, expected vs WMFM values, reference values, the explanation with its numbers marked, flags for criterion 6, routing and the prompt; `assessment.csv` for James's verdicts.
+- **Every scenario now sets the follow-up question.** Loading Course also loads its own follow-up (Test = 10), which stays when only the research question is retyped, so A2-A10 in the old checklist would have answered it as well.
+- **Launcher** (`launch-prefilled-app.R`): the unchanged `appUI()`/`appServer()` in a thin wrapper that chooses the example, presses Load, types the questions (again if the app's own update overwrites them) and presses Fit (and Generate if asked). Checked in headless Chrome with no provider: all steps ran and the fitted coefficients reached the browser.
+- Checks without a language model: dry run of all 18 scenarios, with WMFM's numbers agreeing with base R in all 14 that have a computed answer; no credential stops the run before any scenario; a stand-in provider (scratch test only) exercised Generate, saving and the report.
+- Checklist rewritten in two parts. M2 (formerly A11/A12) downloads the script before the refit that clears the contrast. OpenAI removed as an option (its adapter is still "future"). For James to decide: WMFM's own appended answers say "using Attend = Yes, Test = 15", which criterion 6 treats as a failure (unchanged since before 1.2.0).
+
 ## 2026-12-08 (twentieth session): win-builder results, Stage 50.4, version 1.1.6.64
 
 - Win-builder for 1.1.6.63: Status OK on R-devel (install 50 s, check 456 s, tests 164 s) and R-release 4.6.2 (install 48 s, check 503 s, tests 149 s); CRAN incoming feasibility OK with no notes. James considers the Windows check time resolved.

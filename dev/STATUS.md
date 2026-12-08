@@ -43,7 +43,7 @@ Done:
 - GitHub Actions for 1.1.6.64 (d2ecdd5): passed on Ubuntu (with R CMD check), Windows and macOS.
 
 Next:
-1. James runs the acceptance checklist with real providers. Any failure is fixed as its own build.
+1. James runs the acceptance testing ([checklist](release-1.2.0-acceptance-checklist.md)): part 1 with `runAcceptance()` in `dev/acceptance/` (Claude, then A2/A5/A9 with Ollama), part 2 in the browser with `launchPrefilledApp()`. Any failure is fixed as its own build. He also decides whether WMFM's appended answers should drop the "Attend = Yes, Test = 15" notation for 1.2.0.
 2. Release candidate: version 1.2.0, `devtools::document()`, build, then the final-tarball checks listed in [release-1.2.0-readiness.md](release-1.2.0-readiness.md); complete `cran-comments.md` from them. Confirm reverse dependencies again.
 3. Submission target 18 December 2026 (CRAN usually closes late December to early January); January if anything substantive comes up. After acceptance: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
 
