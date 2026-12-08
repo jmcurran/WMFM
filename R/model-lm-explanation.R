@@ -60,8 +60,11 @@ lmExplanation = function(model, chat, useCache = TRUE, diagnostics = NULL) {
 
   researchRoute = attr(model, "wmfm_research_question_route", exact = TRUE)
   researchObjective = attr(model, "wmfm_research_question_objective", exact = TRUE)
-  objectiveAllowsModelAnswer = inherits(researchObjective, "wmfmQuestionObjective") &&
-    researchObjective$route %in% researchQuestionRoutesWithFullExplanation()
+  # A causal question gets the full explanation of the fitted association,
+  # followed by a note on what a causal conclusion would need.
+  objectiveAllowsModelAnswer = isCausalResearchQuestion(model) ||
+    (inherits(researchObjective, "wmfmQuestionObjective") &&
+      researchObjective$route %in% researchQuestionRoutesWithFullExplanation())
   if (inherits(researchRoute, "wmfmQuestionRoute") &&
       !researchRoute$route %in% researchQuestionRoutesWithFullExplanation() &&
       !isTRUE(objectiveAllowsModelAnswer)) {

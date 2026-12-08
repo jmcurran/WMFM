@@ -66,8 +66,8 @@ testthat::test_that("causal proof wording is blocked explicitly", {
   )
 
   testthat::expect_identical(route$reason, "causal_claim_not_supported")
-  testthat::expect_match(route$deterministicResponse, "does not by itself show", fixed = TRUE)
-  testthat::expect_match(route$deterministicResponse, "causal conclusion", fixed = TRUE)
+  testthat::expect_match(route$deterministicResponse, "depends on how the data were collected", fixed = TRUE)
+  testthat::expect_match(route$deterministicResponse, "assigned at random", fixed = TRUE)
 })
 
 testthat::test_that("all focused route responses replace an existing explanation", {

@@ -55,6 +55,12 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * `makeWmfmDeterministicCategoryColors()` returns a colour for every category, without warnings. In 1.1.4 it returned `NA` for all but the missing-value label.
 * For a logistic model with a 0/1 response whose data start with a 1, the labels for the probability and odds of 0 and 1 were swapped, so the explanation gave effects in the wrong direction. WMFM now always treats 1 as the success, as `glm()` does. This was already the case in 1.1.4.
 * With a follow-up prediction question, the model explanation could lose sentences about its effects and confidence intervals, because a filter meant to stop the language model repeating the follow-up answer removed ordinary sentences. The filter now uses WMFM's own follow-up numbers rather than wording.
+* Causal research questions get the full explanation followed by a note on what the study design allows, and other unsupported questions give their own reason rather than asking for predictor values.
+
+# WMFM 1.1.6.67
+
+* Stage 50.5: a causal research question ("Does X cause Y?") now gets the full model explanation, followed by a note that whether the association shows cause and effect depends on how the data were collected (random assignment versus observation). Previously it got only a request for predictor values.
+* The other unsupported research-question routes (model adequacy, threshold probability, purpose of the analysis) now give their own reason instead of asking for predictor values.
 
 # WMFM 1.1.6.66
 

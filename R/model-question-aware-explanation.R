@@ -12,6 +12,12 @@ isSpecialisedResearchQuestionResponse = function(model) {
     return(FALSE)
   }
 
+  # A causal question gets the ordinary explanation (plus a note), so it is
+  # not a specialised response.
+  if (isCausalResearchQuestion(model)) {
+    return(FALSE)
+  }
+
   if (isTRUE(objective$requiresFollowup) ||
       objective$route %in% c(
         "needs_input",
@@ -41,6 +47,17 @@ buildQuestionAwareExplanationPromptBlock = function(model) {
   objective = attr(model, "wmfm_research_question_objective", exact = TRUE)
   if (!inherits(objective, "wmfmQuestionObjective")) {
     return("")
+  }
+
+  if (isCausalResearchQuestion(model)) {
+    return(paste(
+      "Question-aware explanation contract:",
+      "The student asks whether a predictor causes a change in the response.",
+      "Write the full explanation of the model as usual: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.",
+      "Describe the effects as associations. Do not say that a predictor causes, drives or leads to a change in the response, and do not say that it cannot.",
+      "WMFM adds a note after your explanation on what a causal conclusion would need, so do not write one yourself.",
+      sep = "\n"
+    ))
   }
 
   if (identical(objective$archetype, "individual_prediction")) {
@@ -308,6 +325,22 @@ buildDeterministicResearchQuestionClarification = function(objective, model) {
   route = attr(model, "wmfm_research_question_route", exact = TRUE)
   routeResponse = trimws(as.character(route$deterministicResponse %||% ""))
 
+  # Only a question that needs more input should be asked for predictor
+  # values. Other routes (a causal question, a diagnostic question, a
+  # threshold probability, the purpose of the analysis) name no predictor
+  # values by their nature, so the missing-value check below would wrongly
+  # answer them with a request for values.
+  routeName = objective$route %||% route$route %||% ""
+  if (!routeName %in% c("needs_input", "needs_clarification")) {
+    if (identical(route$reason %||% "", "causal_claim_not_supported")) {
+      return(buildCausalQuestionQualification(model))
+    }
+    if (nzchar(routeResponse)) {
+      return(routeResponse)
+    }
+    return("I need a more specific research question before I can determine what the fitted model should answer.")
+  }
+
   missing = unique(trimws(as.character(objective$unsupportedOrMissing %||% character(0))))
   missing = missing[nzchar(missing)]
   predictorNames = names(stats::model.frame(model))[-1]
@@ -347,6 +380,64 @@ buildDeterministicResearchQuestionClarification = function(objective, model) {
   }
 
   "I need a more specific research question before I can determine what the fitted model should answer."
+}
+
+#' Is the research question a causal question?
+#'
+#' @param model Fitted model object.
+#'
+#' @return Logical scalar.
+#' @keywords internal
+#' @noRd
+isCausalResearchQuestion = function(model) {
+  route = attr(model, "wmfm_research_question_route", exact = TRUE)
+  inherits(route, "wmfmQuestionRoute") &&
+    identical(route$reason %||% "", "causal_claim_not_supported")
+}
+
+#' Explain what a causal research question needs
+#'
+#' Added after the model explanation when the research question asks whether
+#' a predictor causes a change in the response. It explains why the fitted
+#' association is not by itself evidence of cause and effect: that depends on
+#' how the data were collected (whether the predictor was assigned at random),
+#' not on the regression model. It does not claim that regression can never
+#' support a causal conclusion.
+#'
+#' @param model Fitted model object.
+#'
+#' @return Character scalar.
+#' @keywords internal
+#' @noRd
+buildCausalQuestionQualification = function(model) {
+  frame = tryCatch(stats::model.frame(model), error = function(e) NULL)
+  responseName = if (is.null(frame)) "the response" else names(frame)[1]
+  predictorNames = if (is.null(frame)) character(0) else names(frame)[-1]
+
+  route = attr(model, "wmfm_research_question_route", exact = TRUE)
+  questionText = tolower(as.character(route$originalText %||% attr(model, "wmfm_research_question", exact = TRUE) %||% ""))
+  named = predictorNames[vapply(
+    predictorNames,
+    function(name) nchar(name) >= 3L && grepl(tolower(name), questionText, fixed = TRUE),
+    logical(1)
+  )]
+
+  if (length(named) > 0L) {
+    predictorText = formatChoiceList(named, "and")
+    verb = if (length(named) == 1L) "was" else "were"
+  } else {
+    predictorText = "the predictor values"
+    verb = "were"
+  }
+
+  paste0(
+    "Whether this shows cause and effect depends on how the data were collected, not on the model. ",
+    "If ", predictorText, " ", verb, " assigned at random, as in a designed experiment, ",
+    "a difference in ", responseName, " could be attributed to ", predictorText, ". ",
+    "If ", predictorText, " ", verb, " only observed, the groups being compared may also differ in other ways that affect ",
+    responseName, ", so these results show an association, not that changing ", predictorText,
+    " would change ", responseName, "."
+  )
 }
 
 #' Research-question routes that get the full model explanation
@@ -428,7 +519,14 @@ addDeterministicResearchQuestionAnswer = function(explanation, model) {
       )
       explanation = joinExplanationParagraphs(explanation, clarification)
     }
+    if (isCausalResearchQuestion(model)) {
+      explanation = joinExplanationParagraphs(explanation, buildCausalQuestionQualification(model))
+    }
     return(explanation)
+  }
+
+  if (isCausalResearchQuestion(model)) {
+    return(joinExplanationParagraphs(explanation, buildCausalQuestionQualification(model)))
   }
 
   if (isTRUE(objective$requiresFollowup)) {

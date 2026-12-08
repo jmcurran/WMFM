@@ -393,9 +393,10 @@ classifyStage47QuestionRoute = function(originalText, normalizedText, source) {
       reason = "causal_claim_not_supported",
       recommendedCapability = "causal_design_or_analysis",
       deterministicResponse = paste(
-        "The fitted model can describe an adjusted association, but it does not by itself show that changing the predictor causes the response to change.",
-        "A causal answer requires an appropriate study design and assumptions, followed by a causal analysis that addresses confounding and the direction of intervention.",
-        "WMFM will not turn an observational association into a causal conclusion."
+        "The fitted model describes how the response is associated with the predictor.",
+        "Whether that association shows cause and effect depends on how the data were collected, not on the model.",
+        "If the predictor values were assigned at random, as in a designed experiment, a difference in the response can be attributed to the predictor.",
+        "If they were only observed, the groups being compared may also differ in other ways that affect the response, so the model shows an association, not that changing the predictor would change the response."
       )
     ))
   }

@@ -588,12 +588,12 @@ testthat::test_that("routes causal questions without causal claims", {
     testthat::expect_identical(route$reason, "causal_claim_not_supported")
     testthat::expect_match(
       route$deterministicResponse,
-      "adjusted association",
+      "associated with the predictor",
       fixed = TRUE
     )
     testthat::expect_match(
       route$deterministicResponse,
-      "causal analysis",
+      "depends on how the data were collected",
       fixed = TRUE
     )
   }
@@ -646,7 +646,7 @@ testthat::test_that("follow-up payloads expose deterministic guidance", {
   )
   testthat::expect_match(
     payload$deterministicResponse,
-    "causal analysis",
+    "depends on how the data were collected",
     fixed = TRUE
   )
 })
