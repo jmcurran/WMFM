@@ -59,6 +59,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * When a research question asked for an average or a comparison, the explanation could give the estimate without its confidence interval and WMFM would not add it. WMFM now checks the estimate, both interval bounds and the interval type, and adds its own answer (removing any sentence with a wrong interval) when they are not all there.
 * The text clean-up could leave a lower-case letter after a full stop (for example "in these data. for example") when it split a sentence at a semicolon.
 * For a Poisson model with a factor predictor, explanations now give the ratio of expected counts between groups with its confidence interval, not only the separate expected counts.
+* Explanations of Poisson models whose counts are substantially over-dispersed now say so, and that the confidence intervals are likely too narrow.
+
+# WMFM 1.1.6.71
+
+* Stage 50.5: when a Poisson model's counts are substantially over-dispersed (residual deviance more than 1.5 times its degrees of freedom, and the deviance goodness-of-fit test significant at 5%), the explanation ends with a note that the counts vary more than the model assumes, so its confidence intervals are likely too narrow and the evidence weaker than they suggest. WMFM does not fit a different model.
 
 # WMFM 1.1.6.70
 

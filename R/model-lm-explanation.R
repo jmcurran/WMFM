@@ -106,6 +106,7 @@ lmExplanation = function(model, chat, useCache = TRUE, diagnostics = NULL) {
   recordDiagnostic("normalisedLlmText", output)
 
   output = addDeterministicResearchQuestionAnswer(explanation = output, model = model)
+  output = joinExplanationParagraphs(output, buildPoissonOverdispersionNote(model))
   output = appendDeterministicFollowupAnswer(explanation = output, model = model)
   recordDiagnostic("assembledExplanationText", output)
 
