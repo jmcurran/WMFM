@@ -3,7 +3,7 @@ test_that("wmfmProviderDefaults exposes current package defaults", {
 
   expect_identical(defaults$backend, "ollama")
   expect_identical(defaults$ollamaBaseUrl, "")
-  expect_identical(defaults$ollamaModel, "gpt-oss")
+  expect_identical(defaults$ollamaModel, "gpt-oss:120b")
   expect_identical(defaults$ollamaThinkLow, FALSE)
 })
 

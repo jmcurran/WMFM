@@ -126,7 +126,7 @@ setWmfmLlmCacheValue = function(key, value) {
 #' The backend is selected via the `backend` argument, or if omitted, from the
 #' `wmfm.chat_backend` option. When `backend = "ollama"`, the Ollama model can
 #' be supplied explicitly via `model`; otherwise `getOption("wmfm.ollama_model")`
-#' is used, with a default of `"gpt-oss"`.
+#' is used, with a default of `"gpt-oss:120b"`.
 #'
 #' @param backend Character scalar giving the backend to use. Supported values
 #'   are `"ollama"` and `"claude"`.

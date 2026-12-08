@@ -432,7 +432,7 @@ registerModelExplanationObservers = function(
     chatProvider = tryCatch(
       getChatProvider(
         backend = rv$activeChatBackend %||% "ollama",
-        model = rv$activeOllamaModel %||% "gpt-oss",
+        model = rv$activeOllamaModel %||% wmfmProviderDefaults()$ollamaModel,
         ollamaThinkLow = rv$activeOllamaThinkLow %||% FALSE
       ),
       error = function(e) {

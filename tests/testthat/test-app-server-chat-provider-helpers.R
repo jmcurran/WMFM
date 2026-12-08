@@ -102,3 +102,24 @@ test_that("getChatProvider preserves Claude selection behavior under determinist
   expect_true(isWmfmDummyChatProvider(provider))
   expect_identical(provider$backend, "claude")
 })
+
+test_that("chat provider status helper falls back to the package default model", {
+  expect_equal(
+    buildChatProviderStatus(
+      backend = "ollama",
+      ollamaModel = NULL,
+      ollamaThinkLow = FALSE
+    ),
+    "Current provider: Ollama (model: gpt-oss:120b, normal thinking)"
+  )
+})
+
+test_that("the app's Ollama model selector starts on the package default model", {
+  uiHtml = as.character(appUI())
+
+  expect_match(
+    uiHtml,
+    '<option value="gpt-oss:120b" selected>gpt-oss:120b</option>',
+    fixed = TRUE
+  )
+})

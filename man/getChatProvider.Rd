@@ -28,6 +28,6 @@ provider and an Anthropic Claude-based provider.
 The backend is selected via the \code{backend} argument, or if omitted, from the
 \code{wmfm.chat_backend} option. When \code{backend = "ollama"}, the Ollama model can
 be supplied explicitly via \code{model}; otherwise \code{getOption("wmfm.ollama_model")}
-is used, with a default of \code{"gpt-oss"}.
+is used, with a default of \code{"gpt-oss:120b"}.
 }
 \keyword{internal}

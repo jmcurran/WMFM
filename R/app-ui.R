@@ -1353,8 +1353,8 @@ appUI = function() {
           selectInput(
             inputId = "providerConfig_ollamaModel",
             label = "Ollama model",
-            choices = c("gpt-oss"),
-            selected = "gpt-oss"
+            choices = wmfmProviderDefaults()$ollamaModel,
+            selected = wmfmProviderDefaults()$ollamaModel
           ),
           checkboxInput(
             inputId = "providerConfig_ollamaThinkLow",

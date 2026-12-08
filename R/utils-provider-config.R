@@ -10,7 +10,7 @@ wmfmProviderDefaults = function() {
   list(
     backend = "ollama",
     ollamaBaseUrl = "",
-    ollamaModel = "gpt-oss",
+    ollamaModel = "gpt-oss:120b",
     ollamaThinkLow = FALSE
   )
 }

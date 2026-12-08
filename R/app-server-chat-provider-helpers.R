@@ -15,7 +15,7 @@ buildChatProviderStatus = function(backend, ollamaModel, ollamaThinkLow) {
 
   paste0(
     "Current provider: Ollama (model: ",
-    ollamaModel %||% "gpt-oss",
+    ollamaModel %||% wmfmProviderDefaults()$ollamaModel,
     if (isTRUE(ollamaThinkLow)) ", low thinking" else ", normal thinking",
     ")"
   )
