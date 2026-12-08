@@ -1,0 +1,266 @@
+
+R version 4.6.2 (2026-10-29 ucrt) -- "Diversified Portfolio"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-w64-mingw32/x64
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> library(testthat)
+> library(WMFM)
+
+Attaching package: 'WMFM'
+
+The following object is masked from 'package:testthat':
+
+    compare
+
+> 
+> test_check("WMFM")
+  adding: wmfm_analysis.qmd (deflated 57%)
+  adding: data/analysis_data.csv (stored 0%)
+LLM grading 1/1 | last: 0.0s | avg: 0.0s | elapsed: 0.0s | eta: 0.0s
+Waiting for profiling to be done...
+Waiting for profiling to be done...
+Waiting for profiling to be done...
+WMFM explanation audit
+---------------------
+This panel shows deterministic inputs and evidence used to construct the explanation. It does not claim to reveal hidden chain-of-thought.
+
+Overview
+- Response: y
+- Predictors: x
+- Observations: 4
+- Family/link: gaussian / identity
+
+Interpretation scale
+- Fitted-value scale: response scale
+- Effect scale: additive response-scale differences
+- Back-transformation: No back-transformation is required.
+
+Numeric anchors
+- Reference rule: zero
+- Note: At least one numeric predictor included 0 in its observed range, so zero-based interpretation was available.
+  predictor observedRange anchor
+1         x        [0, 3]      0
+                                                                       reason
+1 0 is inside the observed range, so it is used as the interpretation anchor.
+
+Reference levels
+(none)
+
+Derived-variable transformations
+(none)
+
+Confidence intervals
+- Level: NA
+- Mode: NA
+- Displayed scales: 
+
+Evidence tables
+- Baseline rows: 0
+- Effect rows: 0
+- Coefficient rows: 2
+Metric diagnosis
+---------------
+Metric: numericExpressionAdequate
+Diagnosis class: deterministicRuleLikelyTooStrict
+Runs: 3
+Disagreement rate: 1
+Mean LLM - deterministic: 2
+Direction consistency: 1
+Deterministic constant: TRUE
+LLM constant: TRUE
+
+Evidence summary:
+- likely issue: effectScaleExtractionOftenMissing
+- effectScaleClaim = not_stated: 2
+- effectScaleClaim = mixed_or_unclear: 0
+- effectScaleClaim = additive: 1
+- percentLanguageMention rate: 0
+- comparisonLanguageMention rate: 1
+- conditionalLanguageMention rate: 0
+
+Flagged runs:
+  runId detValue llmValue llmMinusDet disagreementDirection
+1     1        0        2           2             llmHigher
+2     2        0        2           2             llmHigher
+3     3        0        2           2             llmHigher
+Metric diagnosis
+---------------
+Metric: numericExpressionAdequate
+Diagnosis class: deterministicRuleLikelyTooStrict
+Runs: 3
+Disagreement rate: 1
+Mean LLM - deterministic: 2
+Direction consistency: 1
+Deterministic constant: TRUE
+LLM constant: TRUE
+
+Evidence summary:
+- likely issue: insufficientContext
+
+Flagged runs:
+  runId detValue llmValue llmMinusDet disagreementDirection
+1     1        0        2           2             llmHigher
+2     2        0        2           2             llmHigher
+3     3        0        2           2             llmHigher
+Scores diagnosis
+----------------
+Metrics diagnosed: 2
+
+Top flagged metrics:
+                                             metric
+numericExpressionAdequate numericExpressionAdequate
+clarityAdequate                     clarityAdequate
+                                               diagnosisClass
+numericExpressionAdequate    deterministicRuleLikelyTooStrict
+clarityAdequate           llmGenerallyHigherThanDeterministic
+                                                       likelyIssue
+numericExpressionAdequate ruleMayUndervalueAdditiveNumericLanguage
+clarityAdequate            metricSpecificEvidenceNotYetImplemented
+                          disagreementRate meanLlmMinusDet priorityScore
+numericExpressionAdequate              1.0             2.0           160
+clarityAdequate                        0.5             0.5            80
+WMFM runs summary
+-----------------
+Runs: 3 
+Unique explanations: 3 
+Duplicate explanations: 0 
+Duplicate rate: 0 
+
+Word count
+  Mean: 8 
+  Min:  7 
+  Max:  9 
+
+Sentence count
+  Mean: 1.33 
+  Min:  1 
+  Max:  2 
+
+Run elapsed seconds
+  Mean: 0.2 
+  Min:  0.1 
+  Max:  0.3 
+
+Claim frequencies
+                       claim nPresent nRuns proportionPresent
+              outcomeMention        3     3         1.0000000
+            predictorMention        3     3         1.0000000
+     usesInferentialLanguage        2     3         0.6666667
+          uncertaintyMention        1     3         0.3333333
+                   ciMention        0     3         0.0000000
+   comparisonLanguageMention        0     3         0.0000000
+  conditionalLanguageMention        0     3         0.0000000
+          interactionMention        0     3         0.0000000
+           overclaimDetected        0     3         0.0000000
+      percentLanguageMention        0     3         0.0000000
+       referenceGroupMention        0     3         0.0000000
+          underclaimDetected        0     3         0.0000000
+ usesDescriptiveOnlyLanguage        0     3         0.0000000
+LLM grading 1/3 | last: 0.0s | avg: 0.0s | elapsed: 0.0s | eta: 0.1s
+LLM grading 2/3 | last: 0.0s | avg: 0.0s | elapsed: 0.1s | eta: 0.0s
+LLM grading 3/3 | last: 0.0s | avg: 0.0s | elapsed: 0.1s | eta: 0.0s
+LLM grading 1/2 | last: 0.0s | avg: 0.0s | elapsed: 0.0s | eta: 0.0s
+LLM grading 2/2 | last: 0.0s | avg: 0.0s | elapsed: 0.1s | eta: 0.0s
+LLM grading 1/3 | last: 0.0s | avg: 0.0s | elapsed: 0.0s | eta: 0.1s
+LLM grading 2/3 | last: 0.0s | avg: 0.0s | elapsed: 0.1s | eta: 0.0s
+LLM grading 3/3 | last: 0.0s | avg: 0.0s | elapsed: 0.1s | eta: 0.0s
+Waiting for profiling to be done...
+[ FAIL 0 | WARN 0 | SKIP 82 | PASS 4634 ]
+
+══ Skipped tests (82) ══════════════════════════════════════════════════════════
+• On CRAN (47): 'test-analysis-recipe-predictions-contrasts.R:215:3',
+  'test-analysis-recipe.R:115:3', 'test-app-developer-scoring-grading.R:104:3',
+  'test-app-model-explanation-ui.R:137:3',
+  'test-app-model-explanation-ui.R:148:3',
+  'test-app-model-explanation-ui.R:167:3',
+  'test-app-ollama-think-low-ui.R:12:3', 'test-app-ollama-think-low-ui.R:43:3',
+  'test-app-server-flows-model-page.R:19:3',
+  'test-app-server-flows-model-page.R:32:3',
+  'test-app-server-flows-model-page.R:44:3',
+  'test-app-server-flows-model-page.R:56:3',
+  'test-app-server-flows-model-page.R:84:3',
+  'test-app-server-flows-model-page.R:116:3',
+  'test-app-server-flows-model-page.R:135:3',
+  'test-app-server-flows-model-page.R:154:3',
+  'test-app-server-flows-model-page.R:169:3',
+  'test-app-server-flows-providers.R:20:3',
+  'test-app-server-flows-providers.R:74:3',
+  'test-app-server-flows-providers.R:89:3',
+  'test-app-server-flows-providers.R:109:3',
+  'test-app-server-flows-providers.R:124:3',
+  'test-app-server-flows-settings.R:7:3',
+  'test-app-server-flows-settings.R:28:3',
+  'test-app-server-flows-settings.R:41:3',
+  'test-app-server-flows-settings.R:52:3',
+  'test-app-server-flows-student-explanation.R:23:3',
+  'test-app-server-flows-student-explanation.R:53:3',
+  'test-app-server-flows.R:8:3', 'test-app-server-flows.R:37:3',
+  'test-app-server-flows.R:57:3', 'test-app-server-flows.R:77:3',
+  'test-app-server-flows.R:92:3', 'test-app-server-flows.R:109:3',
+  'test-app-server-flows.R:125:3', 'test-app-server-flows.R:151:3',
+  'test-app-server-flows.R:186:5', 'test-app-server-flows.R:205:3',
+  'test-app-server-question-edits.R:49:3',
+  'test-app-server-question-edits.R:90:3',
+  'test-app-server-question-edits.R:108:3',
+  'test-app-server-question-edits.R:124:3', 'test-app-ui-model-layout.R:22:3',
+  'test-app-ui-model-layout.R:40:3', 'test-example-research-questions.R:9:3',
+  'test-model-plots.R:301:3', 'test-provider-settings.R:188:3'
+• On Windows (3): 'test-provider-config-file-permissions.R:18:3',
+  'test-provider-config-file-permissions.R:35:3',
+  'test-provider-config-file-permissions.R:52:3'
+• Package source tree is not available (1): 'test-glue-null-safety.R:3:3'
+• Package source tree is not available in this test environment (16):
+  'test-developer-scoring-audit.R:2:3', 'test-developer-scoring-audit.R:31:3',
+  'test-developer-scoring-fixtures.R:2:3',
+  'test-developer-scoring-fixtures.R:15:3',
+  'test-developer-scoring-regression.R:2:3',
+  'test-developer-scoring-regression.R:29:3',
+  'test-semantic-evidence-extraction.R:2:3',
+  'test-semantic-evidence-extraction.R:16:3',
+  'test-semantic-evidence-extraction.R:30:3',
+  'test-semantic-evidence-extraction.R:55:3',
+  'test-semantic-evidence-extraction.R:98:3',
+  'test-semantic-evidence-extraction.R:146:3',
+  'test-semantic-evidence-extraction.R:187:3',
+  'test-semantic-evidence-extraction.R:229:3',
+  'test-semantic-evidence-extraction.R:366:3',
+  'test-semantic-evidence-extraction.R:411:3'
+• Skipping source-inspection test because R/app-server.R is not available in
+  this test environment (6):
+  'test-load-examples-and-research-question-ui.R:69:3',
+  'test-load-examples-and-research-question-ui.R:76:3',
+  'test-load-examples-and-research-question-ui.R:120:3',
+  'test-load-examples-and-research-question-ui.R:144:3',
+  'test-load-examples-and-research-question-ui.R:176:3',
+  'test-load-examples-and-research-question-ui.R:277:3'
+• Source-tree file not available during this test run: R (1):
+  'test-no-duplicate-definitions.R:2:3'
+• Source-tree file not available during this test run:
+  R/model-binomial-outcomes.R (1): 'test-domain-agnostic-behaviour.R:56:3'
+• Source-tree file not available during this test run:
+  R/model-question-prediction-lm.R (1): 'test-domain-agnostic-behaviour.R:49:3'
+• Source-tree file not available during this test run: R/prompt-equation.R (1):
+  'test-domain-agnostic-behaviour.R:32:3'
+• Source-tree file not available during this test run: README.md (2):
+  'test-readme-provider-setup.R:2:3', 'test-readme-provider-setup.R:19:3'
+• Source-tree file not available during this test run:
+  scripts/checkRStringEscapes.R (3): 'test-check-r-string-escapes.R:2:3',
+  'test-check-r-string-escapes.R:19:3', 'test-check-r-string-escapes.R:34:3'
+
+[ FAIL 0 | WARN 0 | SKIP 82 | PASS 4634 ]
+> 
+> proc.time()
+   user  system elapsed 
+ 133.57   13.20  148.32 

@@ -37,12 +37,14 @@ Done:
 - 50.1 (1.1.6.56-57): tests that drive the whole server skip on CRAN (one smoke test stays); CRAN-style test time 128 s -> 58 s, full `--as-cran` check 4 min 42 s -> 3 min 24 s (1.1.4: 2 min 57 s). GitHub Actions runs the test suite on Ubuntu, Windows and macOS; docs check and R CMD check on Ubuntu only.
 - 50.2 (1.1.6.58): user-facing 1.2.0 NEWS entry (development entries kept below it), README "Getting started", updated Description.
 - 50.3 (1.1.6.59-63): fixes found while preparing the acceptance checklist: average-response questions, the pass/success threshold request, the GLM computation note in student answers, 16 bundled examples' general research questions that asked for predictor values (a Stage 49 regression), and "related to" wording. Acceptance checklist: [release-1.2.0-acceptance-checklist.md](release-1.2.0-acceptance-checklist.md).
-- Platform checks: local `--as-cran` OK on R 4.6.1 and 4.5.3. Mac-builder (R 4.6.1, macOS arm64) for 1.1.6.63: Status OK, tests 38 s. Win-builder (R-devel, R-release) submitted for 1.1.6.63; results go to the maintainer email.
+- Platform checks of development builds: local `--as-cran` OK on R 4.6.1 and 4.5.3 (1.1.6.58); mac-builder (R 4.6.1, macOS arm64), win-builder R-devel and R-release 4.6.2 all Status OK for 1.1.6.63. Logs in `release-1.2.0-checks/`; summary in [release-1.2.0-readiness.md](release-1.2.0-readiness.md).
+- 50.4 (1.1.6.64): `makeWmfmDeterministicCategoryColors()` returned `NA` colours with `bitwXor()` warnings (also in 1.1.4); found in the win-builder example output.
+- Draft `cran-comments.md` (build-ignored); reverse dependencies: none.
 
 Next:
 1. James runs the acceptance checklist with real providers. Any failure is fixed as its own build.
-2. Confirm the win-builder and mac-builder results, and the first GitHub Actions run on all three platforms (needs a push).
-3. Release candidate: version 1.2.0, `devtools::document()`, build, `--as-cran` check of that exact tarball, install from it, checksum, `cran-comments.md`, readiness report. Reverse dependencies: none on CRAN (confirm at the time).
+2. Push, and confirm the first GitHub Actions run on all three platforms.
+3. Release candidate: version 1.2.0, `devtools::document()`, build, then the final-tarball checks listed in [release-1.2.0-readiness.md](release-1.2.0-readiness.md); complete `cran-comments.md` from them. Confirm reverse dependencies again.
 4. Submission target 18 December 2026 (CRAN usually closes late December to early January); January if anything substantive comes up. After acceptance: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
 
 Later (not for 1.2.0):

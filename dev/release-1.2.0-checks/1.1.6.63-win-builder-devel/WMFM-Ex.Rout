@@ -1,0 +1,870 @@
+
+R Under development (unstable) (2026-11-17 r90926 ucrt) -- "Unsuffered Consequences"
+Copyright (C) 2026 The R Foundation for Statistical Computing
+Platform: x86_64-w64-mingw32/x64
+
+R is free software and comes with ABSOLUTELY NO WARRANTY.
+You are welcome to redistribute it under certain conditions.
+Type 'license()' or 'licence()' for distribution details.
+
+  Natural language support but running in an English locale
+
+R is a collaborative project with many contributors.
+Type 'contributors()' for more information and
+'citation()' on how to cite R or R packages in publications.
+
+Type 'demo()' for some demos, 'help()' for on-line help, or
+'help.start()' for an HTML browser interface to help.
+Type 'q()' to quit R.
+
+> pkgname <- "WMFM"
+> source(file.path(R.home("share"), "R", "examples-header.R"))
+> options(warn = 1)
+> options(pager = "console")
+> base::assign(".ExTimings", "WMFM-Ex.timings", pos = 'CheckExEnv')
+> base::cat("name\tuser\tsystem\telapsed\n", file=base::get(".ExTimings", pos = 'CheckExEnv'))
+> base::assign(".format_ptime",
++ function(x) {
++   if(!is.na(x[4L])) x[1L] <- x[1L] + x[4L]
++   if(!is.na(x[5L])) x[2L] <- x[2L] + x[5L]
++   options(OutDec = '.')
++   format(x[1L:3L], digits = 7L)
++ },
++ pos = 'CheckExEnv')
+> 
+> ### * </HEADER>
+> library('WMFM')
+> 
+> base::assign(".oldSearch", base::search(), pos = 'CheckExEnv')
+> base::assign(".old_wd", base::getwd(), pos = 'CheckExEnv')
+> cleanEx()
+> nameEx("addDerivedVariableToData")
+> ### * addDerivedVariableToData
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: addDerivedVariableToData
+> ### Title: Add a derived variable to a data frame from a single assignment
+> ###   line
+> ### Aliases: addDerivedVariableToData
+> 
+> ### ** Examples
+> 
+> df = data.frame(passengers = 1:144)
+> res = addDerivedVariableToData(df, "t = 1:nrow(data)")
+> res$ok
+[1] TRUE
+> names(res$data)
+[1] "passengers" "t"         
+> 
+> res2 = addDerivedVariableToData(res$data, "month = factor(rep(1:12, 12))")
+> table(res2$data$month)
+
+ 1  2  3  4  5  6  7  8  9 10 11 12 
+12 12 12 12 12 12 12 12 12 12 12 12 
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("addDerivedVariableToData", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("auditBadExplanationGrading")
+> ### * auditBadExplanationGrading
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: auditBadExplanationGrading
+> ### Title: Audit whether bad explanations are being penalised by the
+> ###   current rubric
+> ### Aliases: auditBadExplanationGrading
+> 
+> ### ** Examples
+> 
+> if (interactive()) {
++ badGrades = grade(modelObj, explanation = badVec, method = "deterministic")
++ goodGrade = grade(modelObj, explanation = modelObj$explanation, method = "deterministic")
++ 
++ audit = auditBadExplanationGrading(
++   badGrades,
++   goodGrade = goodGrade,
++   expectedMetrics = list(
++     effectDirectionError = c("factualScore"),
++     wrongScaleError = c("factualScore", "clarityScore"),
++     rSquaredOverclaim = c("factualScore", "calibrationScore"),
++     logicalContradiction = c("factualScore", "clarityScore")
++   )
++ )
++ 
++ print(audit)
++ }
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("auditBadExplanationGrading", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("buildScalePhrasingRules")
+> ### * buildScalePhrasingRules
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: buildScalePhrasingRules
+> ### Title: Generate language rules for interpreting a linear contrast
+> ### Aliases: buildScalePhrasingRules
+> 
+> ### ** Examples
+> 
+> buildScalePhrasingRules(
++   isGlm = FALSE,
++   effectiveScale = "identity",
++   respTransform = "none"
++ )
+[1] "Language rules:\n- Treat this as an additive difference in means.\n- Use 'higher' or 'lower by' wording (NOT 'times').\n"
+> 
+> buildScalePhrasingRules(
++   isGlm = TRUE,
++   effectiveScale = "logit",
++   respTransform = "none",
++   nounPhrase = "disease status"
++ )
+[1] "Language rules:\n- This contrast describes a multiplicative change in the odds.\n- Use ONLY wording of the form \"the odds are ... times ...\".\n- Do NOT use the term \"odds ratio\".\n- Do NOT talk about probabilities, percentages, or percentage points.\n"
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("buildScalePhrasingRules", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("chooseFactorLayout")
+> ### * chooseFactorLayout
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: chooseFactorLayout
+> ### Title: Choose fitted-means table layout for 1–3 factor predictors
+> ### Aliases: chooseFactorLayout
+> 
+> ### ** Examples
+> 
+> df = data.frame(
++   y = rnorm(24),
++   A = factor(rep(c("a1","a2"), each = 12)),
++   B = factor(rep(paste0("b", 1:4), times = 6)),
++   C = factor(rep(paste0("c", 1:6), times = 4))
++ )
+> mod = lm(y ~ A * B * C, data = df)
+> mf = model.frame(mod)
+> chooseFactorLayout(mf, c("A","B","C"))
+$type
+[1] "threeWay"
+
+$splitVar
+[1] "A"
+
+$rowVar
+[1] "C"
+
+$colVar
+[1] "B"
+
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("chooseFactorLayout", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("describeWmfmField")
+> ### * describeWmfmField
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: describeWmfmField
+> ### Title: Describe a WMFM field
+> ### Aliases: describeWmfmField
+> 
+> ### ** Examples
+> 
+> describeWmfmField("interactionEvidenceAppropriate")
+Field: interactionEvidenceAppropriate
+Title: Interaction evidence appropriate
+Group: judged
+Type: categorical
+
+What it measures:
+  Whether the strength of the explanation's interaction wording matches the fitted model's interaction evidence, usually using the minimum interaction p-value and the interaction alpha threshold.
+
+Values / range:
+  appropriate, too_strong, too_weak, unclear, not_applicable
+
+How to interpret it:
+  `appropriate` means the explanation's interaction claim is suitably matched to the evidence. `too_strong` means it claims a difference too strongly for the evidence. `too_weak` means it fails to claim a difference when the interaction evidence is strong.
+
+Heatmap x-axis label(s):
+  Interaction evidence
+
+Recognised aliases:
+  interactionInference
+
+Example of a stronger / better case:
+  If the interaction is statistically strong and the explanation says the pattern differs by group, that is typically `appropriate`. If there is no interaction term, the value is usually `not_applicable`.
+
+Example of a weaker / poorer case:
+  If the interaction p-value is weak but the explanation says the groups are clearly different, that is `too_strong`. If the interaction is strong but the explanation says there is no clear difference, that is `too_weak`.
+> describeWmfmField("Direction claim")
+Field: effectDirectionClaim
+Title: Effect direction claim
+Group: claim
+Type: categorical
+
+What it measures:
+  What direction of effect the explanation appears to claim for the main relationship. It is extracted from the wording of the explanation, not judged against the model truth in this field itself.
+
+Values / range:
+  increase, decrease, mixed_or_both, not_stated
+
+How to interpret it:
+  This is a claim field rather than a score. It records what the model response said. Downstream scoring uses this when computing `effectDirectionCorrect`.
+
+Heatmap x-axis label(s):
+  Direction claim
+
+Recognised aliases:
+  effectDirection
+
+Example of a stronger / better case:
+  Example of an `increase` claim: 'the expected outcome increases as X rises'. Example of a `decrease` claim: 'the expected count falls as X increases'.
+
+Example of a weaker / poorer case:
+  `mixed_or_both` is used when both increase and decrease language appear, and `not_stated` is used when no direction is clearly given.
+> describeWmfmField("CI mention")
+Field: ciMention
+Title: Confidence-interval mention
+Group: claim
+Type: logical
+
+What it measures:
+  Whether a confidence interval, credible interval, or similar interval estimate is explicitly mentioned.
+
+Values / range:
+  TRUE or FALSE
+
+How to interpret it:
+  Claim field used as evidence that uncertainty was handled explicitly.
+
+Heatmap x-axis label(s):
+  CI mention
+
+Recognised aliases:
+  mentionsConfidenceInterval
+
+Example of a stronger / better case:
+  TRUE example: 'the 95% confidence interval ranges from ... to ...'.
+
+Example of a weaker / poorer case:
+  FALSE when no interval language appears.
+> describeWmfmField("overallScore", format = "list")
+$canonicalName
+[1] "overallScore"
+
+$group
+[1] "aggregate score"
+
+$type
+[1] "continuous score"
+
+$title
+[1] "Overall score"
+
+$description
+[1] "Weighted overall performance score combining factual, inference, completeness, clarity, and calibration dimensions."
+
+$values
+[1] "Numeric from 0 to 100"
+
+$scoring
+[1] "Higher is better. The score is weighted, may be reduced for exact duplicates, and may be capped if `fatalFlawDetected` is TRUE."
+
+$examplesHigh
+[1] "A high score means the explanation is generally strong across most dimensions."
+
+$examplesLow
+[1] "A low score means several dimensions are weak, or a fatal flaw or duplicate penalty has pulled the score down."
+
+$aliases
+character(0)
+
+$prettyLabels
+[1] "Overall score"
+
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("describeWmfmField", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("diagnoseExplanationSurfaceProcessing")
+> ### * diagnoseExplanationSurfaceProcessing
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: diagnoseExplanationSurfaceProcessing
+> ### Title: Diagnose deterministic explanation surface processing
+> ### Aliases: diagnoseExplanationSurfaceProcessing
+> 
+> ### ** Examples
+> 
+> diagnoseExplanationSurfaceProcessing(
++   "A one-unit rise multiplies the expected count by 0.21."
++ )
+Explanation surface diagnosis
+Rules applied: 0 
+Issues before processing: 1 
+Issues after processing: 1 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("diagnoseExplanationSurfaceProcessing", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("formatSummaryValue")
+> ### * formatSummaryValue
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: formatSummaryValue
+> ### Title: Format a numeric summary value for display
+> ### Aliases: formatSummaryValue
+> 
+> ### ** Examples
+> 
+> formatSummaryValue(11)
+[1] "11"
+> formatSummaryValue(52.8767)
+[1] "52.9"
+> formatSummaryValue(68.5)
+[1] "68.5"
+> formatSummaryValue(0.012345, sigDigits = 2)
+[1] "0.012"
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("formatSummaryValue", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("getFactorPredictors")
+> ### * getFactorPredictors
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: getFactorPredictors
+> ### Title: Extract factor predictors from a fitted model
+> ### Aliases: getFactorPredictors
+> 
+> ### ** Examples
+> 
+> df = data.frame(
++   y = rpois(10, 3),
++   site = factor(rep(c("A", "B"), each = 5)),
++   depth = rnorm(10)
++ )
+> mod = glm(y ~ site + depth, family = poisson, data = df)
+> getFactorPredictors(mod, df)
+[1] "site"
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("getFactorPredictors", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("getWmfmClaimColorMap")
+> ### * getWmfmClaimColorMap
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: getWmfmClaimColorMap
+> ### Title: Get the default WMFM claim colour map
+> ### Aliases: getWmfmClaimColorMap
+> 
+> ### ** Examples
+> 
+> getWmfmClaimColorMap()
+                         TRUE                         FALSE 
+                    "#009E73"                     "#D55E00" 
+                    (missing)                       missing 
+                    "#FFFFFF"                     "#FFFFFF" 
+                         none                not_applicable 
+                    "#8F8F8F"                     "#D7D7D7" 
+                not_mentioned                    not_stated 
+                    "#A6A6A6"                     "#4D4D4D" 
+                     increase                      decrease 
+                    "#4DAF4A"                     "#E66101" 
+                mixed_or_both              mixed_or_unclear 
+                    "#CC79A7"                     "#8073AC" 
+                        mixed                       unclear 
+                    "#6A51A3"                     "#984EA3" 
+                     additive                multiplicative 
+                    "#7CAE00"                     "#1F78B4" 
+          probability_or_odds            difference_claimed 
+                    "#08519C"                     "#4292C6" 
+difference_claimed_cautiously   difference_claimed_strongly 
+                    "#6BAED6"                     "#084594" 
+          no_clear_difference                   inferential 
+                    "#E6AB02"                     "#2171B5" 
+             descriptive_only                   descriptive 
+                    "#66A61E"                     "#66A61E" 
+          generic_uncertainty           confidence_interval 
+                    "#E6AB02"                     "#084594" 
+                            0                             1 
+                    "#E41A1C"                     "#FDBF6F" 
+                            2 
+                    "#1B9E77" 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("getWmfmClaimColorMap", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("isFactorOnlyModel")
+> ### * isFactorOnlyModel
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: isFactorOnlyModel
+> ### Title: Check whether a fitted model has only factor predictors
+> ### Aliases: isFactorOnlyModel
+> 
+> ### ** Examples
+> 
+> df = data.frame(
++   y = rpois(20, 5),
++   site = factor(rep(c("A", "B"), each = 10))
++ )
+> mod = glm(y ~ site, family = poisson, data = df)
+> isFactorOnlyModel(mod, df)
+[1] TRUE
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("isFactorOnlyModel", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("isFactorOnlyPredictorModel")
+> ### * isFactorOnlyPredictorModel
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: isFactorOnlyPredictorModel
+> ### Title: Detect factor-only predictor models
+> ### Aliases: isFactorOnlyPredictorModel
+> 
+> ### ** Examples
+> 
+> df = data.frame(y = rnorm(12), A = factor(rep(letters[1:3], each = 4)))
+> mod = lm(y ~ A, data = df)
+> isFactorOnlyPredictorModel(mod)
+[1] TRUE
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("isFactorOnlyPredictorModel", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("listWMFMExampleDetails")
+> ### * listWMFMExampleDetails
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: listWMFMExampleDetails
+> ### Title: List packaged WMFM example details
+> ### Aliases: listWMFMExampleDetails
+> 
+> ### ** Examples
+> 
+> if (interactive()) {
++   listWMFMExampleDetails(package = "WMFM")
++ }
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("listWMFMExampleDetails", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("listWMFMExamples")
+> ### * listWMFMExamples
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: listWMFMExamples
+> ### Title: List packaged WMFM examples
+> ### Aliases: listWMFMExamples
+> 
+> ### ** Examples
+> 
+> if (interactive()) {
++   listWMFMExamples(package = "WMFM")
++ }
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("listWMFMExamples", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("makeFittedMeansData")
+> ### * makeFittedMeansData
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: makeFittedMeansData
+> ### Title: Build fitted means for factor-only predictor models
+> ### Aliases: makeFittedMeansData
+> 
+> ### ** Examples
+> 
+> df = data.frame(
++   y = rnorm(12),
++   A = factor(rep(c("a","b"), each = 6)),
++   B = factor(rep(c("u","v","w"), times = 4))
++ )
+> mod = lm(y ~ A * B, data = df)
+> out = makeFittedMeansData(mod)
+> head(out$grid)
+  A B .eta .prob        .fit
+1 a u   NA    NA  0.48441350
+2 b u   NA    NA  0.09102033
+3 a v   NA    NA  0.25657555
+4 b v   NA    NA  1.12505294
+5 a w   NA    NA -0.82804850
+6 b w   NA    NA  0.48281229
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("makeFittedMeansData", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("makeMeanEquation")
+> ### * makeMeanEquation
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: makeMeanEquation
+> ### Title: Construct a fitted-mean equation from model coefficients
+> ### Aliases: makeMeanEquation
+> 
+> ### ** Examples
+> 
+> df = data.frame(y = rnorm(8), A = factor(rep(c("a","b"), each = 4)))
+> mod = lm(y ~ A, data = df)
+> oneRow = data.frame(A = factor("b", levels = levels(df$A)))
+> makeMeanEquation(mod, oneRow, "Mean(A=b)")
+[1] "Mean(A=b) = (Intercept = 0.0792) + (Ab = 0.104) = 0.18 (≈ 0.184)"
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("makeMeanEquation", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("makeSafeEvalEnv")
+> ### * makeSafeEvalEnv
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: makeSafeEvalEnv
+> ### Title: Create a safe evaluation environment for derived-variable
+> ###   expressions
+> ### Aliases: makeSafeEvalEnv
+> 
+> ### ** Examples
+> 
+> df = data.frame(x = c(1, 4, 9, NA, 16))
+> env = makeSafeEvalEnv(df)
+> eval(parse(text = "log(x)"), envir = env)
+[1] 0.000000 1.386294 2.197225       NA 2.772589
+> eval(parse(text = "(x - mean(x)) / sd(x)"), envir = env)
+[1] -0.9912407 -0.5337450  0.2287479         NA  1.2962378
+> eval(parse(text = "ifelse(x > 5, 'high', 'low')"), envir = env)
+[1] "low"  "low"  "high" NA     "high"
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("makeSafeEvalEnv", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("makeWmfmDeterministicCategoryColors")
+> ### * makeWmfmDeterministicCategoryColors
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: makeWmfmDeterministicCategoryColors
+> ### Title: Make deterministic category colours for WMFM heatmaps
+> ### Aliases: makeWmfmDeterministicCategoryColors
+> 
+> ### ** Examples
+> 
+> makeWmfmDeterministicCategoryColors(c("yes", "no", "mixed", "(missing)"))
+Warning in bitwXor(hash, ints[i]) :
+  NAs introduced by coercion to integer range
+Warning in bitwXor(hash, ints[i]) :
+  NAs introduced by coercion to integer range
+Warning in bitwXor(hash, ints[i]) :
+  NAs introduced by coercion to integer range
+Warning in bitwXor(hash, ints[i]) :
+  NAs introduced by coercion to integer range
+Warning in bitwXor(hash, ints[i]) :
+  NAs introduced by coercion to integer range
+Warning in bitwXor(hash, ints[i]) :
+  NAs introduced by coercion to integer range
+(missing)     mixed        no       yes 
+"#D9D9D9"        NA        NA        NA 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("makeWmfmDeterministicCategoryColors", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("makeWmfmLegendLabels")
+> ### * makeWmfmLegendLabels
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: makeWmfmLegendLabels
+> ### Title: Make readable WMFM legend labels
+> ### Aliases: makeWmfmLegendLabels
+> 
+> ### ** Examples
+> 
+> makeWmfmLegendLabels(c("TRUE", "mixed_or_unclear", "(missing)", ""))
+[1] "Present"          "mixed or unclear" "Missing"          " "               
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("makeWmfmLegendLabels", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("orderWmfmLegendValues")
+> ### * orderWmfmLegendValues
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: orderWmfmLegendValues
+> ### Title: Order WMFM legend values
+> ### Aliases: orderWmfmLegendValues
+> 
+> ### ** Examples
+> 
+> orderWmfmLegendValues(c("unclear", "TRUE", "appropriate", "(missing)"))
+[1] "TRUE"        ""            "appropriate" ""            "unclear"    
+[6] ""            "(missing)"  
+> orderWmfmLegendValues(
++   c("unclear", "TRUE", "appropriate", "(missing)"),
++   includeBreaks = TRUE
++ )
+[1] "TRUE"        ""            "appropriate" ""            "unclear"    
+[6] ""            "(missing)"  
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("orderWmfmLegendValues", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("parseSingleAssignment")
+> ### * parseSingleAssignment
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: parseSingleAssignment
+> ### Title: Parse a single assignment statement from text
+> ### Aliases: parseSingleAssignment
+> 
+> ### ** Examples
+> 
+> parseSingleAssignment("t = 1:10")$ok
+[1] TRUE
+> parseSingleAssignment("1:10")$ok
+[1] FALSE
+> parseSingleAssignment("x = log(y)")$name
+[1] "x"
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("parseSingleAssignment", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("removeWmfmConfigCredential")
+> ### * removeWmfmConfigCredential
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: removeWmfmConfigCredential
+> ### Title: Remove a saved API key from the WMFM configuration file
+> ### Aliases: removeWmfmConfigCredential
+> 
+> ### ** Examples
+> 
+> ## Not run: 
+> ##D removeWmfmConfigCredential("claude")
+> ## End(Not run)
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("removeWmfmConfigCredential", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("renderOneWayTable")
+> ### * renderOneWayTable
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: renderOneWayTable
+> ### Title: Render a one-way fitted-means table as HTML tags
+> ### Aliases: renderOneWayTable
+> 
+> ### ** Examples
+> 
+> if (requireNamespace("shiny", quietly = TRUE)) {
++   df = data.frame(A = c("a","b"), .fit = c(1.2, 2.3))
++   renderOneWayTable(df, "A", ".fit")
++ }
+<table class="table table-condensed">
+  <thead>
+    <tr>
+      <th>A</th>
+      <th>Fitted mean</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>a</td>
+      <td>    1.2</td>
+    </tr>
+    <tr>
+      <td>b</td>
+      <td>    2.3</td>
+    </tr>
+  </tbody>
+</table>
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("renderOneWayTable", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("renderTwoWayTable")
+> ### * renderTwoWayTable
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: renderTwoWayTable
+> ### Title: Render a two-way fitted-means table as HTML tags
+> ### Aliases: renderTwoWayTable
+> 
+> ### ** Examples
+> 
+> if (requireNamespace("shiny", quietly = TRUE)) {
++   df = data.frame(
++     A = rep(c("a","b"), each = 2),
++     B = rep(c("u","v"), times = 2),
++     .fit = c(1, 2, 3, 4)
++   )
++   renderTwoWayTable(df, "A", "B", ".fit")
++ }
+<table class="table table-condensed">
+  <thead>
+    <tr>
+      <th>A</th>
+      <th>u</th>
+      <th>v</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>a</td>
+      <td>      1</td>
+      <td>      2</td>
+    </tr>
+    <tr>
+      <td>b</td>
+      <td>      3</td>
+      <td>      4</td>
+    </tr>
+  </tbody>
+</table>
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("renderTwoWayTable", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> cleanEx()
+> nameEx("runExample")
+> ### * runExample
+> 
+> flush(stderr()); flush(stdout())
+> 
+> base::assign(".ptime", proc.time(), pos = "CheckExEnv")
+> ### Name: runExample
+> ### Title: Run a packaged WMFM example one or more times
+> ### Aliases: runExample
+> 
+> ### ** Examples
+> 
+> if (interactive()) {
++   x = runExample("Course")
++   y = runExample("Course", nRuns = 20)
++ }
+> 
+> 
+> 
+> 
+> base::assign(".dptime", (proc.time() - get(".ptime", pos = "CheckExEnv")), pos = "CheckExEnv")
+> base::cat("runExample", base::get(".format_ptime", pos = 'CheckExEnv')(get(".dptime", pos = "CheckExEnv")), "\n", file=base::get(".ExTimings", pos = 'CheckExEnv'), append=TRUE, sep="\t")
+> ### * <FOOTER>
+> ###
+> cleanEx()
+> options(digits = 7L)
+> base::cat("Time elapsed: ", proc.time() - base::get("ptime", pos = 'CheckExEnv'),"\n")
+Time elapsed:  6.21 0.62 6.86 NA NA 
+> grDevices::dev.off()
+null device 
+          1 
+> ###
+> ### Local variables: ***
+> ### mode: outline-minor ***
+> ### outline-regexp: "\\(> \\)?### [*]+" ***
+> ### End: ***
+> quit('no')

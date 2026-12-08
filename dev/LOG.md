@@ -2,6 +2,14 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-08 (twentieth session): win-builder results, Stage 50.4, version 1.1.6.64
+
+- Win-builder for 1.1.6.63: Status OK on R-devel (install 50 s, check 456 s, tests 164 s) and R-release 4.6.2 (install 48 s, check 503 s, tests 149 s); CRAN incoming feasibility OK with no notes. James considers the Windows check time resolved.
+- Downloaded the win-builder logs (check, install, example and test output) and the mac-builder check and build logs into `dev/release-1.2.0-checks/` before they expire, with the local 1.1.6.58 `--as-cran` logs from R 4.6.1 and 4.5.3.
+- 50.4 (1.1.6.64): the example output on both win-builder flavours showed six `bitwXor()` warnings. `makeWmfmDeterministicCategoryColors()` started its hash at 2166136261, above `.Machine$integer.max`, so every category except the missing-value label got `NA`. Also in 1.1.4; nothing in the package calls the function, but its example printed the warnings in every check. Replaced with a polynomial hash in exact double arithmetic; new `test-plot-category-colours.R`. The 1.1.6.59-63 NEWS entries were out of order; reordered.
+- New `dev/release-1.2.0-readiness.md`, which keeps development-build checks apart from checks of the final 1.2.0 tarball (not started). Draft `cran-comments.md` (build-ignored), to be completed from the final tarball's checks. Reverse dependencies on CRAN: none.
+- Full suite at 1.1.6.64: 5,057 passed, 0 failed, 3 skipped.
+
 ## 2026-12-08 (nineteenth session): CRAN 1.2.0 preparation, Stage 50.1-50.3, versions 1.1.6.56-63
 
 - James's release brief (drafted with ChatGPT): prepare 1.2.0 for CRAN; no new features; no CRAN submission without approval; decisions below.

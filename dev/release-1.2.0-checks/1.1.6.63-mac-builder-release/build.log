@@ -1,0 +1,75 @@
+Resetting rust
+gcc -o watchdog src/watchdog.c -O3
+gcc -o sched src/sched.c -O3
+gcc -Wall -o should_build src/should_build.c -O3
+mkdir CRAN.meta
+mkdir -p CRAN/src/contrib
+*** use 'sync.bioc.in' to run CRAN+BioC sync
+/Library/Developer/CommandLineTools/usr/bin/make  -C CRAN -f ../Makefile.CRAN cache
+ln -s ../CRAN.meta meta
+mkdir -p meta/src/contrib
+tar fxzO src/contrib/WMFM_1.1.6.63.tar.gz `echo src/contrib/WMFM_1.1.6.63.tar.gz | sed -e 's:.*/::' -e 's:_.*::'`/DESCRIPTION > meta/src/contrib/WMFM_1.1.6.63.DESCRIPTION
+../rmdup 'meta/src/contrib/*.DESCRIPTION'
+RBUILDS: /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages
+base: /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN
+sources: /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/src/contrib
+meta: /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/meta/src/contrib
+RBIN: R
+CLANGPATH: 
+minos target: macOS 14.0 (darwin23)
+SDK: 14.4 (MacOSX14.sdk)
+ [X11] Existing session at /var/run/com.apple.launchd.L9jf7yplLw/org.xquartz:0
+R version 4.6.1
+ SKIP_CHK: no
+ CHK_ONLY: no
+ UPDATE  : no
+OUTPUT:
+  Rlib: /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/sonoma-arm64/Rlib/4.6
+  bin : /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/sonoma-arm64/bin/4.6
+  res : /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/sonoma-arm64/results/4.6
+RLIBS=/Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/sonoma-arm64/Rlib/4.6:/Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/sonoma-arm64/CRANlib/4.6
+2026-12-08 12:25:25.501 system_profiler[40931:83503382] hw.cpufamily: 0x1b588bb3
+2026-12-08 12:25:25.677 system_profiler[40935:83503398] hw.cpufamily: 0x1b588bb3
+2026-12-08 12:25:25.776 system_profiler[40939:83503414] hw.cpufamily: 0x1b588bb3
+2026-12-08 12:25:25.869 system_profiler[40943:83503428] hw.cpufamily: 0x1b588bb3
+Machine : Mac mini, Apple M1 
+System  : macOS 26.6 (25G72)
+Profile : r-release-macosx-arm64
+SDK     : macOS 14.4 (C compiler: clang-1700.6.3.2, FORTRAN compiler: GNU Fortran (GCC) 14.2.0)
+
+Building package dependency tree..
+(from /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/src/contrib)
+./dtree --desc /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/meta/src/contrib /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/src/contrib > /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/dep.list
+NOTE: there is no source for package clipr [clipr], installed CRAN version will be used.
+NOTE: there is no source for package devtools [devtools], installed CRAN version will be used.
+NOTE: there is no source for package rstudioapi [rstudioapi], installed CRAN version will be used.
+NOTE: there is no source for package testthat [testthat], installed CRAN version will be used.
+NOTE: there is no source for package withr [withr], installed CRAN version will be used.
+NOTE: there is no source for package bslib [bslib], installed CRAN version will be used.
+NOTE: there is no source for package ellmer [ellmer], installed CRAN version will be used.
+NOTE: there is no source for package ggbeeswarm [ggbeeswarm], installed CRAN version will be used.
+NOTE: there is no source for package ggplot2 [ggplot2], installed CRAN version will be used.
+NOTE: there is no source for package ggrepel [ggrepel], installed CRAN version will be used.
+NOTE: there is no source for package glue [glue], installed CRAN version will be used.
+NOTE: there is no source for package htmltools [htmltools], installed CRAN version will be used.
+NOTE: there is no source for package jsonlite [jsonlite], installed CRAN version will be used.
+NOTE: there is no source for package patchwork [patchwork], installed CRAN version will be used.
+NOTE: there is no source for package rlang [rlang], installed CRAN version will be used.
+NOTE: there is no source for package s20x [s20x], installed CRAN version will be used.
+NOTE: there is no source for package sandwich [sandwich], installed CRAN version will be used.
+NOTE: there is no source for package scales [scales], installed CRAN version will be used.
+NOTE: there is no source for package shiny [shiny], installed CRAN version will be used.
+NOTE: there is no source for package sodium [sodium], installed CRAN version will be used.
+NOTE: there is no source for package sortable [sortable], installed CRAN version will be used.
+NOTE: there is no source for package tibble [tibble], installed CRAN version will be used.
+NOTE: there is no source for package yaml [yaml], installed CRAN version will be used.
+Checking all packages..
+1796685926:20261208:122526:WMFM:
+  /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/src/contrib/WMFM_1.1.6.63.tar.gz
+ - looking for /Volumes/PkgBuild/work/1796685747-c4d6bf399e080c04/packages/CRAN/meta/src/contrib/WMFM_1.1.6.63.DESCRIPTION
+ - using cached DESCRIPTION file for detection
+  - unpacking
+  - checking WMFM 
+  - installing from sources
+* installing *binary* package ‘WMFM’ ...
+* DONE (WMFM)
