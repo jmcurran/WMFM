@@ -52,14 +52,11 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 * Computing a contrast for a linear model with an untransformed response no longer ends the session.
 * Loading new data after an example no longer keeps the example's data context.
 * Messages no longer mention internal development stage numbers.
+* `makeWmfmDeterministicCategoryColors()` returns a colour for every category, without warnings. In 1.1.4 it returned `NA` for all but the missing-value label.
 
-# WMFM 1.1.6.59
+# WMFM 1.1.6.64
 
-* A research question asking for an average or mean response with the predictor values stated (for example "What is the average yield when we irrigated and the rain is 30?") is answered with the fitted mean and its confidence interval. Before, WMFM did not read the values from this wording and asked for all of them. A question about an "average effect" is still treated as a question about an effect.
-
-# WMFM 1.1.6.60
-
-* A research question asking whether an outcome will pass or succeed, without saying where the cutoff is, now gets the prediction followed by a request for the rule, worded for the data: for example "pass means Yield is at least 58", with the range of the response. Before, the request was dropped when a prediction could be made, and its example always talked about marks. A cutoff stated as "pass means Exam is at least 55" is now recognised, and the answer says whether the prediction is above or below it.
+* `makeWmfmDeterministicCategoryColors()` gives every category a colour. Before, the string hash started from a value outside R's integer range, so `bitwXor()` returned `NA` with a warning and every category except the missing-value label got `NA` instead of a colour. This was already the case in 1.1.4. It was found in the win-builder check logs, where the function's example printed six warnings.
 
 # WMFM 1.1.6.63
 
@@ -74,6 +71,14 @@ This release brings together the changes since WMFM 1.1.4 (July 2026). The entri
 # WMFM 1.1.6.61
 
 * Answers about logistic and Poisson predictions no longer end with "Computed with stats::predict(...) for poisson GLM." That note is kept for developer diagnostics only.
+
+# WMFM 1.1.6.60
+
+* A research question asking whether an outcome will pass or succeed, without saying where the cutoff is, now gets the prediction followed by a request for the rule, worded for the data: for example "pass means Yield is at least 58", with the range of the response. Before, the request was dropped when a prediction could be made, and its example always talked about marks. A cutoff stated as "pass means Exam is at least 55" is now recognised, and the answer says whether the prediction is above or below it.
+
+# WMFM 1.1.6.59
+
+* A research question asking for an average or mean response with the predictor values stated (for example "What is the average yield when we irrigated and the rain is 30?") is answered with the fitted mean and its confidence interval. Before, WMFM did not read the values from this wording and asked for all of them. A question about an "average effect" is still treated as a question about an effect.
 
 # WMFM 1.1.6.58
 

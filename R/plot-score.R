@@ -24,16 +24,19 @@ makeWmfmDeterministicCategoryColors = function(values,
     return(stats::setNames(character(0), character(0)))
   }
 
+  # A polynomial string hash kept in double arithmetic. Every intermediate
+  # value stays far below 2^53, so the result is exact and identical on all
+  # platforms. (bitwXor() needs integer-range arguments, so an FNV-style
+  # starting value above .Machine$integer.max gave NA for every category.)
   hashString = function(x) {
     ints = utf8ToInt(enc2utf8(x))
-    hash = 2166136261
+    hash = 7
 
     for (i in seq_along(ints)) {
-      hash = bitwXor(hash, ints[i])
-      hash = (hash * 16777619) %% 2147483647
+      hash = (hash * 31 + ints[i]) %% 2147483647
     }
 
-    as.integer(abs(hash))
+    hash
   }
 
   makeColour = function(x) {
