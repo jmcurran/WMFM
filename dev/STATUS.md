@@ -48,15 +48,20 @@ Done on 2026-12-09 (James's release brief: finish the release; no new reviews, i
 - 1.1.6.78: appended answers use plain wording ("when Attend is Yes and Test is 15").
 - Browser checklist cut to three checks (on screen, typing in the question box, download); the logic is covered by server tests.
 
+Done on 2026-12-10:
+- Targeted Claude rerun on 1.1.6.78 from the source tree, five calls (A1, A8, A10, B1, C2; A9 not needed, as the Ollama runs on 1.1.6.75 and the deterministic tests cover its fixes). All five read against the reference values and pass: A1 effects and fit correct, follow-up appended in plain wording; A8 mean with its CI, no prediction interval; A10 associations only, causal note appended; B1 manual = 1, probability 29% (11% to 57%), odds multiplier 0.018 (0.001 to 0.3), heavier cars less likely manual; C2 94 vs 32, 190% higher (170% to 210%), difference 61.51 (57.14 to 65.87), over-dispersion note.
+- The deterministic grader still gives A1 4/10 ("no uncertainty language") and B1 an effect-direction loss, although both texts are correct. Its heuristics are a guide only; see Later.
+
 Next (shortest path to submission):
-1. James: targeted Claude rerun from the source tree, one call per scenario (6 calls), covering every fix since 1.1.6.64: `runAcceptance(provider = "claude", scenarios = c("A1", "A8", "A9", "A10", "B1", "C2"), rerun = TRUE, useSourceTree = TRUE)`. A1: follow-up filter (66). A8: interval completeness (68). A9: comparison and plain wording (73, 78). A10: causal note and semicolons (67, 69). B1: 0/1 logistic and normal quantile (65, 74). C2: Poisson ratios, over-dispersion note, overlap reasoning, comparison wording (70-73). Then `Rscript dev/acceptance/grade-acceptance.R dev/acceptance/runs` and read the six explanations.
-2. James: the three browser checks in [release-1.2.0-acceptance-checklist.md](release-1.2.0-acceptance-checklist.md), and verdicts in the `assessment.csv` files.
-3. Claude: version 1.2.0, `devtools::document()`, NEWS heading, build; final-tarball checks (local `--as-cran` on R 4.6.1 and 4.5.3, win-builder devel and release, mac-builder); complete `cran-comments.md`; confirm reverse dependencies; present to James for approval. Submit only with his approval; target 18 December 2026.
-4. After acceptance by CRAN: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
+1. James: the three browser checks in [release-1.2.0-acceptance-checklist.md](release-1.2.0-acceptance-checklist.md), and verdicts in the `assessment.csv` files.
+2. Claude: version 1.2.0, `devtools::document()`, NEWS heading, build; final-tarball checks (local `--as-cran` on R 4.6.1 and 4.5.3, win-builder devel and release, mac-builder); complete `cran-comments.md`; confirm reverse dependencies; present to James for approval. Submit only with his approval; target 18 December 2026.
+3. After acceptance by CRAN: tag `v1.2.0`, GitHub release, development continues at 1.2.0.1.
 
 Later (not for 1.2.0):
 - Move the configuration file from `~/.wmfm` to `tools::R_user_dir("WMFM", "config")`, with migration of existing files.
 - `getAdjustedPrimaryEffectSummary()` reports a raw coefficient with a t interval; for a glm with adjustment roles that would be on the link scale.
+- Deterministic `grade()` misses interval language in some correct explanations (A1 4/10 on 1.1.6.78) and marks B1's correct odds-multiplier direction down. Look at the uncertainty and effect-direction detectors.
+- The acceptance report header shows the version of the first saved result, so a mixed run folder reports 1.1.6.64 although the rerun used 1.1.6.78 (each result's `runInfo` is correct).
 - Follow-up questions are recognised as predictions only with "predict"/"predicted"; research questions accept more wording. Consider sharing the research-question parser.
 
 ## Notes for working on this project

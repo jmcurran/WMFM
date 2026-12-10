@@ -142,5 +142,5 @@ WMFM's own appended answers now describe predictor values in words ("when Attend
 |---|---|---|---|---|---|
 | 1. Scripted (all scenarios) | Claude | | | | |
 | 1. Scripted (A2, A5, A9) | Ollama | gpt-oss:120b | 2026-12-09 | James | Numbers correct; verdicts to record |
-| 1. Targeted rerun (A1, A8, A9, A10, B1, C2) | Claude | | | | |
+| 1. Targeted rerun (A1, A8, A10, B1, C2) | Claude | default | 2026-12-10 | James (run), Claude (read) | Pass: all numbers and directions correct; 1.1.6.78 from the source tree |
 | 2. Browser (checks 1-3) | Claude | | | | |

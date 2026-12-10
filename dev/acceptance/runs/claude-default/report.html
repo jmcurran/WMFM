@@ -25,7 +25,7 @@ details pre { white-space: pre-wrap; font-size: 0.8rem; background: #f6f8fa; pad
 </style>
 </head><body>
 <h1>WMFM acceptance report</h1>
-<p class="meta">WMFM 1.1.6.64 (installed package) &middot; Provider: claude &middot; Model: default &middot; R version 4.6.1 (2026-06-24 ucrt) &middot; Report written 2026-12-08 17:18</p>
+<p class="meta">WMFM 1.1.6.64 (installed package) &middot; Provider: claude &middot; Model: default &middot; R version 4.6.1 (2026-06-24 ucrt) &middot; Report written 2026-12-10 18:22</p>
 <h2>What every explanation must do</h2>
 <ol>
 <li>Explain the model first (what is modelled, the effects with their confidence intervals, how well the model fits) and answer the research question in the final paragraph.</li>
@@ -38,7 +38,7 @@ details pre { white-space: pre-wrap; font-size: 0.8rem; background: #f6f8fa; pad
 <p>The <em>numbers</em> line under each explanation marks numbers that match an expected or WMFM value (green) and others (yellow) to check by eye; years, sample sizes and data ranges are expected to be yellow. The <em>flags</em> list text that may break rule 6. Both are aids, not verdicts.</p>
 <h2>Summary</h2>
 <table><tr><th>Id</th><th>Scenario</th><th>Run</th><th>WMFM numbers vs expected</th><th>Flags</th><th>Your result</th><th>Your notes</th></tr>
-<tr><td><a href="#A1">A1</a></td><td>The example's own questions, as loaded</td><td class="ok">ok</td><td><span class="ok">agree</span></td><td>1</td><td></td><td></td></tr>
+<tr><td><a href="#A1">A1</a></td><td>The example's own questions, as loaded</td><td class="ok">ok</td><td><span class="ok">agree</span></td><td>0</td><td></td><td></td></tr>
 <tr><td><a href="#A2">A2</a></td><td>Prediction for one student</td><td class="ok">ok</td><td><span class="ok">agree</span></td><td>0</td><td></td><td></td></tr>
 <tr><td><a href="#A3">A3</a></td><td>Test mark given as a percentage</td><td class="ok">ok</td><td><span class="ok">agree</span></td><td>0</td><td></td><td></td></tr>
 <tr><td><a href="#A4">A4</a></td><td>Test mark given as a range</td><td class="ok">ok</td><td><span class="ok">agree</span></td><td>0</td><td></td><td></td></tr>
@@ -59,7 +59,7 @@ details pre { white-space: pre-wrap; font-size: 0.8rem; background: #f6f8fa; pad
 </table>
 <p class="meta">Your result and notes come from <code>assessment.csv</code> in the run folder. Edit it, then rebuild the report with <code>writeAcceptanceReport()</code>.</p>
 <h2 id="A1">A1. The example's own questions, as loaded</h2>
-<p class="meta">Course example &middot; lm &middot; <code>Exam ~ Attend + Test</code> &middot; run 2026-12-08 15:43:29, 9 s &middot; status <span class="ok">ok</span></p>
+<p class="meta">Course example &middot; lm &middot; <code>Exam ~ Attend + Test</code> &middot; run 2026-12-10 18:21:08, 21 s &middot; status <span class="ok">ok</span></p>
 <div class="question"><strong>Research question:</strong> Do students who attend class regularly and score higher on the mid-term test tend to get better final exam marks? <span class="meta">(as the example loads it)</span></div>
 <div class="question"><strong>Follow-up question:</strong> If I score 10 out of 20 on the test and I attend class regularly what is my predicted mark for the final exam? <span class="meta">(as the example loads it)</span></div>
 <h3>What to look for</h3>
@@ -81,20 +81,17 @@ details pre { white-space: pre-wrap; font-size: 0.8rem; background: #f6f8fa; pad
 </table>
 <h3>Generated explanation</h3>
 <div class="explanation">
-<p>Students who attend class regularly and score higher on the midterm test may also tend to do better in the final exam, and this can be checked by comparing final exam marks across attendance and test marks.</p>
-<p>The final exam mark is the outcome, and the two predictors are whether a student regularly attended class (yes or no) and their mark on the test. Together, attendance and test mark account for about 62% of the variation in exam marks, so a fair amount of variation between students remains unexplained.</p>
-<p>Overall, on average, students who attend regularly tend to score about 8 marks higher on the final exam than otherwise similar students who do not, and each extra test mark is associated with about 3.5 more exam marks. These are average patterns rather than guarantees for any individual student, and they do not show that attendance or test performance causes the difference.</p>
-<p>For the follow-up question, using Attend = Yes, Test = 10, WMFM predicts an expected Exam of 49.88. For an individual with these characteristics, a 95% prediction interval for Exam is 26.94 to 72.82. The estimated average Exam for these characteristics has a 95% confidence interval from 47.32 to 52.44.</p>
+<p>Students who attend class regularly and score higher on the midterm test do tend to get better final exam marks, and the results below show how large those differences are.</p>
+<p>The final exam mark rises with the test mark: for each one-point increase in the test mark, the expected final exam mark increases by about 3.5, with a 95% confidence interval of 3 to 4. Test marks are out of 20, so a student who scores several points higher on the test tends to score noticeably higher on the exam. Attendance also matters. For a student with an average test mark (about 11.6), the expected final exam mark is about 55 for those who attend regularly and about 47 for those who do not, a difference of about 8 marks (95% confidence interval 3.8 to 12). Together, test mark and attendance explain about 62% of the variation in final exam marks, so a good deal of variation between students remains unexplained.</p>
+<p>Overall, on average, regular attenders score about 8 marks higher on the final exam than non-attenders with the same test mark, and each extra test mark is associated with about 3.5 more exam marks. These are patterns in average outcomes, not guarantees for any individual student, and they do not show that attendance or the test mark causes the difference.</p>
+<p>For the follow-up question, when Attend is Yes and Test is 10, WMFM predicts an expected Exam of 49.88. For an individual with these characteristics, a 95% prediction interval for Exam is 26.94 to 72.82. The estimated average Exam for these characteristics has a 95% confidence interval from 47.32 to 52.44.</p>
 
 </div>
-<p class="numbers"><strong>Numbers:</strong> <span class="match">62%</span> <span class="match">8</span> <span class="match">3.5</span> <span class="other">10</span> <span class="match">49.88</span> <span class="other">95%</span> <span class="match">26.94</span> <span class="match">72.82</span> <span class="match">47.32</span> <span class="match">52.44</span></p>
-<ul class="flags">
-<li>name = value notation: Attend = Yes; Test = 10</li>
-</ul>
+<p class="numbers"><strong>Numbers:</strong> <span class="match">3.5</span> <span class="other">95%</span> <span class="match">3</span> <span class="match">4</span> <span class="other">20</span> <span class="other">11.6</span> <span class="other">55</span> <span class="match">47</span> <span class="match">8</span> <span class="match">3.8</span> <span class="match">12</span> <span class="match">62%</span> <span class="other">10</span> <span class="match">49.88</span> <span class="match">26.94</span> <span class="match">72.82</span> <span class="match">47.32</span> <span class="match">52.44</span></p>
 <details><summary>WMFM's deterministic text and routing</summary>
 <p><strong>Research question route:</strong> explain_fitted_model / model_answer (ordinary_research_question). <strong>Follow-up:</strong> prediction_request / model_answer.</p>
 <p><strong>Appended research-question answer:</strong> none</p>
-<p><strong>Appended follow-up answer:</strong> For the follow-up question, using Attend = Yes, Test = 10, WMFM predicts an expected Exam of 49.88. For an individual with these characteristics, a 95% prediction interval for Exam is 26.94 to 72.82. The estimated average Exam for these characteristics has a 95% confidence interval from 47.32 to 52.44.</p>
+<p><strong>Appended follow-up answer:</strong> For the follow-up question, when Attend is Yes and Test is 10, WMFM predicts an expected Exam of 49.88. For an individual with these characteristics, a 95% prediction interval for Exam is 26.94 to 72.82. The estimated average Exam for these characteristics has a 95% confidence interval from 47.32 to 52.44.</p>
 <p><strong>R warnings:</strong> package ‘shiny’ was built under R version 4.6.2</p>
 </details>
 <details><summary>Prompt sent to the language model</summary>
@@ -374,7 +371,7 @@ Interpretation rules for numeric predictors:
 - For secondary comparisons whose multiplicative confidence interval includes 1, prefer omitting the point estimate unless the research question specifically asks for that comparison.
 - If such a comparison must be mentioned, say in plain language that the fitted values differ but the model does not show a clear difference for that comparison; do not present the point estimate as a clearly supported difference or effect.
 - Do not say that a multiplicative confidence interval lies below zero.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference and its uncertainty instead.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and its own confidence interval instead.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; for example, do not replace mark with score when the response is described as a mark.
@@ -406,7 +403,7 @@ Avoid these terms unless they are needed for a very brief clarification: fitted 
 Explanation wording control:
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; do not substitute score for mark when the response is described as a mark.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference or the uncertainty attached to the relevant comparison.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and the uncertainty attached to that comparison.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - When a group fitted value is reported from a model that also has numeric predictors, state the reference value simply, such as for a student with an average test mark.
 - When describing numeric effects, prefer for each one-unit increase in the predictor over abstract wording such as per unit increase.
@@ -3195,7 +3192,7 @@ Prompt validation guard:
 Write the explanation now.</pre>
 </details>
 <h2 id="A8">A8. Average for a group of students</h2>
-<p class="meta">Course example &middot; lm &middot; <code>Exam ~ Attend + Test</code> &middot; run 2026-12-08 15:44:40, 10 s &middot; status <span class="ok">ok</span></p>
+<p class="meta">Course example &middot; lm &middot; <code>Exam ~ Attend + Test</code> &middot; run 2026-12-10 18:21:29, 23 s &middot; status <span class="ok">ok</span></p>
 <div class="question"><strong>Research question:</strong> What is the average exam mark for students who attend class and get 15 in the test?</div>
 <div class="question"><strong>Follow-up question:</strong> <em>none</em></div>
 <h3>What to look for</h3>
@@ -3214,15 +3211,16 @@ Write the explanation now.</pre>
 </table>
 <h3>Generated explanation</h3>
 <div class="explanation">
-<p>Students who regularly attend class and score 15 on the test are expected to get what mark in the final exam? The mark in the final exam (Exam) is the outcome, and the model uses whether a student regularly attended class (Attend) and their test mark (Test) to explain it.</p>
-<p>For a student with an average test mark of about 11.6, the expected exam mark is 47 for those who do not regularly attend (95% confidence interval: [44–51]) and 55 for those who do (interval 53 to 58). Regular attenders are therefore expected to score about 8 marks higher, with values from 3.8 to 12 marks higher consistent with the data. This suggests attendance goes along with a better exam mark even when test marks are the same. Test marks matter too: For each one-point increase in the test mark, the expected exam mark rises by about 3.5 marks, and the interval of 3 to 4 marks stays above no change throughout. Together, attendance and test mark account for about 62% of the variation in exam marks, so a fair amount of variation remains unexplained.</p>
-<p>To answer the research question, students who attend class and get 15 in the test are expected, on average, to score about 67.5 in the final exam. This is an average for students with these characteristics, not a guarantee for any individual student.</p>
+<p>Here we want the typical final exam mark for students who regularly attend class and score 15 on the test.</p>
+<p>The outcome is a student's mark in the final exam. The predictors are the test mark and whether the student regularly attended class. For each one-unit increase in test mark, the expected exam mark rises by about 3.5 marks (95% confidence interval 3 to 4). The data suggest a clear positive link between test and exam performance. For students with an average test mark of about 11.6, the expected exam mark is 55 for regular attenders (interval 53 to 58) and 47 for non-attenders (interval 44 to 51). That is a difference of about 8 marks (interval 3.8 to 12), so attending is associated with higher exam marks even among students with similar test marks. Together, attendance and test mark explain about 62% of the variation in exam marks, so a fair amount of variation remains unexplained.</p>
+<p>Overall, students who attend class and score 15 on the test are expected, on average, to get an exam mark of about 67.5. Individual students will vary around this average.</p>
+<p>For the research question, when Attend is Yes and Test is 15, WMFM predicts an expected Exam of 67.5. The estimated average Exam for these characteristics has a 95% confidence interval from 64.81 to 70.19.</p>
 
 </div>
-<p class="numbers"><strong>Numbers:</strong> <span class="other">15</span> <span class="other">11.6</span> <span class="other">47</span> <span class="other">95%</span> <span class="other">44</span> <span class="other">51</span> <span class="other">55</span> <span class="other">53</span> <span class="other">58</span> <span class="match">8</span> <span class="match">3.8</span> <span class="match">12</span> <span class="match">3.5</span> <span class="match">3</span> <span class="match">4</span> <span class="match">62%</span> <span class="match">67.5</span></p>
+<p class="numbers"><strong>Numbers:</strong> <span class="other">15</span> <span class="match">3.5</span> <span class="other">95%</span> <span class="match">3</span> <span class="match">4</span> <span class="other">11.6</span> <span class="other">55</span> <span class="other">53</span> <span class="other">58</span> <span class="other">47</span> <span class="other">44</span> <span class="other">51</span> <span class="match">8</span> <span class="match">3.8</span> <span class="match">12</span> <span class="match">62%</span> <span class="match">67.5</span> <span class="match">64.81</span> <span class="match">70.19</span></p>
 <details><summary>WMFM's deterministic text and routing</summary>
 <p><strong>Research question route:</strong> expected_response / model_answer (prediction_request). <strong>Follow-up:</strong> no_followup / model_answer.</p>
-<p><strong>Appended research-question answer:</strong> For the research question, using Attend = Yes, Test = 15, WMFM predicts an expected Exam of 67.5. The estimated average Exam for these characteristics has a 95% confidence interval from 64.81 to 70.19.</p>
+<p><strong>Appended research-question answer:</strong> For the research question, when Attend is Yes and Test is 15, WMFM predicts an expected Exam of 67.5. The estimated average Exam for these characteristics has a 95% confidence interval from 64.81 to 70.19.</p>
 <p><strong>Appended follow-up answer:</strong> none</p>
 </details>
 <details><summary>Prompt sent to the language model</summary>
@@ -3487,7 +3485,7 @@ Interpretation rules for numeric predictors:
 - For secondary comparisons whose multiplicative confidence interval includes 1, prefer omitting the point estimate unless the research question specifically asks for that comparison.
 - If such a comparison must be mentioned, say in plain language that the fitted values differ but the model does not show a clear difference for that comparison; do not present the point estimate as a clearly supported difference or effect.
 - Do not say that a multiplicative confidence interval lies below zero.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference and its uncertainty instead.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and its own confidence interval instead.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; for example, do not replace mark with score when the response is described as a mark.
@@ -3519,7 +3517,7 @@ Avoid these terms unless they are needed for a very brief clarification: fitted 
 Explanation wording control:
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; do not substitute score for mark when the response is described as a mark.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference or the uncertainty attached to the relevant comparison.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and the uncertainty attached to that comparison.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - When a group fitted value is reported from a model that also has numeric predictors, state the reference value simply, such as for a student with an average test mark.
 - When describing numeric effects, prefer for each one-unit increase in the predictor over abstract wording such as per unit increase.
@@ -3979,7 +3977,7 @@ Prompt validation guard:
 Write the explanation now.</pre>
 </details>
 <h2 id="A10">A10. Causal question</h2>
-<p class="meta">Course example &middot; lm &middot; <code>Exam ~ Attend + Test</code> &middot; run 2026-12-08 15:45:00, 3 s &middot; status <span class="ok">ok</span></p>
+<p class="meta">Course example &middot; lm &middot; <code>Exam ~ Attend + Test</code> &middot; run 2026-12-10 18:21:52, 16 s &middot; status <span class="ok">ok</span></p>
 <div class="question"><strong>Research question:</strong> Does attending class cause students to get higher exam marks?</div>
 <div class="question"><strong>Follow-up question:</strong> <em>none</em></div>
 <h3>What to look for</h3>
@@ -3994,13 +3992,17 @@ Write the explanation now.</pre>
 </table>
 <h3>Generated explanation</h3>
 <div class="explanation">
-<p>To give a specific prediction, WMFM needs more details in your question. Add Attend (No or Yes) and Test (from 3.6 to 20 in these data. for example, &quot;test of 12&quot;) in your own words. WMFM does not fill in missing values for you.</p>
+<p>Here is the question in plain terms: do students who regularly attend class tend to get higher final exam marks than students who do not, once their test marks are taken into account?</p>
+<p>The outcome is the mark in the final exam. The explanation uses two predictors: whether a student regularly attended class (yes or no), and the student's mark on the test. Together they account for about 62% of the variation in exam marks, so a fair amount of the difference between students remains unexplained.</p>
+<p>For a student with an average test mark (about 11.6), the expected exam mark is 47 for students who did not regularly attend (95% confidence interval 44 to 51) and 55 for students who did (95% confidence interval 53 to 58). Students who regularly attended have an expected exam mark about 8 marks higher than those who did not, with a 95% confidence interval of 3.8 to 12. The interval stays above zero throughout, so the results suggest a clear positive association between attendance and exam marks, though the size could be modest or fairly large. Test marks are also strongly linked to exam marks: for each one-unit increase in test mark, the expected exam mark rises by about 3.5 marks (95% confidence interval 3 to 4), among students with the same attendance status.</p>
+<p>Overall, students who regularly attended class tend to score about 8 marks higher on the final exam on average (95% confidence interval 3.8 to 12), compared with non-attenders with similar test marks. This describes an association in average outcomes, not a guaranteed difference for any individual student.</p>
+<p>Whether this shows cause and effect depends on how the data were collected, not on the model. If Attend was assigned at random, as in a designed experiment, a difference in Exam could be attributed to Attend. If Attend was only observed, the groups being compared may also differ in other ways that affect Exam, so these results show an association, not that changing Attend would change Exam.</p>
 
 </div>
-<p class="numbers"><strong>Numbers:</strong> <span class="other">3.6</span> <span class="other">20</span> <span class="match">12</span></p>
+<p class="numbers"><strong>Numbers:</strong> <span class="match">62%</span> <span class="other">11.6</span> <span class="other">47</span> <span class="other">95%</span> <span class="other">44</span> <span class="other">51</span> <span class="other">55</span> <span class="other">53</span> <span class="other">58</span> <span class="match">8</span> <span class="match">3.8</span> <span class="match">12</span> <span class="match">3.5</span> <span class="match">3</span> <span class="match">4</span></p>
 <details><summary>WMFM's deterministic text and routing</summary>
 <p><strong>Research question route:</strong> assess_model_capability / alternative_analysis_needed (causal_claim_not_supported). <strong>Follow-up:</strong> no_followup / model_answer.</p>
-<p><strong>Appended research-question answer:</strong> none</p>
+<p><strong>Appended research-question answer:</strong> Whether this shows cause and effect depends on how the data were collected, not on the model. If Attend was assigned at random, as in a designed experiment, a difference in Exam could be attributed to Attend. If Attend was only observed, the groups being compared may also differ in other ways that affect Exam, so these results show an association, not that changing Attend would change Exam.</p>
 <p><strong>Appended follow-up answer:</strong> none</p>
 </details>
 <details><summary>Prompt sent to the language model</summary>
@@ -4214,7 +4216,11 @@ Use the research question to structure the explanation.
 - Stay cautious: avoid causal claims unless the model and study design justify them.
 - Avoid phrasing that sounds fully predictive, deterministic, or guaranteed for individual cases.
 - If the model does not fully answer the question, say what the model does and does not support.
-
+Question-aware explanation contract:
+The student asks whether a predictor causes a change in the response.
+Write the full explanation of the model as usual: what is being modelled, the estimated effects with their confidence intervals, and how much variation the model explains if R-squared is shown.
+Describe the effects as associations. Do not say that a predictor causes, drives or leads to a change in the response, and do not say that it cannot.
+WMFM adds a note after your explanation on what a causal conclusion would need, so do not write one yourself.
 
 
 
@@ -4255,7 +4261,7 @@ Interpretation rules for numeric predictors:
 - For secondary comparisons whose multiplicative confidence interval includes 1, prefer omitting the point estimate unless the research question specifically asks for that comparison.
 - If such a comparison must be mentioned, say in plain language that the fitted values differ but the model does not show a clear difference for that comparison; do not present the point estimate as a clearly supported difference or effect.
 - Do not say that a multiplicative confidence interval lies below zero.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference and its uncertainty instead.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and its own confidence interval instead.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; for example, do not replace mark with score when the response is described as a mark.
@@ -4287,7 +4293,7 @@ Avoid these terms unless they are needed for a very brief clarification: fitted 
 Explanation wording control:
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; do not substitute score for mark when the response is described as a mark.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference or the uncertainty attached to the relevant comparison.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and the uncertainty attached to that comparison.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - When a group fitted value is reported from a model that also has numeric predictors, state the reference value simply, such as for a student with an average test mark.
 - When describing numeric effects, prefer for each one-unit increase in the predictor over abstract wording such as per unit increase.
@@ -4764,7 +4770,7 @@ Prompt validation guard:
 Write the explanation now.</pre>
 </details>
 <h2 id="B1">B1. Logistic: relationship</h2>
-<p class="meta">Mtcars example &middot; logistic &middot; <code>am ~ wt</code> &middot; run 2026-12-08 15:45:10, 19 s &middot; status <span class="ok">ok</span></p>
+<p class="meta">Mtcars example &middot; logistic &middot; <code>am ~ wt</code> &middot; run 2026-12-10 18:22:08, 15 s &middot; status <span class="ok">ok</span></p>
 <div class="question"><strong>Research question:</strong> How is the chance of a manual transmission related to weight?</div>
 <div class="question"><strong>Follow-up question:</strong> <em>none</em></div>
 <h3>What to look for</h3>
@@ -4779,12 +4785,12 @@ Write the explanation now.</pre>
 </table>
 <h3>Generated explanation</h3>
 <div class="explanation">
-<p>Does a car's weight go along with its chance of having a manual transmission? Here the outcome is whether a car has a manual transmission (coded 1) or not (coded 0), and weight is measured in units of 1000 pounds.</p>
-<p>For a car of average weight (about 3.2 thousand pounds), the chance of a manual transmission is estimated at 71%, with a 95% confidence interval of 42% to 89%. For each one-unit increase in weight, meaning an extra 1000 pounds, the odds of a car being non-manual rather than manual are multiplied by 0.018, with an interval of 0.001 to 0.34. The interval stays below the no-change value of 1 throughout, so a decrease in those odds is consistent with the data across the whole range. This means a higher chance of a manual transmission as weight increases, although the interval is wide, so the size of the change is quite uncertain. This is an observational data set with only 32 cars, so these are associations rather than causal effects.</p>
-<p>Overall, on average, heavier cars in this data set tend to have a higher chance of a manual transmission. Each extra 1000 pounds multiplies the odds of non-manual versus manual by about 0.018 (95% confidence interval: [0.001–0.34]). This describes the typical pattern across cars, not a certain outcome for any individual car.</p>
+<p>We want to know how the chance that a car has a manual transmission is related to the car's weight. Here the outcome is whether a car is manual (coded 1) or automatic (coded 0), and weight is measured in units of 1000 pounds.</p>
+<p>For a car of average weight (about 3.2 thousand pounds), the estimated probability of a manual transmission is 29%, with a 95% confidence interval of 11% to 57%. For each one-unit increase in weight (an extra 1000 pounds), the odds of a manual transmission are multiplied by about 0.018, with an interval of 0.001 to 0.3. This corresponds to a decrease in the odds throughout the interval, so heavier cars tend to be much less likely to be manual. Because the data are observational, this describes an association rather than a cause.</p>
+<p>Overall, on average, each extra 1000 pounds of weight is associated with the odds of a manual transmission falling to about 0.018 times their previous value (interval 0.001 to 0.3). Heavier cars are therefore much less likely to be manual, although this says nothing certain about any individual car.</p>
 
 </div>
-<p class="numbers"><strong>Numbers:</strong> <span class="match">1</span> <span class="match">0</span> <span class="other">1000</span> <span class="other">3.2</span> <span class="other">71%</span> <span class="other">95%</span> <span class="other">42%</span> <span class="other">89%</span> <span class="match">0.018</span> <span class="match">0.001</span> <span class="other">0.34</span> <span class="other">32</span></p>
+<p class="numbers"><strong>Numbers:</strong> <span class="match">1</span> <span class="match">0</span> <span class="other">1000</span> <span class="other">3.2</span> <span class="other">29%</span> <span class="other">95%</span> <span class="other">11%</span> <span class="other">57%</span> <span class="match">0.018</span> <span class="match">0.001</span> <span class="match">0.3</span></p>
 <details><summary>WMFM's deterministic text and routing</summary>
 <p><strong>Research question route:</strong> estimate_or_interpret_effect / model_answer (ordinary_research_question). <strong>Follow-up:</strong> no_followup / model_answer.</p>
 <p><strong>Appended research-question answer:</strong> none</p>
@@ -5023,7 +5029,7 @@ Interpretation rules for numeric predictors:
 - For secondary comparisons whose multiplicative confidence interval includes 1, prefer omitting the point estimate unless the research question specifically asks for that comparison.
 - If such a comparison must be mentioned, say in plain language that the fitted values differ but the model does not show a clear difference for that comparison; do not present the point estimate as a clearly supported difference or effect.
 - Do not say that a multiplicative confidence interval lies below zero.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference and its uncertainty instead.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and its own confidence interval instead.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; for example, do not replace mark with score when the response is described as a mark.
@@ -5031,8 +5037,8 @@ Interpretation rules for numeric predictors:
 Precomputed anchored baseline fitted values:
 Use these values directly when describing baseline fitted values or group comparisons at the chosen numeric anchor.
 Do not derive baseline fitted values from the intercept alone.
-- Pr(am = &quot;0&quot;) at base settings: estimate = 29% (95% confidence interval 11% to 58%); settings: wt = mean(wt) = 3.217
-- Pr(am = &quot;1&quot;) at base settings: estimate = 71% (95% confidence interval 42% to 89%); settings: wt = mean(wt) = 3.217
+- Pr(am = &quot;1&quot;) at base settings: estimate = 29% (95% confidence interval 11% to 57%); settings: wt = mean(wt) = 3.217
+- Pr(am = &quot;0&quot;) at base settings: estimate = 71% (95% confidence interval 43% to 89%); settings: wt = mean(wt) = 3.217
 
 Deterministic explanation skeleton:
 Use this ordered structure when writing the explanation, but write the sentences naturally for students.
@@ -5050,7 +5056,7 @@ Avoid these terms unless they are needed for a very brief clarification: fitted 
 Explanation wording control:
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; do not substitute score for mark when the response is described as a mark.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference or the uncertainty attached to the relevant comparison.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and the uncertainty attached to that comparison.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - When a group fitted value is reported from a model that also has numeric predictors, state the reference value simply, such as for a student with an average test mark.
 - When describing numeric effects, prefer for each one-unit increase in the predictor over abstract wording such as per unit increase.
@@ -5064,10 +5070,10 @@ Use these formatted quantities directly. Do not round, exponentiate, back-transf
 Keep each estimate and its 95% confidence interval together in the same sentence where possible.
 For factor predictors, include the supplied direct difference or odds-ratio comparison, not only the separate fitted values.
 Baseline or fitted values:
-- Pr(am = &quot;0&quot;) at base settings on the probability scale: estimate = 29%; 95% confidence interval = 11% to 58%; settings: wt = mean(wt) = 3.217
-- Pr(am = &quot;1&quot;) at base settings on the probability scale: estimate = 71%; 95% confidence interval = 42% to 89%; settings: wt = mean(wt) = 3.217
+- Pr(am = &quot;1&quot;) at base settings on the probability scale: estimate = 29%; 95% confidence interval = 11% to 57%; settings: wt = mean(wt) = 3.217
+- Pr(am = &quot;0&quot;) at base settings on the probability scale: estimate = 71%; 95% confidence interval = 43% to 89%; settings: wt = mean(wt) = 3.217
 Effects and comparisons:
-- Odds(am = &quot;0&quot; vs am = &quot;1&quot;) multiplier for a 1-unit increase in wt on the odds multiplier scale: estimate = 0.018; 95% confidence interval = 0.001 to 0.34; settings: A 1-unit increase in the named numeric predictor, with no additional row-specific settings.
+- Odds(am = &quot;1&quot; vs am = &quot;0&quot;) multiplier for a 1-unit increase in wt on the odds multiplier scale: estimate = 0.018; 95% confidence interval = 0.001 to 0.3; settings: A 1-unit increase in the named numeric predictor, with no additional row-specific settings.
 
 Response back-transformation payload:
 - Status: not_available.
@@ -6222,7 +6228,7 @@ Prompt validation guard:
 Write the explanation now.</pre>
 </details>
 <h2 id="C2">C2. Poisson: comparison of two sites</h2>
-<p class="meta">Oysters example &middot; poisson &middot; <code>Oysters ~ Site</code> &middot; run 2026-12-08 15:46:05, 9 s &middot; status <span class="ok">ok</span></p>
+<p class="meta">Oysters example &middot; poisson &middot; <code>Oysters ~ Site</code> &middot; run 2026-12-10 18:22:23, 19 s &middot; status <span class="ok">ok</span></p>
 <div class="question"><strong>Research question:</strong> How does the expected number of oysters at site PS1 compare with site GR?</div>
 <div class="question"><strong>Follow-up question:</strong> <em>none</em></div>
 <h3>What to look for</h3>
@@ -6246,15 +6252,17 @@ Write the explanation now.</pre>
 </table>
 <h3>Generated explanation</h3>
 <div class="explanation">
-<p>We want to know whether panels at the first Port Stephens site (PS1) tend to have more or fewer oysters than panels at the Georges River site (GR). The outcome is the number of oysters recorded on each 10 cm by 10 cm experimental panel over a two year period.</p>
-<p>The expected number of oysters per panel is about 94 at PS1 (95% confidence interval: [90–98]), compared with about 32 at GR (interval 30 to 35). The expected number at PS1 is therefore about 61.5 oysters higher than at GR, and the intervals for both sites stay well apart in size.</p>
-<p>Overall, panels at PS1 tend to have many more oysters than panels at GR, with an expected difference of roughly 61.5 oysters per panel. This describes average expected counts at each site, not the count on any individual panel.</p>
+<p>The question is whether panels at the first Port Stephens site (PS1) tend to collect more or fewer oysters than panels at the Georges River site (GR). The outcome is the number of oysters counted on each 10 cm by 10 cm panel, and the predictor is the site where the panel was placed.</p>
+<p>The expected number of oysters per panel is about 94 at PS1 (95% confidence interval 90 to 98) and about 32 at GR (31 to 35). The expected number at PS1 is about 190% higher than at GR, and the interval runs from about 170% to 210% higher. That means GR panels are expected to hold roughly 62 fewer oysters than PS1 panels. The interval stays well above the no-change value of 1 throughout.</p>
+<p>To answer the research question: on average, panels at PS1 are expected to have about 190% more oysters than panels at GR. This describes typical panel counts, not what any single panel will hold.</p>
+<p>When Site is PS1, the expected count for Oysters is 93.96. When Site is GR, it is 32.45. The expected count for Oysters is 61.51 lower when Site is GR than when Site is PS1, with a 95% confidence interval for the difference from 57.14 to 65.87 lower. These are expected counts, not exact future counts.</p>
+<p>The counts of Oysters vary more than this model assumes: the residual deviance is 385 on 84 degrees of freedom, when a model that described the variation well would give a value close to 84. The confidence intervals above are therefore likely to be too narrow, so the evidence is weaker than they suggest.</p>
 
 </div>
-<p class="numbers"><strong>Numbers:</strong> <span class="other">10</span> <span class="match">94</span> <span class="match">95%</span> <span class="match">90</span> <span class="match">98</span> <span class="match">32</span> <span class="match">30</span> <span class="match">35</span> <span class="match">61.5</span></p>
+<p class="numbers"><strong>Numbers:</strong> <span class="other">10</span> <span class="match">94</span> <span class="match">95%</span> <span class="match">90</span> <span class="match">98</span> <span class="match">32</span> <span class="match">31</span> <span class="match">35</span> <span class="other">190%</span> <span class="other">170%</span> <span class="other">210%</span> <span class="match">62</span> <span class="other">1</span> <span class="match">93.96</span> <span class="match">32.45</span> <span class="match">61.51</span> <span class="match">57.14</span> <span class="match">65.87</span> <span class="match">385</span> <span class="other">84</span></p>
 <details><summary>WMFM's deterministic text and routing</summary>
 <p><strong>Research question route:</strong> compare_groups_or_profiles / model_answer (profile_comparison_answerable). <strong>Follow-up:</strong> no_followup / model_answer.</p>
-<p><strong>Appended research-question answer:</strong> For Site = PS1, the expected count for Oysters is 93.96. For Site = GR, it is 32.45. The second profile is estimated to have Oysters 61.51 units lower than the first, with a 95% confidence interval for the second-minus-first difference from -65.87 to -57.14. These are expected counts, not exact future counts.</p>
+<p><strong>Appended research-question answer:</strong> When Site is PS1, the expected count for Oysters is 93.96. When Site is GR, it is 32.45. The expected count for Oysters is 61.51 lower when Site is GR than when Site is PS1, with a 95% confidence interval for the difference from 57.14 to 65.87 lower. These are expected counts, not exact future counts.</p>
 <p><strong>Appended follow-up answer:</strong> none</p>
 </details>
 <details><summary>Prompt sent to the language model</summary>
@@ -6457,6 +6465,7 @@ Deterministic second-minus-first difference: -61.51
 Compare expected counts on the response scale; do not describe either expected count as an exact future count.
 Interpret the supplied confidence interval as uncertainty in the expected-response difference.
 Do not relabel it as an individual prediction interval.
+In the explanation, say how much higher or lower the second setting is than the first; do not write a signed second-minus-first difference.
 
 
 
@@ -6493,7 +6502,7 @@ Interpretation rules for numeric predictors:
 - For secondary comparisons whose multiplicative confidence interval includes 1, prefer omitting the point estimate unless the research question specifically asks for that comparison.
 - If such a comparison must be mentioned, say in plain language that the fitted values differ but the model does not show a clear difference for that comparison; do not present the point estimate as a clearly supported difference or effect.
 - Do not say that a multiplicative confidence interval lies below zero.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference and its uncertainty instead.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and its own confidence interval instead.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; for example, do not replace mark with score when the response is described as a mark.
@@ -6501,7 +6510,7 @@ Interpretation rules for numeric predictors:
 Precomputed anchored baseline fitted values:
 Use these values directly when describing baseline fitted values or group comparisons at the chosen numeric anchor.
 Do not derive baseline fitted values from the intercept alone.
-- E[Oysters] when Site = GR: estimate = 32 (95% confidence interval 30 to 35); settings: Site = GR. No other predictor settings are needed for this quantity.
+- E[Oysters] when Site = GR: estimate = 32 (95% confidence interval 31 to 35); settings: Site = GR. No other predictor settings are needed for this quantity.
 - E[Oysters] when Site = PS1: estimate = 94 (95% confidence interval 90 to 98); settings: Site = PS1. No other predictor settings are needed for this quantity.
 - E[Oysters] when Site = PS2: estimate = 95 (95% confidence interval 91 to 98); settings: Site = PS2. No other predictor settings are needed for this quantity.
 
@@ -6522,7 +6531,7 @@ Avoid these terms unless they are needed for a very brief clarification: fitted 
 Explanation wording control:
 - You may say the model when describing results, but do not use qualified labels such as fitted model, linear model, logistic model, or Poisson model in student-facing sentences.
 - Use the same ordinary terminology as the research question and data documentation; do not substitute score for mark when the response is described as a mark.
-- Do not use overlap or non-overlap of separate confidence intervals as the main justification for group differences; use the estimated difference or the uncertainty attached to the relevant comparison.
+- Do not reason from whether separate confidence intervals overlap or are far apart; use the estimated difference or ratio and the uncertainty attached to that comparison.
 - When evidence for a difference is weak, prefer direct wording such as there is no clear evidence of a difference based on these data.
 - When a group fitted value is reported from a model that also has numeric predictors, state the reference value simply, such as for a student with an average test mark.
 - When describing numeric effects, prefer for each one-unit increase in the predictor over abstract wording such as per unit increase.
@@ -6536,9 +6545,12 @@ Use these formatted quantities directly. Do not round, exponentiate, back-transf
 Keep each estimate and its 95% confidence interval together in the same sentence where possible.
 For factor predictors, include the supplied direct difference or odds-ratio comparison, not only the separate fitted values.
 Baseline or fitted values:
-- E[Oysters] when Site = GR on the expected value scale: estimate = 32; 95% confidence interval = 30 to 35; settings: Site = GR. No other predictor settings are needed for this quantity.
+- E[Oysters] when Site = GR on the expected value scale: estimate = 32; 95% confidence interval = 31 to 35; settings: Site = GR. No other predictor settings are needed for this quantity.
 - E[Oysters] when Site = PS1 on the expected value scale: estimate = 94; 95% confidence interval = 90 to 98; settings: Site = PS1. No other predictor settings are needed for this quantity.
 - E[Oysters] when Site = PS2 on the expected value scale: estimate = 95; 95% confidence interval = 91 to 98; settings: Site = PS2. No other predictor settings are needed for this quantity.
+Effects and comparisons:
+- E[Oysters] ratio comparing Site = PS1 with Site = GR on the E(Y) multiplier scale: estimate = 2.9; 95% confidence interval = 2.7 to 3.1; settings: Site comparison: PS1 versus GR. No other predictor settings are needed for this quantity.
+- E[Oysters] ratio comparing Site = PS2 with Site = GR on the E(Y) multiplier scale: estimate = 2.9; 95% confidence interval = 2.7 to 3.1; settings: Site comparison: PS2 versus GR. No other predictor settings are needed for this quantity.
 
 Response back-transformation payload:
 - Status: not_available.

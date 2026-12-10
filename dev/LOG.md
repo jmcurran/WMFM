@@ -2,6 +2,13 @@
 
 Newest entries first. Earlier history is in `NEWS.md`, the git log and the stage notes in `dev/Completed/`.
 
+## 2026-12-10 (twenty-fourth session): targeted Claude rerun
+
+- James ran the targeted rerun with Claude on 1.1.6.78 from the source tree: A1, A8, A10, B1 and C2. A9 was dropped from the planned six, because the Ollama runs on 1.1.6.75 already exercise its comparison fixes and the 1.1.6.78 wording is deterministic and tested.
+- All five pass when read against the reference values. These fixes are now seen working with a live model: follow-up filter (A1, 66), interval completeness (A8, 68), causal routing (A10, 67), 0/1 success level (B1, 65), Poisson ratios, over-dispersion note and comparison wording (C2, 70-73), plain wording of appended answers (A1, A8, C2; 78).
+- Deterministic grades: A8 9.8, C2 9.8, A10 8.3, B1 8.3, A1 4.0. A1's low mark and B1's effect-direction loss are wrong for these texts: the A1 explanation gives every interval, and B1 gives the correct direction. So the grader's result on 9 December (A1 and B1-B3 flagged before the fixes) was partly coincidence. It is a heuristic guide, not the acceptance verdict; recorded as a later item, not a 1.2.0 blocker.
+- The report header shows "1.1.6.64 (installed package)" because it takes the version from the first saved result. Each result's `runInfo` records 1.1.6.78 from the source tree. This is a harness detail, recorded as a later item.
+
 ## 2026-12-09 (twenty-third session): Ollama acceptance, versions 1.1.6.76-78
 
 - On the VPN the Ollama server answered but returned HTTP 500 ("unsupported tensor ... size overflows") for `gpt-oss`, in both the harness and the app; build 75's error reporting showed the reason. A colleague confirmed the plain `gpt-oss` tag on that server is an old model Ollama no longer supports, and recommended `gpt-oss:120b`, `qwen3.8:27b-mlx` or `gemma4:31b-mlx`.
